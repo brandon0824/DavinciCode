@@ -130,7 +130,7 @@ Docker Compose 使用独立的 Next.js 应用服务和 PostgreSQL 数据库服�
 
 ### 方式二：本地 Node.js 开发环境运行
 
-需准备 [Node.js (22+)](https://nodejs.org) 和运行中的 [PostgreSQL (14+)](https://www.postgresql.org)。
+需准备 [Node.js (>= 22.23.4)](https://nodejs.org) 和运行中的 [PostgreSQL (14+)](https://www.postgresql.org)。
 
 #### 1. 安装项目依赖
 ```bash

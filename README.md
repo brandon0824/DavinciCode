@@ -130,7 +130,7 @@ Docker Compose runs separate Node.js application and PostgreSQL database service
 
 ### Option 2: Local Node.js Development Environment
 
-Requires [Node.js (22+)](https://nodejs.org) and [PostgreSQL (14+)](https://www.postgresql.org).
+Requires [Node.js (>= 22.23.4)](https://nodejs.org) and [PostgreSQL (14+)](https://www.postgresql.org).
 
 #### 1. Install Dependencies
 ```bash
