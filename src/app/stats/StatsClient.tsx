@@ -96,129 +96,130 @@ export default function StatsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 p-3 sm:p-6 md:p-8">
-      <div className="max-w-6xl mx-auto w-full space-y-6 sm:space-y-8">
-        
-        {/* Header Toolbar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-start">
+    <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
+      {/* Sticky Header Toolbar */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Button
               onClick={() => router.push('/')}
               variant="outline"
-              className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm rounded-xl active:scale-[0.96] transition-transform duration-100 text-xs sm:text-sm px-3 py-1.5 shrink-0"
+              size="sm"
+              className="rounded-xl text-[13px] h-9 px-3 shrink-0"
             >
               <ArrowLeft className="w-4 h-4 mr-1 sm:mr-1.5" />
               <span>返回大厅</span>
             </Button>
-            
-            <Button
-              onClick={toggleTheme}
-              variant="outline"
-              size="icon"
-              className="sm:hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 h-8 w-8 rounded-xl active:scale-[0.96] transition-transform duration-100 shrink-0"
-            >
-              {theme === 'light' ? <Moon className="w-4 h-4" strokeWidth={2} /> : <Sun className="w-4 h-4 text-yellow-500" strokeWidth={2} />}
-            </Button>
-          </div>
 
-          <div className="flex items-center space-x-2">
-            <Trophy className="w-6 h-6 sm:w-7 sm:h-7 text-amber-500 shrink-0" strokeWidth={2.5} />
-            <h1 className="text-xl sm:text-3xl font-extrabold bg-gradient-to-r from-amber-500 via-indigo-600 to-purple-600 dark:from-amber-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent whitespace-nowrap">
-              战绩数据与胜率排行榜
-            </h1>
+            <div className="w-px h-5 bg-border hidden sm:block shrink-0" />
+
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-brass-soft text-brass items-center justify-center shrink-0 hidden sm:flex">
+                <Trophy className="w-4 h-4" strokeWidth={2.3} />
+              </div>
+              <h1 className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
+                战绩数据与胜率排行榜
+              </h1>
+            </div>
           </div>
 
           <Button
             onClick={toggleTheme}
             variant="outline"
-            className="hidden sm:flex bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm rounded-xl active:scale-[0.96] transition-transform duration-100 shrink-0"
+            size="sm"
+            className="h-9 px-3 rounded-xl text-[13px] shrink-0"
           >
             {theme === 'light' ? (
-              <span className="flex items-center"><Moon className="w-4 h-4 mr-1.5" strokeWidth={2} /> 深色模式</span>
+              <span className="flex items-center"><Moon className="w-4 h-4 sm:mr-1.5 text-muted-foreground" strokeWidth={2} /><span className="hidden sm:inline">深色模式</span></span>
             ) : (
-              <span className="flex items-center"><Sun className="w-4 h-4 mr-1.5 text-yellow-500" strokeWidth={2} /> 浅色模式</span>
+              <span className="flex items-center"><Sun className="w-4 h-4 sm:mr-1.5 text-brass" strokeWidth={2} /><span className="hidden sm:inline">浅色模式</span></span>
             )}
           </Button>
         </div>
+      </header>
 
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 sm:py-9 space-y-6 sm:space-y-8">
         {/* Content Section */}
         {error && !isLoading && (
-          <div role="alert" aria-live="assertive" className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+          <div role="alert" aria-live="assertive" className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             <span>{error}</span>
             <Button size="sm" variant="outline" onClick={() => fetchStatsData(currentUsername)} className="shrink-0">重试</Button>
           </div>
         )}
         {isLoading ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-slate-500 dark:text-slate-400 text-sm">正在载入实时战绩与全服排行榜数据...</p>
+          <div className="text-center py-20 salon-panel rounded-2xl">
+            <div className="w-9 h-9 border-[3px] border-jade border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-muted-foreground text-sm">正在载入实时战绩与全服排行榜数据...</p>
           </div>
         ) : (
           <div className="space-y-6 sm:space-y-8">
             
             {/* Top Table: Personal Match History */}
-            <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-md rounded-2xl overflow-hidden">
-              <CardHeader className="border-b border-slate-100 dark:border-slate-800/60 p-4 sm:p-6">
-                <CardTitle className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center">
-                    <Clock className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400 shrink-0" strokeWidth={2.5} />
+            <Card className="salon-panel rounded-2xl overflow-hidden">
+              <CardHeader className="border-b border-border/70 p-5 sm:p-6">
+                <CardTitle className="font-display text-lg sm:text-xl font-bold text-foreground flex flex-wrap items-center justify-between gap-3 tracking-tight">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-jade-soft text-jade flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4" strokeWidth={2.3} />
+                    </div>
                     <span>个人对战历史明细</span>
                   </div>
                   {currentUsername && (
-                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full whitespace-nowrap">
-                      当前玩家: <strong className="text-slate-800 dark:text-slate-200">{currentUsername}</strong>
+                    <span className="text-[13px] font-medium text-muted-foreground whitespace-nowrap">
+                      当前玩家: <strong className="text-foreground font-bold">{currentUsername}</strong>
                     </span>
                   )}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 {!currentUsername ? (
-                  <div className="text-center py-10 px-4 text-slate-400 dark:text-slate-500 text-xs sm:text-sm">
+                  <div className="text-center py-12 px-4 text-muted-foreground text-sm">
                     未检测到登录账号，登录后即可记录并展示个人每局历史对战数据。
                   </div>
                 ) : history.length === 0 ? (
-                  <div className="text-center py-10 px-4 text-slate-400 dark:text-slate-500 text-xs sm:text-sm leading-relaxed">
+                  <div className="text-center py-12 px-4 text-muted-foreground text-sm leading-relaxed">
                     暂无已完成的对局记录，快去创建一个房间发起第一局比赛吧！
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[550px]">
-                      <thead className="bg-slate-50 dark:bg-slate-950/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                      <thead className="bg-surface-subtle/75 text-muted-foreground text-[13px] border-b border-border/70">
                         <tr>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">对战场次</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">对战胜负</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">对战胜率</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">对战时间 (开赛时间)</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">对战场次</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">对战胜负</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">对战胜率</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">对战时间 (开赛时间)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
+                      <tbody className="divide-y divide-border/60 text-foreground/90 tabular-nums">
                         {history.map((item) => (
                           <motion.tr
                             key={item.id}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                            transition={{ duration: 0.16 }}
+                            className="hover:bg-surface-subtle/50 transition-colors"
                           >
-                            <td className="py-3.5 px-4 sm:px-6 font-mono font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                            <td className="py-3.5 px-5 sm:px-6 font-display font-bold text-foreground whitespace-nowrap">
                               第 {item.matchNumber} 场
                             </td>
-                            <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+                            <td className="py-3.5 px-5 sm:px-6 whitespace-nowrap">
                               {item.isWinner ? (
-                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-jade-soft text-jade border border-jade/30 whitespace-nowrap">
                                   <CheckCircle2 className="w-3.5 h-3.5 mr-1 shrink-0" />
                                   胜利
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 whitespace-nowrap">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold bg-destructive/10 text-destructive border border-destructive/25 whitespace-nowrap">
                                   <XCircle className="w-3.5 h-3.5 mr-1 shrink-0" />
                                   失败
                                 </span>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 sm:px-6 font-mono font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                            <td className="py-3.5 px-5 sm:px-6 font-display font-bold text-brass whitespace-nowrap">
                               {item.winRateAtTime}%
                             </td>
-                            <td className="py-3.5 px-4 sm:px-6 font-mono text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
+                            <td className="py-3.5 px-5 sm:px-6 text-muted-foreground text-[13px] whitespace-nowrap">
                               {formatDate(item.startedAt)}
                             </td>
                           </motion.tr>
@@ -231,34 +232,36 @@ export default function StatsPage() {
             </Card>
 
             {/* Bottom Table: Global Leaderboard */}
-            <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-md rounded-2xl overflow-hidden">
-              <CardHeader className="border-b border-slate-100 dark:border-slate-800/60 p-4 sm:p-6">
-                <CardTitle className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                  <Trophy className="w-5 h-5 mr-2 text-amber-500 shrink-0" strokeWidth={2.5} />
+            <Card className="salon-panel rounded-2xl overflow-hidden">
+              <CardHeader className="border-b border-border/70 p-5 sm:p-6">
+                <CardTitle className="font-display text-lg sm:text-xl font-bold text-foreground flex items-center gap-2.5 tracking-tight">
+                  <div className="w-8 h-8 rounded-lg bg-brass-soft text-brass flex items-center justify-center shrink-0">
+                    <Trophy className="w-4 h-4" strokeWidth={2.3} />
+                  </div>
                   <span>全服胜率排行榜</span>
                 </CardTitle>
-                <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                <p className="text-muted-foreground text-[13px] mt-1">
                   全服玩家按对战胜率从高到低进行排列，第一名独享金色尊贵外观
                 </p>
               </CardHeader>
               <CardContent className="p-0">
                 {leaderboard.length === 0 ? (
-                  <div className="text-center py-10 px-4 text-slate-400 dark:text-slate-500 text-xs sm:text-sm">
+                  <div className="text-center py-12 px-4 text-muted-foreground text-sm">
                     暂无玩家数据，成为全服第一个完成对局的大神吧！
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[600px]">
-                      <thead className="bg-slate-50 dark:bg-slate-950/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                      <thead className="bg-surface-subtle/75 text-muted-foreground text-[13px] border-b border-border/70">
                         <tr>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold w-16 whitespace-nowrap">排名</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">用户名</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">用户对战胜场次</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">用户对战场次</th>
-                          <th className="py-3.5 px-4 sm:px-6 font-bold whitespace-nowrap">用户对战胜率</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold w-20 whitespace-nowrap">排名</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">用户名</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">用户对战胜场次</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">用户对战场次</th>
+                          <th className="py-3.5 px-5 sm:px-6 font-semibold whitespace-nowrap">用户对战胜率</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+                      <tbody className="divide-y divide-border/60 tabular-nums">
                         {leaderboard.map((item) => {
                           const isRank1 = item.rank === 1;
                           const isSelf = currentUsername && item.username === currentUsername;
@@ -268,54 +271,54 @@ export default function StatsPage() {
                               key={item.username}
                               className={`transition-colors ${
                                 isRank1
-                                  ? 'bg-amber-100/90 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 font-bold border-y-2 border-amber-300 dark:border-amber-700/80 shadow-inner'
+                                  ? 'bg-brass-soft/75 text-foreground font-bold border-y border-brass/40'
                                   : isSelf
-                                  ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-extrabold'
-                                  : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300'
+                                  ? 'bg-jade-soft/55 text-foreground font-bold'
+                                  : 'hover:bg-surface-subtle/50 text-foreground/90'
                               }`}
                             >
-                              <td className="py-3.5 px-4 sm:px-6 font-mono font-bold whitespace-nowrap">
+                              <td className="py-3.5 px-5 sm:px-6 font-display font-bold whitespace-nowrap">
                                 {isRank1 ? (
-                                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black text-xs shadow-md whitespace-nowrap">
+                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-brass text-brass-foreground font-bold text-xs shadow-sm whitespace-nowrap">
                                     🥇 1
                                   </span>
                                 ) : item.rank === 2 ? (
-                                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-slate-300 text-slate-800 font-black text-xs whitespace-nowrap">
+                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-slate-300 dark:bg-slate-600 text-slate-900 dark:text-white font-bold text-xs whitespace-nowrap">
                                     🥈 2
                                   </span>
                                 ) : item.rank === 3 ? (
-                                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-amber-700 text-amber-100 font-black text-xs whitespace-nowrap">
+                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-amber-800/85 text-amber-50 font-bold text-xs whitespace-nowrap">
                                     🥉 3
                                   </span>
                                 ) : (
-                                  <span className="text-slate-500 dark:text-slate-400 ml-2">
+                                  <span className="text-muted-foreground ml-2">
                                     {item.rank}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
-                                <span className={`inline-flex items-center space-x-1.5 ${isSelf ? 'font-black text-blue-600 dark:text-blue-400 underline decoration-2 underline-offset-4' : ''}`}>
-                                  <User className="w-4 h-4 text-slate-400 shrink-0" />
+                              <td className="py-3.5 px-5 sm:px-6 whitespace-nowrap">
+                                <span className={`inline-flex items-center gap-2 ${isSelf ? 'font-bold text-jade' : ''}`}>
+                                  <User className="w-4 h-4 text-muted-foreground shrink-0" />
                                   <span className="font-bold">{item.username}</span>
                                   {isSelf && (
-                                    <span className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
+                                    <span className="text-[11px] bg-jade text-jade-foreground px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">
                                       你自己
                                     </span>
                                   )}
                                   {isRank1 && (
-                                    <span className="text-[10px] bg-amber-500 text-amber-950 px-2 py-0.5 rounded-full font-black shadow-sm whitespace-nowrap shrink-0">
+                                    <span className="text-[11px] bg-brass text-brass-foreground px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
                                       榜首 👑
                                     </span>
                                   )}
                                 </span>
                               </td>
-                              <td className="py-3.5 px-4 sm:px-6 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                              <td className="py-3.5 px-5 sm:px-6 font-display font-bold text-jade whitespace-nowrap">
                                 {item.totalWins} 胜
                               </td>
-                              <td className="py-3.5 px-4 sm:px-6 font-mono font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                              <td className="py-3.5 px-5 sm:px-6 font-display font-semibold text-muted-foreground whitespace-nowrap">
                                 {item.totalGames} 场
                               </td>
-                              <td className="py-3.5 px-4 sm:px-6 font-mono font-extrabold text-amber-600 dark:text-amber-400 text-base whitespace-nowrap">
+                              <td className="py-3.5 px-5 sm:px-6 font-display font-bold text-brass text-base whitespace-nowrap">
                                 {item.winRate}%
                               </td>
                             </tr>
@@ -330,11 +333,10 @@ export default function StatsPage() {
 
           </div>
         )}
+      </main>
 
-        {/* Global Footer with Real-time Online Counter */}
-        <Footer />
-
-      </div>
+      {/* Global Footer with Real-time Online Counter */}
+      <Footer />
     </div>
   );
 }

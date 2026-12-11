@@ -4,48 +4,86 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Alabaster Stone & Salon Brass — Light Theme */
+    --background: 80 12% 95%;
+    --foreground: 205 28% 10%;
+    --surface: 0 0% 100%;
+    --surface-subtle: 80 11% 92%;
+    --surface-elevated: 0 0% 100%;
+
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 205 28% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 84% 4.9%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 205 28% 10%;
+
+    --primary: 171 76% 27%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 80 10% 91%;
+    --secondary-foreground: 205 24% 16%;
+
+    --muted: 80 10% 91%;
+    --muted-foreground: 205 14% 39%;
+
+    --accent: 80 10% 89%;
+    --accent-foreground: 205 28% 10%;
+
+    --destructive: 353 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --brass: 38 74% 41%;
+    --brass-foreground: 40 100% 98%;
+    --brass-soft: 42 75% 93%;
+
+    --jade: 171 76% 27%;
+    --jade-foreground: 0 0% 100%;
+    --jade-soft: 168 48% 92%;
+
+    --border: 205 14% 84%;
+    --input: 205 14% 82%;
+    --ring: 171 76% 27%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
+    /* Obsidian Velvet & Burnished Brass — Dark Theme */
+    --background: 204 28% 6%;
+    --foreground: 90 12% 94%;
+    --surface: 204 24% 10%;
+    --surface-subtle: 204 26% 8%;
+    --surface-elevated: 204 21% 13%;
+
+    --card: 204 24% 10%;
+    --card-foreground: 90 12% 94%;
+    --popover: 204 24% 10%;
+    --popover-foreground: 90 12% 94%;
+
+    --primary: 168 62% 45%;
+    --primary-foreground: 204 35% 7%;
+
+    --secondary: 204 20% 15%;
+    --secondary-foreground: 90 10% 92%;
+
+    --muted: 204 20% 14%;
+    --muted-foreground: 204 12% 64%;
+
+    --accent: 204 18% 17%;
+    --accent-foreground: 90 12% 94%;
+
+    --destructive: 354 74% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --brass: 40 76% 60%;
+    --brass-foreground: 204 35% 7%;
+    --brass-soft: 39 52% 16%;
+
+    --jade: 168 62% 45%;
+    --jade-foreground: 204 35% 7%;
+    --jade-soft: 170 46% 14%;
+
+    --border: 204 18% 18%;
+    --input: 204 18% 20%;
+    --ring: 168 62% 45%;
   }
 }
 
@@ -55,29 +93,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-}
-
-/* 游戏相关样式 */
-.game-status {
-  @apply text-lg font-semibold text-center py-2 px-4 rounded-lg;
-}
-
-.game-status.waiting {
-  @apply bg-yellow-100 text-yellow-800;
-}
-
-.game-status.playing {
-  @apply bg-green-100 text-green-800;
-}
-
-.game-status.finished {
-  @apply bg-gray-100 text-gray-800;
-}
-
-/* 卡牌样式 */
-.card {
-  @apply w-16 h-24 rounded-lg shadow-md border-2 cursor-pointer transition-transform duration-200;
 }
 
 /* Keep controls comfortable on touch screens and avoid accidental horizontal overflow. */
@@ -90,45 +107,180 @@ button, [role="button"] {
   touch-action: manipulation;
 }
 
-.card:hover {
-  @apply transform scale-105 shadow-lg;
+/* Salon Tabletop Atmospheric Backdrop */
+.salon-canvas {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -12%, hsl(var(--jade) / 0.08), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, hsl(var(--brass) / 0.06), transparent 62%),
+    linear-gradient(to bottom, transparent, hsl(var(--background)));
 }
 
-.card.red {
-  @apply bg-red-500 text-white;
+.dark .salon-canvas {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% -10%, hsl(var(--jade) / 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 42% at 86% 6%, hsl(var(--brass) / 0.09), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 12% 96%, hsl(172 45% 18% / 0.14), transparent 65%);
 }
 
-.card.blue {
-  @apply bg-blue-500 text-white;
+/* Subtle Architectural Surface Panel */
+.salon-panel {
+  background-color: hsl(var(--surface));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px rgba(15, 23, 30, 0.04),
+    0 12px 32px -16px rgba(15, 23, 30, 0.09);
 }
 
-.card.green {
-  @apply bg-green-500 text-white;
+.dark .salon-panel {
+  background-color: hsl(var(--surface) / 0.92);
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 40px -20px rgba(0, 0, 0, 0.65);
 }
 
-.card.yellow {
-  @apply bg-yellow-500 text-white;
+/* Physical Tactile Da Vinci Code Tile Styling */
+.davinci-tile {
+  position: relative;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
 }
 
-.card.purple {
-  @apply bg-purple-500 text-white;
+.davinci-tile-black {
+  background: linear-gradient(160deg, #27313b 0%, #141a21 52%, #0c1015 100%);
+  border: 1.5px solid #394654;
+  color: #f4f6f4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    0 4px 0 #070a0d,
+    0 8px 16px -4px rgba(0, 0, 0, 0.38);
 }
 
-.card.hidden {
-  @apply bg-gray-800 text-gray-300;
+.davinci-tile-white {
+  background: linear-gradient(160deg, #ffffff 0%, #f6f7f3 60%, #e5e8e0 100%);
+  border: 1.5px solid #cfd5cb;
+  color: #111820;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(148, 163, 184, 0.32),
+    0 4px 0 #bfc6bc,
+    0 8px 16px -4px rgba(15, 23, 30, 0.16);
 }
 
-/* 玩家状态 */
-.player-host {
-  @apply bg-yellow-100 border-yellow-300;
+.dark .davinci-tile-white {
+  border-color: #d7ddd4;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -2px 0 rgba(100, 116, 139, 0.3),
+    0 4px 0 #95a096,
+    0 10px 18px -4px rgba(0, 0, 0, 0.55);
 }
 
-.player-current {
-  @apply bg-blue-100 border-blue-300;
+.davinci-tile-hidden-black {
+  background-color: #121820;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(217, 168, 78, 0.10), transparent 62%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(160deg, #222c36 0%, #11161d 100%);
+  border: 1.5px solid #354250;
+  color: #cbd5e1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 4px 0 #070a0d,
+    0 8px 14px -4px rgba(0, 0, 0, 0.35);
 }
 
-.player-normal {
-  @apply bg-gray-100 border-gray-300;
+.davinci-tile-hidden-white {
+  background-color: #f5f6f2;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(176, 125, 36, 0.08), transparent 62%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 23, 30, 0.028) 0px,
+      rgba(15, 23, 30, 0.028) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(160deg, #ffffff 0%, #e7eae2 100%);
+  border: 1.5px solid #c6cdc3;
+  color: #334155;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 4px 0 #b7bfb4,
+    0 8px 14px -4px rgba(15, 23, 30, 0.14);
+}
+
+.davinci-tile-guessable {
+  border-color: hsl(var(--jade)) !important;
+  box-shadow:
+    0 0 0 2px hsl(var(--jade) / 0.28),
+    0 4px 0 hsl(var(--jade) / 0.55),
+    0 10px 20px -6px hsl(var(--jade) / 0.38);
+}
+
+.davinci-tile-guessable:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 0 0 2.5px hsl(var(--jade) / 0.55),
+    0 7px 0 hsl(var(--jade) / 0.65),
+    0 16px 26px -6px hsl(var(--jade) / 0.45);
+}
+
+.davinci-tile-new {
+  border-color: hsl(var(--jade)) !important;
+  box-shadow:
+    0 0 0 3px hsl(var(--jade) / 0.35),
+    0 5px 0 hsl(var(--jade) / 0.55),
+    0 12px 24px -6px hsl(var(--jade) / 0.4);
+}
+
+.davinci-tile-revealed-own {
+  opacity: 0.72;
+  transform: translateY(2px) scale(0.96);
+}
+
+/* Tile bottom orientation bar (classic Da Vinci Code tile detail) */
+.davinci-tile-bar-black {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
+}
+
+.davinci-tile-bar-white {
+  background: linear-gradient(90deg, rgba(17, 24, 32, 0.22), rgba(17, 24, 32, 0.52), rgba(17, 24, 32, 0.22));
+}
+
+.davinci-tile-bar-joker {
+  background: linear-gradient(90deg, #b88329, #f3c86b, #b88329);
+}
+
+/* Refined Thin Scrollbar */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 9999px;
 }
 
 /* Compact draw controls are used in the room header on every viewport. */
@@ -141,7 +293,7 @@ button, [role="button"] {
   .landscape-opponents .flex.flex-wrap {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.35rem;
   }
   .landscape-opponents .relative.w-14 { flex: 0 0 auto; }
 }
@@ -206,7 +358,7 @@ button, [role="button"] {
   /* Each opponent gets a dedicated horizontal row; never wrap their cards. */
   .landscape-opponents > div { grid-template-columns: minmax(0, 1fr); }
   .landscape-opponents > div > div { min-width: 0; }
-  .landscape-opponents .flex.flex-wrap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.2rem; }
+  .landscape-opponents .flex.flex-wrap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; }
   .landscape-opponents .relative.w-14 { flex: 0 0 auto; }
   .landscape-draw-controls { display: flex !important; }
   .landscape-decks { display: none; }
@@ -216,7 +368,7 @@ button, [role="button"] {
   .landscape-decks .text-lg { font-size: 0.78rem; line-height: 1.05; white-space: normal; }
   .landscape-decks button { padding: 0.35rem 0.55rem; font-size: 0.75rem; }
   .landscape-my-hand { grid-area: myhand; grid-column: 1 / -1; min-width: 0; align-self: start; }
-  .landscape-my-hand .flex.flex-wrap { flex-wrap: nowrap; overflow: visible; padding-bottom: 0.15rem; }
+  .landscape-my-hand .flex.flex-wrap { flex-wrap: nowrap; overflow: visible; padding-bottom: 0.2rem; }
   .landscape-my-hand .relative.w-14 { flex: 1 1 0; min-width: 2.5rem; max-width: 4.2rem; }
   .landscape-play-area > * { margin-bottom: 0 !important; }
   .landscape-play-area .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }

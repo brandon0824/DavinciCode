@@ -10,6 +10,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { validateUsername, validateRoomName } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
 import Footer from '@/components/Footer';
+import { BrandMark } from '@/components/BrandMark';
 
 interface Room {
   id: string;
@@ -503,43 +504,42 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 p-4 sm:p-6 md:p-8 flex items-center">
-      <div className="max-w-6xl mx-auto w-full">
-        
-        {/* Header Toolbar */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-6 h-6 text-blue-600 dark:text-blue-400" strokeWidth={2} />
-            <h1 className="text-xl sm:text-3xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
-              达芬奇密码 Davinci Code
+    <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap sm:flex-nowrap gap-3 justify-between items-center">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandMark className="w-9 h-9 shrink-0" />
+            <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-foreground truncate">
+              达芬奇密码 <span className="font-medium text-muted-foreground">Davinci Code</span>
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5 w-full sm:w-auto">
             {currentUser && (
-              <div className="flex items-center space-x-2 sm:space-x-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm max-w-full overflow-hidden">
-                <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="flex items-center gap-2.5 bg-surface-subtle/80 border border-border px-3 py-1.5 rounded-xl max-w-full overflow-hidden">
+                <div className="w-7 h-7 rounded-lg bg-jade-soft text-jade flex items-center justify-center font-bold text-xs shrink-0">
                   <User className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[70px] xs:max-w-[100px] sm:max-w-none">
+                  <div className="text-[13px] font-bold text-foreground truncate max-w-[84px] sm:max-w-[140px] leading-tight">
                     {currentUser.username}
                   </div>
-                  <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 flex items-center space-x-1 whitespace-nowrap">
+                  <div className="text-[13px] text-muted-foreground flex items-center gap-1.5 whitespace-nowrap leading-tight tabular-nums">
                     <span>{currentUser.totalGames}场对局</span>
-                    <span>•</span>
-                    <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="opacity-45">·</span>
+                    <span className="text-brass font-semibold">
                       胜率 {currentUser.totalGames > 0 ? Math.round((currentUser.totalWins / currentUser.totalGames) * 100) : 0}%
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-1 border-l border-slate-200 dark:border-slate-800 pl-1.5 ml-1 shrink-0">
+                <div className="flex items-center gap-1 border-l border-border pl-2 ml-0.5 shrink-0">
                   {currentUser.username === 'admin' && (
                     <Button
                       onClick={() => router.push('/admin')}
                       size="sm"
-                      className="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 h-7 px-2 font-black flex items-center shrink-0 rounded-lg shadow-sm"
+                      className="text-[13px] bg-brass hover:bg-brass/90 text-brass-foreground h-8 px-2.5 font-bold flex items-center shrink-0 rounded-lg"
                       title="进入管理员全服控制台"
                     >
                       <Crown className="w-3.5 h-3.5 mr-1 fill-current" />
@@ -551,10 +551,10 @@ export default function HomePage() {
                     onClick={() => router.push('/stats')}
                     variant="ghost"
                     size="sm"
-                    className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 h-7 px-1.5 font-semibold flex items-center shrink-0"
+                    className="text-[13px] text-foreground/85 hover:text-foreground h-8 px-2 font-semibold flex items-center shrink-0 rounded-lg"
                     title="查看战绩明细与胜率排行榜"
                   >
-                    <Trophy className="w-3.5 h-3.5 mr-1 text-amber-500" />
+                    <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
                     <span>战绩榜</span>
                   </Button>
 
@@ -562,7 +562,7 @@ export default function HomePage() {
                     onClick={handleLogout}
                     variant="ghost"
                     size="sm"
-                    className="text-xs text-slate-500 hover:text-red-600 dark:hover:text-red-400 h-7 px-1.5 shrink-0"
+                    className="text-[13px] text-muted-foreground hover:text-destructive h-8 px-2 shrink-0 rounded-lg"
                     title="退出登录"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -574,68 +574,75 @@ export default function HomePage() {
             <Button
               onClick={toggleTheme}
               variant="outline"
-              className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm rounded-xl active:scale-[0.96] transition-transform duration-100"
+              size="sm"
+              className="h-9 px-3 rounded-xl text-[13px] shrink-0"
             >
               {theme === 'light' ? (
-                <span className="flex items-center"><Moon className="w-4 h-4 mr-1.5" strokeWidth={2} /> 深色模式</span>
+                <span className="flex items-center"><Moon className="w-4 h-4 mr-1.5 text-muted-foreground" strokeWidth={2} /> 深色模式</span>
               ) : (
-                <span className="flex items-center"><Sun className="w-4 h-4 mr-1.5 text-yellow-500" strokeWidth={2} /> 浅色模式</span>
+                <span className="flex items-center"><Sun className="w-4 h-4 mr-1.5 text-brass" strokeWidth={2} /> 浅色模式</span>
               )}
             </Button>
           </div>
         </div>
+      </header>
 
-        {/* Main Content Layout */}
-        <div className="flex flex-col lg:flex-row gap-8 w-full">
+      {/* Main Content Layout */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 sm:py-10 flex items-start lg:items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 w-full items-start">
           
           {/* Left Column (Auth or Create & Join Cards) */}
-          <div className="flex-1 space-y-8">
+          <div className="lg:col-span-7 space-y-6">
             
             {!currentUser ? (
-              <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-lg rounded-2xl p-2 sm:p-4">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                      <ShieldCheck className="w-6 h-6 mr-2 text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
-                      {authTab === 'login' ? '玩家账号登录' : '注册新玩家账号'}
-                    </CardTitle>
+              <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
+                <CardHeader className="p-6 sm:p-8 pb-5 border-b border-border/60">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-jade-soft text-jade flex items-center justify-center shrink-0 mt-0.5">
+                      <ShieldCheck className="w-5 h-5" strokeWidth={2.2} />
+                    </div>
+                    <div className="space-y-1">
+                      <CardTitle className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                        {authTab === 'login' ? '玩家账号登录' : '注册新玩家账号'}
+                      </CardTitle>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        {authTab === 'login' ? '输入您的用户名和密码登录游戏，永久保存您的个人战绩' : '创建新玩家账号，密码将加密安全保存'}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
-                    {authTab === 'login' ? '输入您的用户名和密码登录游戏，永久保存您的个人战绩' : '创建新玩家账号，密码将加密安全保存'}
-                  </p>
                   
                   {/* Auth Mode Toggle Tabs */}
-                  <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mt-4">
+                  <div className="grid grid-cols-2 bg-surface-subtle p-1 rounded-xl mt-5 border border-border/70">
                     <button
                       type="button"
                       onClick={() => { setAuthTab('login'); setError(''); setSuccess(''); }}
-                      className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors flex items-center justify-center space-x-1.5 ${
+                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
                         authTab === 'login'
-                          ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <LogIn className="w-3.5 h-3.5" />
+                      <LogIn className="w-4 h-4" />
                       <span>登录账号</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => { setAuthTab('register'); setError(''); setSuccess(''); }}
-                      className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors flex items-center justify-center space-x-1.5 ${
+                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
                         authTab === 'register'
-                          ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <UserPlus className="w-3.5 h-3.5" />
+                      <UserPlus className="w-4 h-4" />
                       <span>注册账号</span>
                     </button>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleAuthSubmit} className="space-y-4">
+                <CardContent className="p-6 sm:p-8 pt-6">
+                  <form onSubmit={handleAuthSubmit} className="space-y-5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                      <label className="block text-[13px] font-semibold text-foreground/85 mb-2">
                         用户名
                       </label>
                       <Input
@@ -643,11 +650,11 @@ export default function HomePage() {
                         placeholder="1-20个字符 (支持中文/英文/数字/_)"
                         value={authUsername}
                         onChange={(e) => setAuthUsername(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl"
+                        className="h-11 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                      <label className="block text-[13px] font-semibold text-foreground/85 mb-2">
                         密码 (加密保存)
                       </label>
                       <div className="relative">
@@ -656,12 +663,12 @@ export default function HomePage() {
                           placeholder="至少7个字符"
                           value={authPassword}
                           onChange={(e) => setAuthPassword(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl pr-10"
+                          className="h-11 rounded-xl pr-11"
                         />
                         <button
                           type="button"
                           onClick={() => setShowAuthPassword(!showAuthPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 flex items-center justify-center rounded-lg"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1.5 flex items-center justify-center rounded-lg"
                           title={showAuthPassword ? '隐藏密码' : '显示密码'}
                           tabIndex={-1}
                         >
@@ -677,7 +684,7 @@ export default function HomePage() {
                     <Button
                       type="submit"
                       disabled={isAuthSubmitting || !authUsername.trim() || !authPassword.trim()}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl active:scale-[0.96] transition-transform duration-100 shadow-md shadow-blue-500/10"
+                      className="w-full h-11 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm shadow-sm"
                     >
                       {isAuthSubmitting ? (authTab === 'login' ? '登录中...' : '注册中...') : (authTab === 'login' ? '立即登录' : '创建并登录账号')}
                     </Button>
@@ -687,53 +694,61 @@ export default function HomePage() {
             ) : (
               <>
                 {/* Create Room Card */}
-                <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-md shadow-slate-200/50 dark:shadow-none rounded-2xl p-2 sm:p-4">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                      <Plus className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
-                      创建新房间
-                    </CardTitle>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
-                      创建一个全新的游戏房间，可设置房间密码防打扰
-                    </p>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
-                        你的名字
-                      </label>
-                      <Input
-                        type="text"
-                        value={name}
-                        disabled
-                        className="w-full bg-slate-100 dark:bg-slate-950/80 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-xl cursor-not-allowed font-semibold"
-                      />
+                <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
+                  <CardHeader className="p-6 sm:p-7 pb-4 border-b border-border/60">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-jade-soft text-jade flex items-center justify-center shrink-0 mt-0.5">
+                        <Plus className="w-5 h-5" strokeWidth={2.5} />
+                      </div>
+                      <div className="space-y-1">
+                        <CardTitle className="font-display text-xl font-bold tracking-tight text-foreground">
+                          创建新房间
+                        </CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          创建一个全新的游戏房间，可设置房间密码防打扰
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
-                        房间名称
-                      </label>
-                      <Input
-                        type="text"
-                        placeholder="输入房间名称"
-                        value={roomName}
-                        onChange={(e) => setRoomName(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl"
-                      />
+                  </CardHeader>
+                  <CardContent className="p-6 sm:p-7 pt-5 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                          你的名字
+                        </label>
+                        <Input
+                          type="text"
+                          value={name}
+                          disabled
+                          className="h-11 bg-surface-subtle text-muted-foreground rounded-xl cursor-not-allowed font-semibold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                          房间名称
+                        </label>
+                        <Input
+                          type="text"
+                          placeholder="输入房间名称"
+                          value={roomName}
+                          onChange={(e) => setRoomName(e.target.value)}
+                          className="h-11 rounded-xl"
+                        />
+                      </div>
                     </div>
                     
-                    {/* Room Password Checkbox & Option */}
-                    <div className="space-y-3 pt-1">
-                      <div className="flex items-center space-x-2">
+                    {/* Room Password & Custom ID Options */}
+                    <div className="space-y-3 pt-1 border-t border-border/60">
+                      <div className="flex items-center gap-2.5 pt-2">
                         <input
                           type="checkbox"
                           id="useRoomPassword"
                           checked={useRoomPassword}
                           onChange={(e) => setUseRoomPassword(e.target.checked)}
-                          className="w-4 h-4 text-blue-600 dark:text-blue-500 bg-slate-100 dark:bg-slate-950 border-slate-300 dark:border-slate-800 rounded focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 accent-amber-600 dark:accent-amber-400 rounded cursor-pointer"
                         />
-                        <label htmlFor="useRoomPassword" className="text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer flex items-center">
-                          <Lock className="w-3.5 h-3.5 mr-1.5 text-amber-500" strokeWidth={2} />
+                        <label htmlFor="useRoomPassword" className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-1.5">
+                          <Lock className="w-3.5 h-3.5 text-brass" strokeWidth={2.2} />
                           加密房间 (需要密码才能进入)
                         </label>
                       </div>
@@ -744,11 +759,11 @@ export default function HomePage() {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                            className="overflow-hidden p-1"
+                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
                           >
-                            <div className="py-1">
-                              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                            <div className="pb-1 pl-6">
+                              <label className="block text-[13px] font-semibold text-muted-foreground mb-1.5">
                                 设置房间密码
                               </label>
                               <Input
@@ -756,7 +771,7 @@ export default function HomePage() {
                                 placeholder="设置进入密码"
                                 value={roomPassword}
                                 onChange={(e) => setRoomPassword(e.target.value)}
-                                className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl"
+                                className="rounded-xl"
                               />
                             </div>
                           </motion.div>
@@ -764,15 +779,15 @@ export default function HomePage() {
                       </AnimatePresence>
 
                       {/* Custom Room ID Toggle */}
-                      <div className="flex items-center space-x-2 pt-2">
+                      <div className="flex items-center gap-2.5">
                         <input
                           type="checkbox"
                           id="useCustomRoomId"
                           checked={useCustomRoomId}
                           onChange={(e) => setUseCustomRoomId(e.target.checked)}
-                          className="w-4 h-4 text-blue-600 dark:text-blue-500 bg-slate-100 dark:bg-slate-950 border-slate-300 dark:border-slate-800 rounded focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 accent-teal-700 dark:accent-teal-400 rounded cursor-pointer"
                         />
-                        <label htmlFor="useCustomRoomId" className="text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <label htmlFor="useCustomRoomId" className="text-sm font-medium text-foreground cursor-pointer">
                           使用自定义房间号
                         </label>
                       </div>
@@ -783,11 +798,11 @@ export default function HomePage() {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                            className="overflow-hidden p-1"
+                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
                           >
-                            <div className="py-1">
-                              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                            <div className="pb-1 pl-6">
+                              <label className="block text-[13px] font-semibold text-muted-foreground mb-1.5">
                                 自定义房间号
                               </label>
                               <Input
@@ -795,7 +810,7 @@ export default function HomePage() {
                                 placeholder="输入4-10位字母数字组合"
                                 value={customRoomId}
                                 onChange={(e) => setCustomRoomId(e.target.value)}
-                                className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl"
+                                className="rounded-xl tabular-nums"
                                 maxLength={10}
                               />
                             </div>
@@ -807,7 +822,7 @@ export default function HomePage() {
                     <Button
                       onClick={handleCreateRoom}
                       disabled={isLoading || !name.trim() || !roomName.trim()}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl active:scale-[0.96] transition-transform duration-100 shadow-md shadow-blue-500/10"
+                      className="w-full h-11 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm shadow-sm"
                     >
                       {isLoading ? '创建中...' : '创建房间'}
                     </Button>
@@ -815,20 +830,26 @@ export default function HomePage() {
                 </Card>
 
                 {/* Join Room Card */}
-                <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-md shadow-slate-200/50 dark:shadow-none rounded-2xl p-2 sm:p-4">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                      <ArrowRight className="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" strokeWidth={2.5} />
-                      加入现有房间
-                    </CardTitle>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
-                      直接输入朋友创建房间后获得的房间码加入对局
-                    </p>
+                <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
+                  <CardHeader className="p-6 sm:p-7 pb-4 border-b border-border/60">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-brass-soft text-brass flex items-center justify-center shrink-0 mt-0.5">
+                        <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+                      </div>
+                      <div className="space-y-1">
+                        <CardTitle className="font-display text-xl font-bold tracking-tight text-foreground">
+                          加入现有房间
+                        </CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          直接输入朋友创建房间后获得的房间码加入对局
+                        </p>
+                      </div>
+                    </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="p-6 sm:p-7 pt-5 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                        <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                           房间号
                         </label>
                         <Input
@@ -836,11 +857,11 @@ export default function HomePage() {
                           placeholder="输入房间号 (至少4位)"
                           value={roomId}
                           onChange={(e) => setRoomId(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-mono text-center tracking-wider rounded-xl"
+                          className="font-display text-center tracking-wider tabular-nums rounded-xl"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                        <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                           密码 (如有)
                         </label>
                         <Input
@@ -848,7 +869,7 @@ export default function HomePage() {
                           placeholder="无密码可留空"
                           value={joinPassword}
                           onChange={(e) => setJoinPassword(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-mono rounded-xl"
+                          className="rounded-xl"
                         />
                       </div>
                     </div>
@@ -856,7 +877,7 @@ export default function HomePage() {
                     <Button
                       onClick={() => handleJoinRoom()}
                       disabled={isLoading || !name.trim() || !roomId.trim()}
-                      className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl active:scale-[0.96] transition-transform duration-100 shadow-md shadow-indigo-500/10"
+                      className="w-full h-11 bg-foreground hover:bg-foreground/90 text-background font-bold rounded-xl text-sm shadow-sm"
                     >
                       {isLoading ? '加入中...' : '加入房间'}
                     </Button>
@@ -867,177 +888,205 @@ export default function HomePage() {
           </div>
 
           {/* Right Column (Available Rooms List) */}
-          <Card className="bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80 shadow-md shadow-slate-200/50 dark:shadow-none rounded-2xl p-2 sm:p-4 h-fit lg:w-96">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                <Users className="w-5 h-5 mr-2 text-slate-600 dark:text-slate-400" strokeWidth={2} />
-                可用房间
-              </CardTitle>
-              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
-                当前等待中、可直接加入的游戏房间
-              </p>
+          <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden lg:col-span-5">
+            <CardHeader className="p-6 sm:p-7 pb-4 border-b border-border/60">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-surface-subtle border border-border/80 text-foreground flex items-center justify-center shrink-0 mt-0.5">
+                    <Users className="w-5 h-5" strokeWidth={2} />
+                  </div>
+                  <div className="space-y-1">
+                    <CardTitle className="font-display text-xl font-bold tracking-tight text-foreground">
+                      可用房间
+                    </CardTitle>
+                    <p className="text-muted-foreground text-sm">
+                      当前等待中、可直接加入的游戏房间
+                    </p>
+                  </div>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-5 sm:p-6">
               {!currentUser ? (
-                <div className="text-center py-12">
-                  <Lock className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" strokeWidth={1.5} />
-                  <p className="text-slate-400 dark:text-slate-500 font-bold mb-1 text-sm">请先登录账号</p>
-                  <p className="text-xs text-slate-400 dark:text-slate-600">登录账号后方可查看与加入可用房间</p>
+                <div className="text-center py-14 px-4">
+                  <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border/70 flex items-center justify-center mx-auto mb-4 text-muted-foreground">
+                    <Lock className="w-5 h-5" strokeWidth={1.8} />
+                  </div>
+                  <p className="text-foreground font-semibold mb-1.5 text-sm">请先登录账号</p>
+                  <p className="text-[13px] text-muted-foreground">登录账号后方可查看与加入可用房间</p>
                 </div>
               ) : isLoadingRooms ? (
-                <div className="text-center py-10">
-                  <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                  <p className="text-slate-400 dark:text-slate-500 text-xs">加载列表数据中...</p>
+                <div className="text-center py-14">
+                  <div className="w-8 h-8 border-2 border-jade border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-muted-foreground text-[13px]">加载列表数据中...</p>
                 </div>
               ) : availableRooms.length > 0 ? (
-                <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                <div className="divide-y divide-border/70 max-h-[460px] overflow-y-auto scrollbar-thin -mx-1 px-1">
                   {availableRooms.map((roomItem) => (
                     <div
                       key={roomItem.id}
-                      className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200/80 dark:border-slate-800/80 hover:shadow-md transition-shadow duration-200"
+                      className="flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1 group"
                     >
-                      <div className="pr-2 truncate">
-                        <div className="flex items-center space-x-1.5">
-                          <h4 className="font-bold text-slate-800 dark:text-slate-100 text-sm truncate">{roomItem.name}</h4>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-bold text-foreground text-sm truncate">{roomItem.name}</h4>
                           {roomItem.isPasswordProtected && (
-                            <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50 p-1 rounded-md text-[10px] flex items-center" title="加密房间">
-                              <Lock className="w-3 h-3" strokeWidth={2.5} />
+                            <span className="text-brass shrink-0" title="加密房间">
+                              <Lock className="w-3.5 h-3.5" strokeWidth={2.3} />
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-mono">ID: #{roomItem.id}</p>
+                        <p className="text-[13px] text-muted-foreground mt-0.5 font-display tabular-nums">
+                          ID: #{roomItem.id}
+                        </p>
                       </div>
                       
                       <Button
                         onClick={() => handleJoinAvailableRoomClick(roomItem)}
                         size="sm"
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl active:scale-[0.96] transition-transform duration-100 flex items-center space-x-1"
+                        className="bg-jade hover:bg-jade/90 text-jade-foreground font-semibold rounded-xl px-3.5 shrink-0 flex items-center gap-1"
                       >
-                        {roomItem.isPasswordProtected ? <Key className="w-3.5 h-3.5 mr-1" strokeWidth={2} /> : null}
+                        {roomItem.isPasswordProtected ? <Key className="w-3.5 h-3.5" strokeWidth={2} /> : null}
                         <span>加入</span>
                       </Button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12">
-                  <Users className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" strokeWidth={1.5} />
-                  <p className="text-slate-400 dark:text-slate-500 font-bold mb-1 text-sm">暂无活跃房间</p>
-                  <p className="text-xs text-slate-400 dark:text-slate-600">创建一个新房间开始对局吧！</p>
+                <div className="text-center py-14 px-4">
+                  <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border/70 flex items-center justify-center mx-auto mb-4 text-muted-foreground">
+                    <Users className="w-5 h-5" strokeWidth={1.8} />
+                  </div>
+                  <p className="text-foreground font-semibold mb-1.5 text-sm">暂无活跃房间</p>
+                  <p className="text-[13px] text-muted-foreground">创建一个新房间开始对局吧！</p>
                 </div>
               )}
             </CardContent>
           </Card>
         </div>
+      </main>
 
-        {/* Modal: Password Verification for Protected Rooms */}
-        <AnimatePresence>
-          {changePasswordOpen && (
-            <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="presentation">
-              <motion.div id="change-password-dialog" role="dialog" aria-modal="true" aria-labelledby="change-password-title" className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 space-y-4 shadow-2xl">
-                <h3 id="change-password-title" className="text-lg font-bold">请先修改临时密码</h3>
-                <Input type="password" placeholder="当前临时密码" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoFocus />
-                <Input type="password" placeholder="新密码（至少 7 个字符）" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-                <Button className="w-full" onClick={submitPasswordChange} disabled={!currentPassword || newPassword.length < 7}>保存新密码</Button>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {selectedRoomForPassword && (
-            <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="presentation">
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="room-password-title"
-                initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4"
-              >
-                <div className="flex items-center space-x-2 text-amber-500">
-                  <ShieldCheck className="w-6 h-6" strokeWidth={2} />
-                  <h3 id="room-password-title" className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                    该房间受到密码保护
-                  </h3>
-                </div>
-                
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  您正在尝试加入房间 <span className="font-bold text-slate-800 dark:text-slate-200">“{selectedRoomForPassword.name}”</span> (# {selectedRoomForPassword.id})，请输入房主设置的进入密码：
-                </p>
-
-                <div>
-                  <Input
-                    type="password"
-                    placeholder="输入房间密码"
-                    value={modalPasswordInput}
-                    onChange={(e) => setModalPasswordInput(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-mono rounded-xl"
-                    autoFocus
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleModalPasswordSubmit();
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="flex space-x-3 pt-2">
-                  <Button
-                    onClick={() => setSelectedRoomForPassword(null)}
-                    variant="outline"
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl active:scale-[0.96] transition-transform duration-100"
-                  >
-                    取消
-                  </Button>
-                  <Button
-                    onClick={handleModalPasswordSubmit}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl active:scale-[0.96] transition-transform duration-100 shadow-md shadow-indigo-500/10"
-                  >
-                    确认验证加入
-                  </Button>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
-
-        {/* Floating Error Alert */}
-        <AnimatePresence>
-          {error && (
+      {/* Modal: Temporary Password Change */}
+      <AnimatePresence>
+        {changePasswordOpen && (
+          <div className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="presentation">
             <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              role="alert" aria-live="assertive" className="fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-xl shadow-2xl z-50 max-w-sm flex items-center space-x-2"
+              id="change-password-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="change-password-title"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-md rounded-2xl salon-panel p-6 space-y-4 shadow-2xl"
             >
-              <div className="w-2.5 h-2.5 rounded-full bg-white flex-shrink-0"></div>
-              <span className="text-xs sm:text-sm font-semibold">{error}</span>
+              <h3 id="change-password-title" className="font-display text-lg font-bold text-foreground">请先修改临时密码</h3>
+              <Input type="password" placeholder="当前临时密码" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoFocus />
+              <Input type="password" placeholder="新密码（至少 7 个字符）" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+              <Button className="w-full bg-jade hover:bg-jade/90 text-jade-foreground" onClick={submitPasswordChange} disabled={!currentPassword || newPassword.length < 7}>保存新密码</Button>
             </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
+      </AnimatePresence>
 
-        {/* Floating Success Alert */}
-        <AnimatePresence>
-          {success && (
+      {/* Modal: Password Verification for Protected Rooms */}
+      <AnimatePresence>
+        {selectedRoomForPassword && (
+          <div className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="presentation">
             <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              className="fixed top-4 right-4 bg-green-500 text-white px-4 py-3 rounded-xl shadow-2xl z-50 max-w-sm flex items-center space-x-2"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="room-password-title"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="salon-panel rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4"
             >
-              <div className="w-2.5 h-2.5 rounded-full bg-white flex-shrink-0"></div>
-              <span className="text-xs sm:text-sm font-semibold">{success}</span>
+              <div className="flex items-center gap-2.5 text-brass">
+                <ShieldCheck className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <h3 id="room-password-title" className="font-display text-lg font-bold text-foreground">
+                  该房间受到密码保护
+                </h3>
+              </div>
+              
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
+                您正在尝试加入房间 <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span> (<span className="tabular-nums">#{selectedRoomForPassword.id}</span>)，请输入房主设置的进入密码：
+              </p>
+
+              <div>
+                <Input
+                  type="password"
+                  placeholder="输入房间密码"
+                  value={modalPasswordInput}
+                  onChange={(e) => setModalPasswordInput(e.target.value)}
+                  className="rounded-xl"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleModalPasswordSubmit();
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <Button
+                  onClick={() => setSelectedRoomForPassword(null)}
+                  variant="outline"
+                  className="flex-1 rounded-xl"
+                >
+                  取消
+                </Button>
+                <Button
+                  onClick={handleModalPasswordSubmit}
+                  className="flex-1 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl"
+                >
+                  确认验证加入
+                </Button>
+              </div>
             </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
+      </AnimatePresence>
 
-        {/* Global Footer with Real-time Online Counter */}
-        <Footer />
+      {/* Floating Error Alert */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            role="alert"
+            aria-live="assertive"
+            className="fixed top-4 right-4 bg-destructive text-destructive-foreground px-4 py-3 rounded-xl shadow-2xl z-50 max-w-sm flex items-center gap-2.5 border border-white/15"
+          >
+            <div className="w-2 h-2 rounded-full bg-white shrink-0"></div>
+            <span className="text-[13px] sm:text-sm font-semibold">{error}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      </div>
+      {/* Floating Success Alert */}
+      <AnimatePresence>
+        {success && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-4 right-4 bg-jade text-jade-foreground px-4 py-3 rounded-xl shadow-2xl z-50 max-w-sm flex items-center gap-2.5 border border-white/15"
+          >
+            <div className="w-2 h-2 rounded-full bg-white shrink-0"></div>
+            <span className="text-[13px] sm:text-sm font-semibold">{success}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Global Footer with Real-time Online Counter */}
+      <Footer />
     </div>
   );
 }
