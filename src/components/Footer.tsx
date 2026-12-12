@@ -5,9 +5,10 @@ import { Users } from 'lucide-react';
 
 interface FooterProps {
   initialCount?: number;
+  compact?: boolean;
 }
 
-export default function Footer({ initialCount }: FooterProps) {
+export default function Footer({ initialCount, compact = false }: FooterProps) {
   const [onlineCount, setOnlineCount] = useState<number>(initialCount ?? 0);
 
   const fetchOnlineCount = async () => {
@@ -49,19 +50,16 @@ export default function Footer({ initialCount }: FooterProps) {
   }, []);
 
   return (
-    <footer className="w-full py-4 text-center text-[13px] text-muted-foreground font-medium border-t border-border/70 mt-auto bg-surface/75 backdrop-blur-md shrink-0">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+    <footer className={`w-full ${compact ? 'py-2.5' : 'py-3.5'} text-center text-[13px] text-muted-foreground font-medium border-t border-border/70 mt-auto bg-surface/75 backdrop-blur-md shrink-0`}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-foreground/85">
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
+          <span className="w-2 h-2 rounded-full bg-jade shrink-0" />
           <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
           <span className="tabular-nums">
-            当前在线玩家：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
+            当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
           </span>
         </div>
-        <span className="text-muted-foreground/85">达芬奇密码 (DaVinci Code) 在线桌游</span>
+        <span className="text-muted-foreground/85">达芬奇密码 · Da Vinci Code</span>
       </div>
     </footer>
   );

@@ -17,8 +17,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Davinci Code',
-  description: 'Davinci Code Game',
+  title: '达芬奇密码 · Da Vinci Code',
+  description: '经典黑白数字暗牌推理桌游在线对战',
   icons: {
     icon: '/icon.svg',
     shortcut: '/icon.svg',
@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f4f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#090d10' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f5ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a1214' },
   ],
 };
 
