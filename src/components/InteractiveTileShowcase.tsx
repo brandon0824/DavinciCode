@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GameTile } from '@/components/GameTile';
 import { playTileTap } from '@/lib/soundEffects';
 import { useLanguage } from '@/lib/i18n';
+import { trackEvent } from '@/lib/analytics';
 
 export interface InteractiveTileShowcaseProps {
   className?: string;
@@ -29,11 +30,16 @@ const STANDING_TILES: Array<{
  */
 export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowcaseProps) {
   const [isHiddenRevealed, setIsHiddenRevealed] = React.useState(false);
+  const hasTrackedFlipRef = React.useRef(false);
   const shouldReduceMotion = useReducedMotion();
   const { isEn } = useLanguage();
 
   const toggleFlip = React.useCallback(() => {
     playTileTap();
+    if (!hasTrackedFlipRef.current) {
+      hasTrackedFlipRef.current = true;
+      trackEvent('showcase_tile_flip');
+    }
     setIsHiddenRevealed((prev) => !prev);
   }, []);
 

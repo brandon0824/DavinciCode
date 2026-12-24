@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/lib/i18n";
@@ -26,6 +27,10 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 const siteUrl = getSiteUrl();
+const umamiScriptUrl =
+  process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
+const umamiWebsiteId =
+  process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "1460873e-4336-4bf6-a36e-daf4fa1cadad";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -98,6 +103,15 @@ export default function RootLayout({
         <LanguageProvider>
           <MotionProvider>{children}</MotionProvider>
         </LanguageProvider>
+        {process.env.NODE_ENV === "production" && umamiWebsiteId && (
+          <Script
+            defer
+            src={umamiScriptUrl}
+            data-website-id={umamiWebsiteId}
+            data-domains="davinci.brandonng.cc"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

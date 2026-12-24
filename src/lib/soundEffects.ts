@@ -1,5 +1,7 @@
 'use client';
 
+import { trackEvent } from './analytics';
+
 const SOUND_MUTE_KEY = 'davinci_sound_muted';
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -70,6 +72,7 @@ export function setSoundMuted(muted: boolean): void {
 export function toggleSoundMuted(): boolean {
   const next = !isSoundMuted();
   setSoundMuted(next);
+  trackEvent('sound_toggle', { muted: next });
   return next;
 }
 

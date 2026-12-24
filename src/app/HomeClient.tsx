@@ -41,6 +41,7 @@ import { InteractiveTileShowcase } from '@/components/InteractiveTileShowcase';
 import { LanguageToggleButton } from '@/components/LanguageToggleButton';
 import { CORE_FAQ_ITEMS } from '@/lib/seo';
 import { CORE_FAQ_ITEMS_EN, translateServerError, useLanguage } from '@/lib/i18n';
+import { trackEvent } from '@/lib/analytics';
 
 interface Room {
   id: string;
@@ -246,6 +247,11 @@ export default function HomePage() {
         setCurrentUser(userSession);
         setName(userSession.username);
         sessionStorage.setItem('davinci_user', JSON.stringify(userSession));
+        if (authTab === 'register') {
+          trackEvent('auth_register');
+        } else {
+          trackEvent('auth_login', { role: userSession.role || 'player' });
+        }
         if (userSession.role === 'admin') {
           router.replace('/admin');
           return;
@@ -453,6 +459,10 @@ export default function HomePage() {
       const data = await response.json();
 
       if (response.ok) {
+        trackEvent('room_create', {
+          isPrivate: Boolean(useRoomPassword && roomPassword.trim()),
+          hasCustomCode: Boolean(useCustomRoomId && customRoomId.trim()),
+        });
         setSuccess(isEn ? `Room created! Code: #${data.roomId}` : `房间创建成功！房间号: ${data.roomId}`);
         setRoomId(data.roomId);
         fetchAvailableRooms();
@@ -517,6 +527,10 @@ export default function HomePage() {
       const data = await response.json();
 
       if (response.ok) {
+        trackEvent('room_join', {
+          source: 'code',
+          isPrivate: Boolean(directPassword || joinPassword),
+        });
         setSuccess(isEn ? 'Joined the room!' : '加入房间成功！');
         setTimeout(() => {
           router.push(`/room/${roomId}?name=${encodeURIComponent(currentUser.username)}`);
@@ -612,6 +626,10 @@ export default function HomePage() {
       const data = await response.json();
 
       if (response.ok) {
+        trackEvent('room_join', {
+          source: 'lobby',
+          isPrivate: Boolean(pass),
+        });
         setSuccess(isEn ? 'Joined the room!' : '加入房间成功！');
         setTimeout(() => {
           router.push(`/room/${targetRoomId}?name=${encodeURIComponent(currentUser.username)}`);

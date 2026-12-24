@@ -41,6 +41,7 @@ import { Input } from '@/components/ui/input';
 import { GameData, Card as GameCard, getCardDisplayValue } from '@/lib/gameLogic';
 import { useTheme } from '@/lib/useTheme';
 import { translateServerError, translateServerLog, useLanguage } from '@/lib/i18n';
+import { trackEvent } from '@/lib/analytics';
 import {
   isSoundMuted,
   toggleSoundMuted,
@@ -170,6 +171,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   const prevHandsRef = useRef<Record<string, GameCard[]> | null>(null);
   const prevIsMyTurnRef = useRef<boolean | null>(null);
   const lastVictoryKeyRef = useRef<string | null>(null);
+  const wasPlayingRef = useRef(false);
   const desktopCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const mobileCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const guessPreviewTileRef = useRef<HTMLDivElement | null>(null);
@@ -339,18 +341,29 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     prevIsMyTurnRef.current = nowMyTurn;
   }, [hasGameState, currentTurn, currentTurnStatus, currentWinner, room?.status, playerName]);
 
-  // Play victory fanfare once when I win
+  // Play victory fanfare and track match completion once when a live match ends
   useEffect(() => {
+    if (room?.status === 'playing' && !gameState?.winner && gameState?.turnStatus !== 'ended') {
+      wasPlayingRef.current = true;
+      return;
+    }
     if (!gameState?.winner || (gameState.turnStatus !== 'ended' && room?.status !== 'finished')) {
       return;
     }
     const key = `${roomId}:${gameState.winner}:${gameState.logs?.length || 0}`;
     if (lastVictoryKeyRef.current === key) return;
     lastVictoryKeyRef.current = key;
+    if (wasPlayingRef.current) {
+      wasPlayingRef.current = false;
+      trackEvent('game_finish', {
+        isWinner: gameState.winner === playerName,
+        playerCount: players.length || Object.keys(gameState.hands || {}).length,
+      });
+    }
     if (gameState.winner === playerName) {
       playVictoryFanfare();
     }
-  }, [gameState?.winner, gameState?.turnStatus, gameState?.logs?.length, room?.status, roomId, playerName]);
+  }, [gameState?.winner, gameState?.turnStatus, gameState?.logs?.length, gameState?.hands, room?.status, roomId, playerName, players.length]);
 
   // Smoothly scroll newly drawn tile into view on both desktop and mobile hand racks
   useEffect(() => {
@@ -726,6 +739,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         body: JSON.stringify({ username: playerName }),
       });
       if (response.ok) {
+        trackEvent('game_start', { playerCount: players.length });
         fetchRoomAndPlayers();
         fetchGameState();
       } else {
@@ -793,13 +807,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   };
 
   const confirmPrivateSetup = async () => {
+    const hadJoker = Boolean(
+      playerName && gameState?.hands?.[playerName]?.some((c) => c.value === -1)
+    );
     try {
       await sendGameAction('confirm_setup');
+      trackEvent('game_setup_confirm', { hadJoker });
     } catch (err) {
       if ((err as any)?.code === 'VERSION_CONFLICT') {
         await fetchSnapshot();
         try {
           await sendGameAction('confirm_setup');
+          trackEvent('game_setup_confirm', { hadJoker });
           return;
         } catch {
           /* fall through */
@@ -842,10 +861,22 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     const serverGuess = guessValue === '-' ? -1 : parseInt(guessValue, 10);
     guessSubmittingRef.current = true;
     try {
-      await sendGameAction('guess', {
+      const updated = await sendGameAction('guess', {
         targetUsername: guessTarget.username,
         cardId: guessTarget.cardId,
         guessValue: serverGuess,
+      });
+      const latestGuessLog = [...(updated?.logs || [])]
+        .reverse()
+        .find((log: string) => log.includes('猜'));
+      const isHit = Boolean(
+        latestGuessLog
+          ? latestGuessLog.includes('猜对') || latestGuessLog.includes('猜中')
+          : updated?.turnStatus === 'guessing_again' || updated?.winner === playerName
+      );
+      trackEvent('game_guess_result', {
+        outcome: isHit ? 'hit' : 'miss',
+        isWildcard: serverGuess === -1,
       });
       setGuessTarget(null);
       setGuessValue('');
@@ -877,6 +908,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       return;
     try {
       await sendGameAction('pass');
+      trackEvent('game_pass', { streak: Math.max(1, guessStreakRef.current) });
     } catch (err) {
       setError(err instanceof Error ? err.message : '跳过回合失败');
     }
@@ -886,6 +918,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     if (!gameState || !playerName || room?.status !== 'playing') return;
     try {
       await sendGameAction('surrender');
+      trackEvent('game_surrender');
       setSurrenderModalOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : '认输失败');

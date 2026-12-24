@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { trackEvent } from './analytics';
 
 export function useTheme() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
@@ -31,6 +32,7 @@ export function useTheme() {
     setTheme(nextTheme);
     localStorage.setItem('theme', nextTheme);
     applyTheme(nextTheme);
+    trackEvent('theme_toggle', { to: nextTheme });
   };
 
   return { theme, toggleTheme };

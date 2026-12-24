@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { trackEvent } from './analytics';
 
 export type Locale = 'zh' | 'en';
 
@@ -70,6 +71,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           // ignore
         }
         document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN';
+        trackEvent('language_switch', { to: next });
       }
       return next;
     });
