@@ -4,86 +4,98 @@
 
 @layer base {
   :root {
-    /* Architectural Alabaster & Deep Slate Jade — Light Theme */
-    --background: 75 14% 95%;
-    --foreground: 204 32% 10%;
-    --surface: 0 0% 100%;
-    --surface-subtle: 75 11% 91%;
-    --surface-elevated: 0 0% 100%;
+    /* Warm Linen & Limestone Tabletop — Light Theme */
+    --background: 42 22% 94%;
+    --foreground: 206 34% 11%;
+    --surface: 44 26% 98%;
+    --surface-subtle: 46 16% 89%;
+    --surface-elevated: 45 30% 99%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 204 32% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 204 32% 10%;
+    --card: 44 26% 98%;
+    --card-foreground: 206 34% 11%;
+    --popover: 44 26% 98%;
+    --popover-foreground: 206 34% 11%;
 
-    --primary: 170 76% 26%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 169 72% 24%;
+    --primary-foreground: 45 40% 98%;
 
-    --secondary: 75 10% 90%;
-    --secondary-foreground: 204 28% 15%;
+    --secondary: 45 14% 87%;
+    --secondary-foreground: 206 30% 14%;
 
-    --muted: 75 10% 90%;
-    --muted-foreground: 204 14% 38%;
+    --muted: 45 14% 88%;
+    --muted-foreground: 206 16% 34%;
 
-    --accent: 75 10% 88%;
-    --accent-foreground: 204 32% 10%;
+    --accent: 45 16% 86%;
+    --accent-foreground: 206 34% 11%;
 
-    --destructive: 353 74% 48%;
+    --destructive: 353 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --brass: 37 76% 39%;
-    --brass-foreground: 42 100% 98%;
-    --brass-soft: 41 72% 92%;
+    --brass: 36 78% 36%;
+    --brass-foreground: 44 100% 98%;
+    --brass-soft: 42 66% 90%;
 
-    --jade: 170 76% 26%;
-    --jade-foreground: 0 0% 100%;
-    --jade-soft: 168 48% 91%;
+    --jade: 169 72% 24%;
+    --jade-foreground: 45 40% 98%;
+    --jade-soft: 164 38% 89%;
 
-    --border: 204 14% 83%;
-    --input: 204 14% 80%;
-    --ring: 170 76% 26%;
+    --border: 38 14% 79%;
+    --input: 38 14% 74%;
+    --ring: 169 72% 24%;
     --radius: 0.875rem;
+
+    /* Tabletop Felt & Rack Tokens */
+    --felt-base: 92 14% 86%;
+    --felt-edge: 96 12% 81%;
+    --felt-border: 42 13% 73%;
+    --felt-grain: rgba(24, 34, 30, 0.042);
   }
 
   .dark {
-    /* Deep Emerald Baize & Obsidian Velvet — Dark Theme */
-    --background: 196 30% 6%;
-    --foreground: 75 14% 94%;
-    --surface: 198 25% 10%;
-    --surface-subtle: 198 27% 8%;
-    --surface-elevated: 197 22% 13%;
+    /* Midnight Emerald Velvet Salon — Dark Theme */
+    --background: 174 34% 5.5%;
+    --foreground: 44 20% 94%;
+    --surface: 176 28% 9%;
+    --surface-subtle: 176 30% 7%;
+    --surface-elevated: 175 24% 12.5%;
 
-    --card: 198 25% 10%;
-    --card-foreground: 75 14% 94%;
-    --popover: 198 25% 10%;
-    --popover-foreground: 75 14% 94%;
+    --card: 176 28% 9%;
+    --card-foreground: 44 20% 94%;
+    --popover: 176 28% 9.5%;
+    --popover-foreground: 44 20% 94%;
 
-    --primary: 166 64% 45%;
-    --primary-foreground: 198 38% 7%;
+    --primary: 164 62% 46%;
+    --primary-foreground: 176 42% 6%;
 
-    --secondary: 198 20% 15%;
-    --secondary-foreground: 75 12% 92%;
+    --secondary: 176 22% 14%;
+    --secondary-foreground: 44 16% 92%;
 
-    --muted: 198 20% 14%;
-    --muted-foreground: 198 12% 65%;
+    --muted: 176 20% 13.5%;
+    --muted-foreground: 172 14% 68%;
 
-    --accent: 198 18% 17%;
-    --accent-foreground: 75 14% 94%;
+    --accent: 176 20% 16%;
+    --accent-foreground: 44 20% 94%;
 
     --destructive: 354 78% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --brass: 40 80% 62%;
-    --brass-foreground: 198 38% 7%;
-    --brass-soft: 39 50% 15%;
+    --brass: 40 78% 62%;
+    --brass-foreground: 176 42% 6%;
+    --brass-soft: 39 46% 15%;
 
-    --jade: 166 64% 45%;
-    --jade-foreground: 198 38% 7%;
-    --jade-soft: 168 48% 13%;
+    --jade: 164 62% 46%;
+    --jade-foreground: 176 42% 6%;
+    --jade-soft: 168 44% 13%;
 
-    --border: 198 18% 18%;
-    --input: 198 18% 21%;
-    --ring: 166 64% 45%;
+    --border: 175 20% 19%;
+    --input: 175 20% 23%;
+    --ring: 164 62% 46%;
+
+    /* Tabletop Felt & Rack Tokens */
+    --felt-base: 168 32% 10%;
+    --felt-edge: 174 36% 6%;
+    --felt-border: 168 24% 20%;
+    --felt-grain: rgba(236, 245, 240, 0.032);
   }
 }
 
@@ -98,12 +110,14 @@
   }
 }
 
-html, body {
+html,
+body {
   min-width: 320px;
   overflow-x: clip;
 }
 
-button, [role="button"] {
+button,
+[role="button"] {
   touch-action: manipulation;
 }
 
@@ -111,36 +125,51 @@ button, [role="button"] {
 .salon-canvas {
   background-color: hsl(var(--background));
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% -12%, hsl(var(--jade) / 0.09), transparent 68%),
-    radial-gradient(ellipse 50% 38% at 90% 8%, hsl(var(--brass) / 0.07), transparent 60%),
-    linear-gradient(to bottom, transparent, hsl(var(--background)));
+    radial-gradient(ellipse 88% 58% at 50% -14%, hsl(var(--jade) / 0.085), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 92% 6%, hsl(var(--brass) / 0.075), transparent 60%),
+    radial-gradient(circle at 12% 88%, hsl(42 26% 85% / 0.55), transparent 58%),
+    linear-gradient(to bottom, hsl(44 26% 96% / 0.5), hsl(var(--background)));
 }
 
 .dark .salon-canvas {
   background-color: hsl(var(--background));
   background-image:
-    radial-gradient(ellipse 80% 52% at 50% -8%, hsl(var(--jade) / 0.16), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 88% 8%, hsl(var(--brass) / 0.10), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 10% 96%, hsl(172 48% 16% / 0.16), transparent 65%);
+    radial-gradient(ellipse 76% 52% at 50% -10%, hsl(166 56% 24% / 0.24), transparent 66%),
+    radial-gradient(ellipse 46% 38% at 88% 10%, hsl(var(--brass) / 0.095), transparent 58%),
+    radial-gradient(ellipse 68% 48% at 10% 94%, hsl(172 48% 16% / 0.22), transparent 64%),
+    radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.36) 100%);
 }
 
-/* Felt Baize Tabletop Surface (Game Arena & Racks) */
+/* Felt Baize Tabletop Surface (Game Arena, Showcase & Racks) */
 .baize-felt {
-  background-color: hsl(var(--surface-subtle) / 0.72);
+  background-color: hsl(var(--felt-base));
   background-image:
-    radial-gradient(circle at 50% 0%, hsl(var(--jade) / 0.06), transparent 72%);
-  border: 1px solid hsl(var(--border) / 0.85);
+    radial-gradient(ellipse 82% 70% at 50% 24%, hsl(46 28% 95% / 0.42), transparent 72%),
+    radial-gradient(circle at 50% 50%, transparent 42%, hsl(var(--felt-edge) / 0.72) 100%),
+    radial-gradient(var(--felt-grain) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(40, 48, 38, 0.05));
+  background-size: 100% 100%, 100% 100%, 10px 10px, 100% 100%;
+  border: 1px solid hsl(var(--felt-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 6px 18px -10px rgba(32, 42, 34, 0.14),
+    inset 0 -10px 24px -12px rgba(32, 42, 34, 0.16),
+    0 1px 2px rgba(20, 28, 24, 0.04);
 }
 
 .dark .baize-felt {
-  background-color: hsl(186 28% 8.5% / 0.92);
+  background-color: hsl(var(--felt-base));
   background-image:
-    radial-gradient(circle at 50% 0%, hsl(var(--jade) / 0.11), transparent 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.16));
-  border: 1px solid hsl(194 22% 17%);
+    radial-gradient(ellipse 72% 64% at 50% 26%, hsl(165 44% 20% / 0.42), transparent 72%),
+    radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 8, 8, 0.54) 100%),
+    radial-gradient(var(--felt-grain) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.24));
+  background-size: 100% 100%, 100% 100%, 10px 10px, 100% 100%;
+  border: 1px solid hsl(var(--felt-border));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.25);
+    inset 0 1px 0 rgba(210, 240, 232, 0.07),
+    inset 0 10px 26px -12px rgba(0, 0, 0, 0.45),
+    inset 0 -12px 28px -12px rgba(0, 0, 0, 0.50);
 }
 
 /* Architectural Surface Panel */
@@ -148,16 +177,17 @@ button, [role="button"] {
   background-color: hsl(var(--surface));
   border: 1px solid hsl(var(--border));
   box-shadow:
-    0 1px 2px rgba(15, 23, 30, 0.04),
-    0 12px 32px -16px rgba(15, 23, 30, 0.10);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(15, 23, 30, 0.05),
+    0 14px 34px -18px rgba(15, 23, 30, 0.12);
 }
 
 .dark .salon-panel {
   background-color: hsl(var(--surface) / 0.94);
   border: 1px solid hsl(var(--border));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 18px 40px -20px rgba(0, 0, 0, 0.70);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 44px -22px rgba(0, 0, 0, 0.76);
 }
 
 /* Tile Rack Groove Rail (Physical stand feel) */
@@ -172,11 +202,82 @@ button, [role="button"] {
   bottom: 0;
   height: 5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, hsl(var(--border) / 0.75) 12%, hsl(var(--border) / 0.75) 88%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(66, 62, 52, 0.22) 12%,
+    rgba(66, 62, 52, 0.28) 50%,
+    rgba(66, 62, 52, 0.22) 88%,
+    transparent
+  );
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
 .dark .tile-rack-rail::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09) 12%, rgba(255, 255, 255, 0.09) 88%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(220, 238, 232, 0.11) 12%,
+    rgba(220, 238, 232, 0.16) 50%,
+    rgba(220, 238, 232, 0.11) 88%,
+    transparent
+  );
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Horizontal Rack Scroll Edge Fade Mask */
+.rack-scroll-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 16px,
+    black calc(100% - 16px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 16px,
+    black calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+/* Stacked 3D Tile Deck Piles (tabletop draw pile visual helpers) */
+.tile-stack-black {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 0 #1f2933,
+    0 3px 0 #090d12,
+    0 5px 0 #26323e,
+    0 6px 0 #090d12,
+    0 8px 0 #1c252f,
+    0 9px 0 #06090c,
+    0 15px 22px -6px rgba(0, 0, 0, 0.45);
+}
+
+.tile-stack-white {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    0 2px 0 #e0dfd6,
+    0 3px 0 #b8b5aa,
+    0 5px 0 #eceae2,
+    0 6px 0 #b0ada2,
+    0 8px 0 #dcdad0,
+    0 9px 0 #9f9c92,
+    0 15px 22px -6px rgba(24, 28, 22, 0.24);
+}
+
+.dark .tile-stack-white {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 2px 0 #d9dcd5,
+    0 3px 0 #8d9690,
+    0 5px 0 #e4e6e0,
+    0 6px 0 #7f8983,
+    0 8px 0 #d0d4cc,
+    0 9px 0 #6e7772,
+    0 16px 24px -6px rgba(0, 0, 0, 0.62);
 }
 
 /* Physical Tactile Da Vinci Code Standing Tile Styling */
@@ -184,115 +285,225 @@ button, [role="button"] {
   position: relative;
   font-family: var(--font-display), var(--font-sans), sans-serif;
   font-variant-numeric: tabular-nums;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-property: transform, box-shadow, border-color, opacity, filter;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   -webkit-user-select: none;
 }
 
+/* Obsidian Black Tile — Domino Extrusion + Cool Silver Rim in Dark Mode */
 .davinci-tile-black {
-  background: linear-gradient(162deg, #2b3540 0%, #171e26 48%, #0d1218 100%);
-  border: 1.5px solid #415060;
-  color: #f6f7f4;
+  background: linear-gradient(164deg, #323e4a 0%, #1a222b 44%, #0f141a 100%);
+  border: 1.5px solid #485869;
+  color: #f6f6f1;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.60),
-    0 5px 0 #070a0e,
-    0 10px 18px -5px rgba(0, 0, 0, 0.44);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.65),
+    0 1px 0 #26313c,
+    0 3px 0 #131920,
+    0 5px 0 #080c10,
+    0 6px 0 #050709,
+    0 12px 20px -6px rgba(6, 10, 14, 0.46);
 }
 
+.dark .davinci-tile-black {
+  border-color: rgba(168, 192, 206, 0.34);
+  box-shadow:
+    0 0 0 0.5px rgba(210, 228, 238, 0.16),
+    inset 0 1.5px 0 rgba(235, 244, 250, 0.24),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.72),
+    0 1px 0 #283440,
+    0 3px 0 #141b22,
+    0 5px 0 #080c10,
+    0 6px 0 #040608,
+    0 14px 24px -6px rgba(0, 0, 0, 0.72);
+}
+
+/* Ceramic Ivory White Tile — Warm Stone Rim & Extruded Base */
 .davinci-tile-white {
-  background: linear-gradient(162deg, #ffffff 0%, #f6f7f2 58%, #e4e8df 100%);
-  border: 1.5px solid #ccd3c8;
-  color: #101820;
+  background: linear-gradient(164deg, #fffefb 0%, #f5f3ec 56%, #e5e1d5 100%);
+  border: 1.5px solid #c5beb0;
+  color: #131c24;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -2px 0 rgba(140, 152, 146, 0.32),
-    0 5px 0 #bcc4b9,
-    0 10px 18px -5px rgba(15, 23, 30, 0.18);
+    inset 0 -2px 0 rgba(142, 134, 118, 0.28),
+    0 1px 0 #e6e2d7,
+    0 3px 0 #cdc7ba,
+    0 5px 0 #b5aea0,
+    0 6px 0 #a39c8e,
+    0 12px 20px -6px rgba(24, 28, 22, 0.24);
 }
 
 .dark .davinci-tile-white {
-  border-color: #d6dcd2;
+  background: linear-gradient(164deg, #fcfbf7 0%, #f1efe7 56%, #dfdcd1 100%);
+  border-color: #d7d2c6;
+  color: #111920;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -2px 0 rgba(100, 116, 139, 0.28),
-    0 5px 0 #95a096,
-    0 12px 20px -5px rgba(0, 0, 0, 0.58);
+    inset 0 -2px 0 rgba(112, 110, 102, 0.26),
+    0 1px 0 #dddad0,
+    0 3px 0 #b6b3aa,
+    0 5px 0 #95948d,
+    0 6px 0 #7b7c77,
+    0 14px 24px -6px rgba(0, 0, 0, 0.65);
 }
 
-/* Hidden Opponent Tiles: Engraved Geometric Cipher Pattern */
+/* Hidden Opponent Tiles: Engraved Diamond Lattice & Subtle Center Glow */
 .davinci-tile-hidden-black {
-  background-color: #131921;
+  background-color: #141b23;
   background-image:
-    radial-gradient(circle at 50% 32%, rgba(226, 178, 86, 0.12), transparent 62%),
+    radial-gradient(circle at 50% 42%, rgba(226, 186, 98, 0.16), transparent 60%),
     repeating-linear-gradient(
       45deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1.5px,
-      transparent 1.5px,
-      transparent 7px
+      rgba(220, 232, 240, 0.045) 0px,
+      rgba(220, 232, 240, 0.045) 1px,
+      transparent 1px,
+      transparent 8px
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 1.5px,
-      transparent 1.5px,
-      transparent 7px
+      rgba(220, 232, 240, 0.035) 0px,
+      rgba(220, 232, 240, 0.035) 1px,
+      transparent 1px,
+      transparent 8px
     ),
-    linear-gradient(162deg, #242e39 0%, #11171e 100%);
-  border: 1.5px solid #394857;
+    linear-gradient(164deg, #2b3642 0%, #161d26 52%, #0e1319 100%);
+  border: 1.5px solid #445464;
   color: #cbd5e1;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 5px 0 #070a0e,
-    0 9px 16px -4px rgba(0, 0, 0, 0.40);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.62),
+    0 1px 0 #232d37,
+    0 3px 0 #12181f,
+    0 5px 0 #070b0f,
+    0 6px 0 #040608,
+    0 12px 18px -6px rgba(6, 10, 14, 0.42);
+}
+
+.dark .davinci-tile-hidden-black {
+  border-color: rgba(168, 192, 206, 0.32);
+  box-shadow:
+    0 0 0 0.5px rgba(210, 228, 238, 0.14),
+    inset 0 1.5px 0 rgba(235, 244, 250, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.68),
+    0 1px 0 #25303b,
+    0 3px 0 #131920,
+    0 5px 0 #070b0f,
+    0 6px 0 #040608,
+    0 14px 22px -6px rgba(0, 0, 0, 0.68);
 }
 
 .davinci-tile-hidden-white {
-  background-color: #f4f5f0;
+  background-color: #f3f1e9;
   background-image:
-    radial-gradient(circle at 50% 32%, rgba(176, 125, 36, 0.09), transparent 62%),
+    radial-gradient(circle at 50% 42%, rgba(182, 130, 38, 0.12), transparent 60%),
     repeating-linear-gradient(
       45deg,
-      rgba(15, 23, 30, 0.035) 0px,
-      rgba(15, 23, 30, 0.035) 1.5px,
-      transparent 1.5px,
-      transparent 7px
+      rgba(68, 62, 50, 0.05) 0px,
+      rgba(68, 62, 50, 0.05) 1px,
+      transparent 1px,
+      transparent 8px
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(15, 23, 30, 0.03) 0px,
-      rgba(15, 23, 30, 0.03) 1.5px,
-      transparent 1.5px,
-      transparent 7px
+      rgba(68, 62, 50, 0.04) 0px,
+      rgba(68, 62, 50, 0.04) 1px,
+      transparent 1px,
+      transparent 8px
     ),
-    linear-gradient(162deg, #ffffff 0%, #e5e9e0 100%);
-  border: 1.5px solid #c4ccc0;
-  color: #334155;
+    linear-gradient(164deg, #fefdfb 0%, #f1eee5 56%, #e1dcd0 100%);
+  border: 1.5px solid #bfb8a8;
+  color: #364150;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    0 5px 0 #b4bdb1,
-    0 9px 16px -4px rgba(15, 23, 30, 0.16);
+    inset 0 -2px 0 rgba(138, 130, 114, 0.25),
+    0 1px 0 #e2ded2,
+    0 3px 0 #c7c1b3,
+    0 5px 0 #afa798,
+    0 6px 0 #9d9687,
+    0 12px 18px -6px rgba(24, 28, 22, 0.22);
+}
+
+.dark .davinci-tile-hidden-white {
+  border-color: #d2cdc0;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 0 rgba(112, 110, 102, 0.24),
+    0 1px 0 #d8d5cb,
+    0 3px 0 #b1aea5,
+    0 5px 0 #8f8e87,
+    0 6px 0 #767772,
+    0 14px 22px -6px rgba(0, 0, 0, 0.60);
+}
+
+/* Champagne Gold Joker Sheen */
+.davinci-tile-joker-sheen {
+  border-color: #c89a42 !important;
+  overflow: visible;
+}
+
+.davinci-tile-joker-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(246, 212, 128, 0.22) 44%,
+    rgba(255, 244, 204, 0.34) 50%,
+    rgba(246, 212, 128, 0.16) 56%,
+    transparent 74%
+  );
+  background-size: 240% 240%;
+  background-position: 160% 160%;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .davinci-tile-joker-sheen::after {
+    animation: joker-sheen-sweep 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes joker-sheen-sweep {
+  0%,
+  58% {
+    background-position: 150% 150%;
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    background-position: -60% -60%;
+    opacity: 0;
+  }
 }
 
 /* Interactive Guess Target Highlight */
 .davinci-tile-guessable {
   border-color: hsl(var(--jade)) !important;
   box-shadow:
-    0 0 0 2px hsl(var(--jade) / 0.30),
-    0 5px 0 hsl(var(--jade) / 0.58),
-    0 12px 22px -6px hsl(var(--jade) / 0.40);
+    0 0 0 2px hsl(var(--jade) / 0.28),
+    0 1px 0 hsl(var(--jade) / 0.45),
+    0 3px 0 hsl(var(--jade) / 0.56),
+    0 5px 0 hsl(var(--jade) / 0.66),
+    0 12px 22px -6px hsl(var(--jade) / 0.42);
 }
 
-.davinci-tile-guessable:hover {
-  transform: translateY(-5px) scale(1.03);
-  box-shadow:
-    0 0 0 2.5px hsl(var(--jade) / 0.60),
-    0 8px 0 hsl(var(--jade) / 0.68),
-    0 18px 28px -6px hsl(var(--jade) / 0.48);
+@media (hover: hover) {
+  .davinci-tile-guessable:hover {
+    transform: translateY(-5px) scale(1.035);
+    box-shadow:
+      0 0 0 2.5px hsl(var(--jade) / 0.58),
+      0 2px 0 hsl(var(--jade) / 0.55),
+      0 5px 0 hsl(var(--jade) / 0.66),
+      0 8px 0 hsl(var(--jade) / 0.72),
+      0 18px 28px -6px hsl(var(--jade) / 0.48);
+  }
 }
 
 .davinci-tile-guessable:active {
@@ -303,33 +514,113 @@ button, [role="button"] {
 .davinci-tile-new {
   border-color: hsl(var(--jade)) !important;
   box-shadow:
-    0 0 0 2.5px hsl(var(--jade) / 0.38),
-    0 6px 0 hsl(var(--jade) / 0.62),
+    0 0 0 2.5px hsl(var(--jade) / 0.36),
+    0 2px 0 hsl(var(--jade) / 0.48),
+    0 4px 0 hsl(var(--jade) / 0.58),
+    0 6px 0 hsl(var(--jade) / 0.66),
     0 14px 26px -6px hsl(var(--jade) / 0.44);
 }
 
-/* Own Compromised / Laid-Down Tile (revealed to opponents) */
+/* Own Compromised / Laid-Down Tile (physically tipped flat & sunken) */
 .davinci-tile-revealed-own {
-  border-color: hsl(var(--destructive) / 0.72) !important;
-  transform: translateY(4px) scale(0.95);
+  border-color: hsl(var(--destructive) / 0.68) !important;
+  transform: translateY(5px) scale(0.94) rotateX(12deg);
+  filter: saturate(0.84) brightness(0.96);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 2px 6px rgba(0, 0, 0, 0.28),
     0 1px 0 hsl(var(--destructive) / 0.55),
     0 2px 6px rgba(0, 0, 0, 0.16) !important;
-  opacity: 0.76;
+  opacity: 0.78;
+}
+
+.dark .davinci-tile-revealed-own {
+  filter: saturate(0.82) brightness(0.88);
+}
+
+/* Guess Hit Flash & Miss Shake Animations */
+@keyframes tile-hit-flash {
+  0% {
+    box-shadow:
+      0 0 0 0 hsl(var(--jade) / 0.85),
+      0 5px 0 hsl(var(--jade) / 0.7),
+      0 12px 24px -4px hsl(var(--jade) / 0.55);
+  }
+  45% {
+    box-shadow:
+      0 0 0 7px hsl(var(--brass) / 0.36),
+      0 6px 0 hsl(var(--jade) / 0.75),
+      0 18px 32px -4px hsl(var(--jade) / 0.58);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 hsl(var(--jade) / 0),
+      0 5px 0 rgba(0, 0, 0, 0.25),
+      0 12px 20px -6px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes tile-miss-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-5px) rotate(-1.5deg);
+  }
+  38% {
+    transform: translateX(5px) rotate(1.5deg);
+  }
+  58% {
+    transform: translateX(-3.5px) rotate(-1deg);
+  }
+  78% {
+    transform: translateX(2.5px) rotate(0.6deg);
+  }
+}
+
+.davinci-tile-hit {
+  animation: tile-hit-flash 680ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.davinci-tile-miss {
+  animation: tile-miss-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
 }
 
 /* Tile bottom orientation bar (classic Da Vinci Code 6 vs 9 cue) */
 .davinci-tile-bar-black {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.26));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.72),
+    rgba(255, 255, 255, 0.24)
+  );
 }
 
 .davinci-tile-bar-white {
-  background: linear-gradient(90deg, rgba(16, 24, 32, 0.22), rgba(16, 24, 32, 0.56), rgba(16, 24, 32, 0.22));
+  background: linear-gradient(
+    90deg,
+    rgba(19, 28, 36, 0.22),
+    rgba(19, 28, 36, 0.62),
+    rgba(19, 28, 36, 0.22)
+  );
 }
 
 .davinci-tile-bar-joker {
-  background: linear-gradient(90deg, #b57e22, #f5cf74, #b57e22);
+  background: linear-gradient(90deg, #9d6b18, #f7d680, #b88324, #f7d680, #9d6b18);
+}
+
+/* 3D Showcase Flip Utilities */
+.tile-perspective {
+  perspective: 900px;
+}
+
+.tile-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.tile-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Refined Thin Scrollbar */
@@ -366,7 +657,9 @@ button, [role="button"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

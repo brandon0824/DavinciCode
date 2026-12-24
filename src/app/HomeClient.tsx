@@ -20,15 +20,23 @@ import {
   Crown,
   Eye,
   EyeOff,
+  Volume2,
+  VolumeX,
+  ChevronRight,
+  Layers,
+  Crosshair,
+  RotateCcw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { validateUsername, validateRoomName } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
+import { isSoundMuted, toggleSoundMuted, playTileTap } from '@/lib/soundEffects';
 import Footer from '@/components/Footer';
 import { BrandMark } from '@/components/BrandMark';
 import { GameTile } from '@/components/GameTile';
+import { InteractiveTileShowcase } from '@/components/InteractiveTileShowcase';
 
 interface Room {
   id: string;
@@ -53,10 +61,24 @@ interface UserSession {
 export default function HomePage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const [soundMuted, setSoundMuted] = useState(false);
+
+  useEffect(() => {
+    setSoundMuted(isSoundMuted());
+  }, []);
+
+  const handleToggleSound = () => {
+    const nextMuted = toggleSoundMuted();
+    setSoundMuted(nextMuted);
+    if (!nextMuted) {
+      playTileTap();
+    }
+  };
 
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [lobbyActionTab, setLobbyActionTab] = useState<'create' | 'join'>('create');
+  const [mobileLobbySection, setMobileLobbySection] = useState<'action' | 'rooms'>('action');
   const [authUsername, setAuthUsername] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [showAuthPassword, setShowAuthPassword] = useState(false);
@@ -570,10 +592,10 @@ export default function HomePage() {
     <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
       {/* Compact Single-Row Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+            <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
               达芬奇密码{' '}
               <span className="hidden sm:inline font-medium text-muted-foreground text-base">
                 Da Vinci Code
@@ -605,6 +627,7 @@ export default function HomePage() {
                     size="sm"
                     className="h-9 px-2.5 sm:px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl"
                     title="进入管理员全服控制台"
+                    aria-label="进入管理员全服控制台"
                   >
                     <Crown className="w-4 h-4 sm:mr-1.5 fill-current" />
                     <span className="hidden sm:inline">管理后台</span>
@@ -615,11 +638,11 @@ export default function HomePage() {
                   onClick={() => router.push('/stats')}
                   variant="outline"
                   size="sm"
-                  className="h-9 px-2.5 sm:px-3 text-[13px] font-semibold rounded-xl"
+                  className="hidden md:inline-flex h-9 px-3 text-[13px] font-semibold rounded-xl"
                   title="查看战绩明细与胜率排行榜"
                 >
-                  <Trophy className="w-4 h-4 sm:mr-1.5 text-brass" />
-                  <span className="hidden sm:inline">战绩榜</span>
+                  <Trophy className="w-4 h-4 mr-1.5 text-brass" />
+                  <span>战绩榜</span>
                 </Button>
 
                 <Button
@@ -634,6 +657,22 @@ export default function HomePage() {
                 </Button>
               </>
             )}
+
+            <Button
+              onClick={handleToggleSound}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-xl shrink-0"
+              title={soundMuted ? '开启音效' : '关闭音效'}
+              aria-label={soundMuted ? '开启音效' : '关闭音效'}
+              aria-pressed={!soundMuted}
+            >
+              {soundMuted ? (
+                <VolumeX className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
+              ) : (
+                <Volume2 className="w-4 h-4 text-jade" strokeWidth={2} />
+              )}
+            </Button>
 
             <Button
               onClick={toggleTheme}
@@ -654,34 +693,26 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-9 space-y-5 sm:space-y-7">
-        {/* Compact Tabletop Masthead with Authentic Ordered Tile Sequence */}
-        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 sm:pb-5 border-b border-border/70">
-          <div className="space-y-1.5 max-w-xl">
-            <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground leading-[1.12]">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-3.5 sm:px-6 py-4 sm:py-9 space-y-4 sm:space-y-7">
+        {/* Theatrical Salon Masthead with Interactive 3D Tile Showcase */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-10 pb-4 sm:pb-8 border-b border-border/70">
+          <div className="lg:col-span-7 space-y-1.5 sm:space-y-3.5 max-w-2xl">
+            <h1 className="font-display text-2xl sm:text-[2.75rem] lg:text-[3.1rem] font-bold tracking-tight text-foreground leading-[1.12] sm:leading-[1.08]">
               黑白数字密码对决
             </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-[13px] sm:text-base text-muted-foreground leading-snug sm:leading-relaxed max-w-xl">
               手牌由左至右严格升序排列，同号黑牌居白牌左侧，推理并揭开所有对手的暗牌。
             </p>
           </div>
 
-          {/* Signature physical tile sequence illustrating real Da Vinci Code ordering */}
-          <div
-            aria-hidden="true"
-            className="flex items-end gap-2 sm:gap-2.5 self-start md:self-center py-1"
-          >
-            <GameTile color="black" value={2} isOwn size="sm" />
-            <GameTile color="white" value={2} isOwn size="sm" />
-            <GameTile color="black" value={-1} isOwn size="sm" />
-            <GameTile color="white" value={7} isOwn size="sm" />
-            <GameTile color="black" value={11} revealed={false} size="sm" />
+          <div className="lg:col-span-5 w-full">
+            <InteractiveTileShowcase />
           </div>
         </section>
 
         {/* Mobile-only Compact Player Identity Bar when logged in */}
         {currentUser && (
-          <div className="md:hidden flex items-center justify-between gap-3 px-4 py-3 rounded-2xl salon-panel">
+          <div className="md:hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl salon-panel">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-jade-soft text-jade flex items-center justify-center font-display font-bold text-sm shrink-0">
                 {currentUser.username.charAt(0).toUpperCase()}
@@ -690,7 +721,7 @@ export default function HomePage() {
                 <div className="text-sm font-bold text-foreground truncate">
                   {currentUser.username}
                 </div>
-                <div className="text-[13px] text-muted-foreground tabular-nums">
+                <div className="text-[12.5px] text-muted-foreground tabular-nums truncate">
                   {currentUser.totalGames} 场对局 ·{' '}
                   <span className="text-brass font-semibold">胜率 {winRate}%</span>
                 </div>
@@ -708,10 +739,72 @@ export default function HomePage() {
           </div>
         )}
 
+        {/* Mobile / Tablet Portrait Section Switcher when logged in (< lg) */}
+        {currentUser && (
+          <div
+            role="tablist"
+            aria-label="大厅视图切换"
+            className="lg:hidden relative grid grid-cols-2 bg-surface-subtle p-1 rounded-xl border border-border/75 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileLobbySection === 'action'}
+              onClick={() => {
+                if (mobileLobbySection !== 'action') playTileTap();
+                setMobileLobbySection('action');
+              }}
+              className={`relative z-10 py-2.5 px-2 text-[13px] font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 min-w-0 ${
+                mobileLobbySection === 'action'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {mobileLobbySection === 'action' && (
+                <motion.span
+                  layoutId="mobile-lobby-section-indicator"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                />
+              )}
+              <Plus className="w-3.5 h-3.5 text-jade shrink-0" strokeWidth={2.4} />
+              <span className="truncate">创建 / 加入房间</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileLobbySection === 'rooms'}
+              onClick={() => {
+                if (mobileLobbySection !== 'rooms') playTileTap();
+                setMobileLobbySection('rooms');
+              }}
+              className={`relative z-10 py-2.5 px-2 text-[13px] font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 min-w-0 ${
+                mobileLobbySection === 'rooms'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {mobileLobbySection === 'rooms' && (
+                <motion.span
+                  layoutId="mobile-lobby-section-indicator"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                />
+              )}
+              <Users className="w-3.5 h-3.5 text-brass shrink-0" strokeWidth={2.2} />
+              <span className="truncate tabular-nums">大厅牌桌 ({availableRooms.length})</span>
+            </button>
+          </div>
+        )}
+
         {/* Primary Two-Column Salon Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-7 items-start">
           {/* Left Column: Auth OR Unified Create/Join Room Console */}
-          <div className="lg:col-span-7">
+          <div
+            className={`lg:col-span-7 ${
+              currentUser && mobileLobbySection !== 'action' ? 'hidden lg:block' : ''
+            }`}
+          >
             {!currentUser ? (
               <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
                 <CardHeader className="p-5 sm:p-7 pb-5 border-b border-border/60">
@@ -727,36 +820,52 @@ export default function HomePage() {
                   </div>
 
                   {/* Segmented Auth Control */}
-                  <div className="grid grid-cols-2 bg-surface-subtle p-1 rounded-xl mt-4 border border-border/70">
+                  <div className="relative grid grid-cols-2 bg-surface-subtle p-1 rounded-xl mt-4 border border-border/75 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]">
                     <button
                       type="button"
                       onClick={() => {
+                        if (authTab !== 'login') playTileTap();
                         setAuthTab('login');
                         setError('');
                         setSuccess('');
                       }}
-                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
+                      className={`relative z-10 py-2.5 text-sm font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                         authTab === 'login'
-                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
+                      {authTab === 'login' && (
+                        <motion.span
+                          layoutId="auth-tab-indicator"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                        />
+                      )}
                       <LogIn className="w-4 h-4" />
                       <span>登录账号</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
+                        if (authTab !== 'register') playTileTap();
                         setAuthTab('register');
                         setError('');
                         setSuccess('');
                       }}
-                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
+                      className={`relative z-10 py-2.5 text-sm font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                         authTab === 'register'
-                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
+                      {authTab === 'register' && (
+                        <motion.span
+                          layoutId="auth-tab-indicator"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                        />
+                      )}
                       <UserPlus className="w-4 h-4" />
                       <span>注册账号</span>
                     </button>
@@ -809,7 +918,7 @@ export default function HomePage() {
                     <Button
                       type="submit"
                       disabled={isAuthSubmitting || !authUsername.trim() || !authPassword.trim()}
-                      className="w-full h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm shadow-sm mt-2"
+                      className="w-full h-12 bg-jade hover:bg-jade/92 text-jade-foreground font-bold rounded-xl text-sm mt-2 shadow-[0_1px_2px_rgba(12,24,22,0.2),0_10px_24px_-12px_hsl(var(--jade)/0.55),inset_0_1px_0_rgba(255,255,255,0.2)]"
                     >
                       {isAuthSubmitting
                         ? authTab === 'login'
@@ -840,28 +949,48 @@ export default function HomePage() {
                   </div>
 
                   {/* Segmented Mode Selector */}
-                  <div className="grid grid-cols-2 bg-surface-subtle p-1 rounded-xl mt-4 border border-border/70">
+                  <div className="relative grid grid-cols-2 bg-surface-subtle p-1 rounded-xl mt-4 border border-border/75 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]">
                     <button
                       type="button"
-                      onClick={() => setLobbyActionTab('create')}
-                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
+                      onClick={() => {
+                        if (lobbyActionTab !== 'create') playTileTap();
+                        setLobbyActionTab('create');
+                      }}
+                      className={`relative z-10 py-2.5 text-sm font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                         lobbyActionTab === 'create'
-                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
+                      {lobbyActionTab === 'create' && (
+                        <motion.span
+                          layoutId="lobby-action-tab-indicator"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                        />
+                      )}
                       <Plus className="w-4 h-4 text-jade" strokeWidth={2.4} />
                       <span>创建房间</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => setLobbyActionTab('join')}
-                      className={`py-2.5 text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 flex items-center justify-center gap-1.5 ${
+                      onClick={() => {
+                        if (lobbyActionTab !== 'join') playTileTap();
+                        setLobbyActionTab('join');
+                      }}
+                      className={`relative z-10 py-2.5 text-sm font-semibold rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                         lobbyActionTab === 'join'
-                          ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/70'
+                          ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
+                      {lobbyActionTab === 'join' && (
+                        <motion.span
+                          layoutId="lobby-action-tab-indicator"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-[0_1px_3px_rgba(15,23,30,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-border/75 dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                        />
+                      )}
                       <ArrowRight className="w-4 h-4 text-brass" strokeWidth={2.4} />
                       <span>加入房间</span>
                     </button>
@@ -960,7 +1089,7 @@ export default function HomePage() {
                       <Button
                         onClick={handleCreateRoom}
                         disabled={isLoading || !name.trim() || !roomName.trim()}
-                        className="w-full h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm shadow-sm"
+                        className="w-full h-12 bg-jade hover:bg-jade/92 text-jade-foreground font-bold rounded-xl text-sm shadow-[0_1px_2px_rgba(12,24,22,0.2),0_10px_24px_-12px_hsl(var(--jade)/0.55),inset_0_1px_0_rgba(255,255,255,0.2)]"
                       >
                         {isLoading ? '创建中...' : '创建并进入牌桌'}
                       </Button>
@@ -1001,7 +1130,7 @@ export default function HomePage() {
                       <Button
                         onClick={() => handleJoinRoom()}
                         disabled={isLoading || !name.trim() || !roomId.trim()}
-                        className="w-full h-12 bg-foreground hover:bg-foreground/90 text-background font-bold rounded-xl text-sm shadow-sm"
+                        className="w-full h-12 bg-foreground hover:bg-foreground/90 text-background font-bold rounded-xl text-sm shadow-[0_1px_2px_rgba(12,24,22,0.22),0_10px_22px_-12px_rgba(12,24,22,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]"
                       >
                         {isLoading ? '加入中...' : '立即加入牌桌'}
                       </Button>
@@ -1013,7 +1142,11 @@ export default function HomePage() {
           </div>
 
           {/* Right Column: Live Room Directory OR Visual Rule Guide when logged out */}
-          <div className="lg:col-span-5">
+          <div
+            className={`lg:col-span-5 ${
+              currentUser && mobileLobbySection !== 'rooms' ? 'hidden lg:block' : ''
+            }`}
+          >
             {!currentUser ? (
               <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
                 <CardHeader className="p-5 sm:p-6 pb-4 border-b border-border/60">
@@ -1024,26 +1157,69 @@ export default function HomePage() {
                     三分钟上手经典桌游《达芬奇密码》
                   </p>
                 </CardHeader>
-                <CardContent className="p-5 sm:p-6 space-y-4 text-sm">
-                  <div className="space-y-2 pb-4 border-b border-border/60">
+                <CardContent className="p-5 sm:p-6 space-y-5 text-sm">
+                  {/* Rule 1: Strict ascending with mini tile example */}
+                  <div className="space-y-2.5 pb-4 border-b border-border/60">
                     <div className="font-bold text-foreground">严格升序 · 同号黑在白左</div>
-                    <p className="text-muted-foreground leading-relaxed">
-                      26 张牌包含黑白各 0-11 及 2 张百搭牌（-）。手牌从左到右按数字从小到大排列，数字相同时黑牌永远排在白牌左侧。
+                    <div
+                      aria-label="排序示例：黑 2 小于 白 2 小于 黑 5"
+                      className="baize-felt rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 sm:gap-2.5"
+                    >
+                      <GameTile color="black" value={2} isOwn size="xs" showCornerSuit={false} />
+                      <span className="font-display font-bold text-muted-foreground text-sm" aria-hidden="true">
+                        &lt;
+                      </span>
+                      <GameTile color="white" value={2} isOwn size="xs" showCornerSuit={false} />
+                      <span className="font-display font-bold text-muted-foreground text-sm" aria-hidden="true">
+                        &lt;
+                      </span>
+                      <GameTile color="black" value={5} isOwn size="xs" showCornerSuit={false} />
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed text-[13px]">
+                      黑白各 0-11 按从小到大排成一排，数字相同时黑牌永远排在白牌左侧。
                     </p>
                   </div>
 
-                  <div className="space-y-2 pb-4 border-b border-border/60">
+                  {/* Rule 2: Draw / Guess / Chain or Stop */}
+                  <div className="space-y-2.5 pb-4 border-b border-border/60">
                     <div className="font-bold text-foreground">摸牌推理 · 连猜或收手</div>
-                    <p className="text-muted-foreground leading-relaxed">
-                      每回合先从黑白牌堆任选摸一张牌，再指认对手的一张暗牌猜测数字。猜中可选择继续追击或结束回合；猜错须公开本轮刚摸的牌。
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-surface-subtle/75 border border-border/65 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
+                        <Layers className="w-4 h-4 text-foreground/80" strokeWidth={2} />
+                        <span className="text-[12px] font-semibold text-foreground leading-tight">
+                          任选摸牌
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-jade-soft/65 border border-jade/25 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
+                        <Crosshair className="w-4 h-4 text-jade" strokeWidth={2} />
+                        <span className="text-[12px] font-semibold text-jade leading-tight">
+                          指认猜数
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-brass-soft/65 border border-brass/30 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
+                        <RotateCcw className="w-4 h-4 text-brass" strokeWidth={2} />
+                        <span className="text-[12px] font-semibold text-brass leading-tight">
+                          连猜/收手
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed text-[13px]">
+                      猜中可继续追击或结束回合；猜错须公开本轮刚摸的牌。
                     </p>
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Rule 3: Golden wildcard tile */}
+                  <div className="space-y-2.5">
                     <div className="font-bold text-foreground">百搭暗牌 · 自由迷阵</div>
-                    <p className="text-muted-foreground leading-relaxed">
-                      抽到金色百搭牌（-）时可自由插入手牌任意缝隙，打破常规升序判断，扰乱对手推理。最后保留暗牌者获胜。
-                    </p>
+                    <div className="flex items-center gap-3.5 rounded-xl bg-surface-subtle/55 border border-border/65 p-3">
+                      <div className="shrink-0 flex items-center gap-1.5" aria-hidden="true">
+                        <GameTile color="black" value={-1} isOwn size="xs" showCornerSuit={false} />
+                        <GameTile color="white" value={-1} isOwn size="xs" showCornerSuit={false} />
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed text-[13px] min-w-0">
+                        2 张镀金百搭牌（-）可自由插入手牌任意缝隙，扰乱对手判断；最后保留暗牌者获胜。
+                      </p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -1072,41 +1248,90 @@ export default function HomePage() {
                       <p className="text-muted-foreground text-sm">同步活跃房间中...</p>
                     </div>
                   ) : availableRooms.length > 0 ? (
-                    <div className="divide-y divide-border/70 max-h-[420px] overflow-y-auto scrollbar-thin -mx-1 px-1">
-                      {availableRooms.map((roomItem) => (
-                        <div
-                          key={roomItem.id}
-                          className="flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-foreground text-sm truncate">
-                                {roomItem.name}
-                              </h4>
-                              {roomItem.isPasswordProtected && (
-                                <span className="text-brass shrink-0" title="加密房间">
-                                  <Lock className="w-3.5 h-3.5" strokeWidth={2.3} />
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[13px] text-muted-foreground mt-0.5 font-display tabular-nums">
-                              #{roomItem.id}
-                              {roomItem.hostUsername ? ` · 房主 ${roomItem.hostUsername}` : ''}
-                            </p>
-                          </div>
-
-                          <Button
-                            onClick={() => handleJoinAvailableRoomClick(roomItem)}
-                            size="sm"
-                            className="bg-jade hover:bg-jade/90 text-jade-foreground font-semibold rounded-xl px-4 h-9 shrink-0 flex items-center gap-1"
+                    <div className="space-y-2.5 max-h-[420px] overflow-y-auto scrollbar-thin -mx-1 px-1 py-0.5">
+                      {availableRooms.map((roomItem, index) => {
+                        const totalSeats = Math.max(2, Math.min(4, roomItem.maxPlayers || 4));
+                        const seatedCount = roomItem.hostUsername ? 1 : 0;
+                        return (
+                          <motion.div
+                            key={roomItem.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.22,
+                              delay: Math.min(index * 0.045, 0.28),
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-border/70 bg-surface-subtle/35 hover:bg-surface-subtle/80 hover:border-jade/45 transition-[background-color,border-color,box-shadow] duration-150 hover:shadow-[0_6px_18px_-12px_hsl(var(--jade)/0.4)]"
                           >
-                            {roomItem.isPasswordProtected ? (
-                              <Key className="w-3.5 h-3.5" strokeWidth={2} />
-                            ) : null}
-                            <span>入座</span>
-                          </Button>
-                        </div>
-                      ))}
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className="relative flex h-2 w-2 shrink-0"
+                                  title="等待中"
+                                  aria-label="等待中"
+                                >
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                                </span>
+                                <h4 className="font-bold text-foreground text-sm truncate">
+                                  {roomItem.name}
+                                </h4>
+                                {roomItem.isPasswordProtected && (
+                                  <span className="text-brass shrink-0" title="加密房间">
+                                    <Lock className="w-3.5 h-3.5" strokeWidth={2.3} />
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-muted-foreground font-display tabular-nums">
+                                <span className="font-semibold text-foreground/75">#{roomItem.id}</span>
+                                {roomItem.hostUsername && (
+                                  <span className="truncate max-w-[140px]">
+                                    房主 {roomItem.hostUsername}
+                                  </span>
+                                )}
+                                <span
+                                  className="inline-flex items-center gap-1"
+                                  aria-label={`席位上限 ${totalSeats} 人`}
+                                >
+                                  {Array.from({ length: totalSeats }).map((_, seatIdx) => (
+                                    <span
+                                      key={seatIdx}
+                                      className={`w-1.5 h-1.5 rounded-full ${
+                                        seatIdx < seatedCount
+                                          ? 'bg-emerald-500'
+                                          : 'border border-muted-foreground/50 bg-transparent'
+                                      }`}
+                                    />
+                                  ))}
+                                  <span className="text-[11.5px] ml-0.5 text-muted-foreground/90">
+                                    {totalSeats}人局
+                                  </span>
+                                </span>
+                              </div>
+                            </div>
+
+                            <Button
+                              onClick={() => {
+                                playTileTap();
+                                handleJoinAvailableRoomClick(roomItem);
+                              }}
+                              size="sm"
+                              className="bg-jade hover:bg-jade/92 text-jade-foreground font-semibold rounded-xl px-3.5 h-9 shrink-0 flex items-center gap-1 shadow-[0_1px_2px_rgba(12,24,22,0.16)]"
+                            >
+                              {roomItem.isPasswordProtected ? (
+                                <Key className="w-3.5 h-3.5" strokeWidth={2} />
+                              ) : null}
+                              <span>入座</span>
+                              <ChevronRight
+                                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                                strokeWidth={2.4}
+                              />
+                            </Button>
+                          </motion.div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="text-center py-12 px-4">
@@ -1130,7 +1355,7 @@ export default function HomePage() {
       <AnimatePresence>
         {changePasswordOpen && (
           <div
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 sm:p-4"
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 sm:p-4 overscroll-contain"
             role="presentation"
           >
             <motion.div
@@ -1142,7 +1367,7 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl salon-panel p-6 pb-safe space-y-4 shadow-2xl"
+              className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl salon-panel p-6 pb-safe space-y-4 shadow-2xl"
             >
               <h3
                 id="change-password-title"
@@ -1179,7 +1404,7 @@ export default function HomePage() {
       <AnimatePresence>
         {selectedRoomForPassword && (
           <div
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 sm:p-4"
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 sm:p-4 overscroll-contain"
             role="presentation"
             onClick={() => setSelectedRoomForPassword(null)}
           >
@@ -1192,7 +1417,7 @@ export default function HomePage() {
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="salon-panel rounded-t-3xl sm:rounded-2xl p-6 pb-safe sm:max-w-sm w-full shadow-2xl space-y-4"
+              className="salon-panel max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl p-6 pb-safe sm:max-w-sm w-full shadow-2xl space-y-4"
             >
               <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1 mb-1" />
               <div className="flex items-center gap-2.5 text-brass">

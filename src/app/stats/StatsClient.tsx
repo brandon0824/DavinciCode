@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Trophy, Sun, Moon, Clock, User, CheckCircle2, XCircle, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -93,18 +94,27 @@ export default function StatsPage() {
   };
 
   const myLeaderboardEntry = leaderboard.find((item) => item.username === currentUsername);
+  // API returns match_history ordered by started_at DESC, so reverse the latest 8 to read oldest -> newest.
+  const recentForm = history.slice(0, 8).reverse();
+  const podiumEntries = leaderboard.length >= 2 ? leaderboard.slice(0, 3) : [];
+  const winRateRingRadius = 28;
+  const winRateRingCircumference = 2 * Math.PI * winRateRingRadius;
+  const winRateClamped = Math.max(0, Math.min(100, myLeaderboardEntry?.winRate ?? 0));
+  const winRateRingOffset =
+    winRateRingCircumference - (winRateClamped / 100) * winRateRingCircumference;
 
   return (
     <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
       {/* Compact Single-Row Header */}
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Button
               onClick={() => router.push('/')}
               variant="outline"
               size="sm"
-              className="rounded-xl text-[13px] h-9 px-2.5 sm:px-3 shrink-0"
+              className="rounded-xl text-[13px] h-10 w-10 sm:h-9 sm:w-auto px-0 sm:px-3 shrink-0"
+              aria-label="返回大厅"
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" />
               <span className="hidden sm:inline">返回大厅</span>
@@ -119,7 +129,7 @@ export default function StatsPage() {
             onClick={toggleTheme}
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-xl shrink-0"
+            className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl shrink-0"
             title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
             aria-label="切换明暗主题"
           >
@@ -132,7 +142,7 @@ export default function StatsPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-7">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-7">
         {error && !isLoading && (
           <div
             role="alert"
@@ -151,44 +161,114 @@ export default function StatsPage() {
           </div>
         )}
 
-        {/* Personal Summary Strip when logged in */}
+        {/* Personal Summary Banner when logged in */}
         {currentUsername && myLeaderboardEntry && !isLoading && (
-          <section className="baize-felt rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-jade text-jade-foreground font-display font-bold text-lg flex items-center justify-center shrink-0">
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="baize-felt rounded-2xl p-3.5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5"
+          >
+            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-jade text-jade-foreground font-display font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 shadow-[0_6px_16px_-8px_hsl(var(--jade)/0.65)]">
                 {currentUsername.charAt(0).toUpperCase()}
               </div>
-              <div>
-                <div className="font-display font-bold text-base text-foreground">
+              <div className="min-w-0 space-y-1">
+                <div className="font-display font-bold text-lg text-foreground truncate">
                   {currentUsername}
                 </div>
-                <div className="text-[13px] text-muted-foreground tabular-nums">
-                  全服排名第 <strong className="text-brass font-bold">{myLeaderboardEntry.rank}</strong> 位
+                <div className="text-[13px] text-muted-foreground tabular-nums flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span>
+                    全服排名第{' '}
+                    <strong className="text-brass font-bold">{myLeaderboardEntry.rank}</strong> 位
+                  </span>
+                  {recentForm.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="text-border">|</span>
+                      <span>近 {recentForm.length} 场</span>
+                      <span
+                        className="inline-flex items-center gap-1"
+                        aria-label={`近期战绩：${recentForm
+                          .map((m) => (m.isWinner ? '胜' : '负'))
+                          .join('、')}`}
+                      >
+                        {recentForm.map((match) => (
+                          <span
+                            key={match.id}
+                            title={`第 ${match.matchNumber} 场：${match.isWinner ? '胜利' : '失败'}`}
+                            className={`w-2.5 h-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/15 ${
+                              match.isWinner ? 'bg-emerald-500' : 'bg-rose-500'
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-5 sm:gap-7 tabular-nums">
-              <div>
-                <div className="text-[12px] text-muted-foreground">胜率</div>
-                <div className="font-display text-xl font-bold text-brass">
-                  {myLeaderboardEntry.winRate}%
+            <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-7 tabular-nums pt-3 lg:pt-0 border-t lg:border-t-0 border-border/55">
+              {/* Win-rate radial progress ring */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 68 68" aria-hidden="true">
+                    <circle
+                      cx="34"
+                      cy="34"
+                      r={winRateRingRadius}
+                      fill="none"
+                      stroke="hsl(var(--border))"
+                      strokeOpacity="0.65"
+                      strokeWidth="5.5"
+                    />
+                    <circle
+                      cx="34"
+                      cy="34"
+                      r={winRateRingRadius}
+                      fill="none"
+                      stroke="hsl(var(--brass))"
+                      strokeWidth="5.5"
+                      strokeLinecap="round"
+                      strokeDasharray={winRateRingCircumference}
+                      strokeDashoffset={winRateRingOffset}
+                      className="transition-[stroke-dashoffset] duration-500 ease-out"
+                    />
+                  </svg>
+                  <span className="absolute font-display text-xs sm:text-sm font-bold text-brass leading-none">
+                    {myLeaderboardEntry.winRate}%
+                  </span>
+                </div>
+                <div className="hidden sm:block text-[12px] text-muted-foreground leading-tight">
+                  <div className="font-semibold text-foreground/90">综合胜率</div>
+                  <div className="mt-0.5">
+                    {myLeaderboardEntry.totalWins}胜 / {myLeaderboardEntry.totalLosses}负
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="text-[12px] text-muted-foreground">胜场</div>
-                <div className="font-display text-xl font-bold text-jade">
-                  {myLeaderboardEntry.totalWins}
+
+              <div className="flex-1 sm:flex-none grid grid-cols-3 gap-2 sm:gap-6 text-center min-w-0">
+                <div>
+                  <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">胜场</div>
+                  <div className="font-display text-lg sm:text-xl font-bold text-jade mt-0.5">
+                    {myLeaderboardEntry.totalWins}
+                  </div>
                 </div>
-              </div>
-              <div>
-                <div className="text-[12px] text-muted-foreground">总对局</div>
-                <div className="font-display text-xl font-bold text-foreground">
-                  {myLeaderboardEntry.totalGames}
+                <div>
+                  <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">负场</div>
+                  <div className="font-display text-lg sm:text-xl font-bold text-destructive mt-0.5">
+                    {myLeaderboardEntry.totalLosses}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">总对局</div>
+                  <div className="font-display text-lg sm:text-xl font-bold text-foreground mt-0.5">
+                    {myLeaderboardEntry.totalGames}
+                  </div>
                 </div>
               </div>
             </div>
-          </section>
+          </motion.section>
         )}
 
         {/* Mobile Segmented Tab Switcher (Desktop shows both cards stacked cleanly) */}
@@ -248,6 +328,124 @@ export default function StatsPage() {
                   </div>
                 ) : (
                   <>
+                    {/* Championship Podium (2 - 1 - 3 layout) */}
+                    {podiumEntries.length >= 2 && (
+                      <div className="px-2.5 sm:px-6 pt-4 sm:pt-5 pb-5 sm:pb-6 border-b border-border/70 bg-gradient-to-b from-surface-subtle/50 to-transparent">
+                        <div
+                          className={`grid items-end gap-1.5 sm:gap-4 mx-auto ${
+                            podiumEntries.length === 2
+                              ? 'grid-cols-2 max-w-md'
+                              : 'grid-cols-3 max-w-2xl'
+                          }`}
+                        >
+                          {(podiumEntries.length === 2
+                            ? [podiumEntries[1], podiumEntries[0]]
+                            : [podiumEntries[1], podiumEntries[0], podiumEntries[2]]
+                          ).map((entry, idx) => {
+                            const isFirst = entry.rank === 1;
+                            const isSecond = entry.rank === 2;
+                            const isSelf = currentUsername && entry.username === currentUsername;
+
+                            const pedestalHeight = isFirst
+                              ? 'pt-5 pb-4 sm:pt-7 sm:pb-6'
+                              : isSecond
+                                ? 'pt-4 pb-3.5 sm:pt-5 sm:pb-4.5'
+                                : 'pt-3.5 pb-3 sm:pt-4 sm:pb-3.5';
+
+                            const frameStyle = isFirst
+                              ? 'border-brass/60 bg-gradient-to-b from-brass-soft/85 via-surface to-surface shadow-[0_12px_30px_-14px_hsl(var(--brass)/0.55),inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[0_14px_34px_-16px_rgba(232,184,82,0.28)]'
+                              : isSecond
+                                ? 'border-slate-300/80 dark:border-slate-400/35 bg-gradient-to-b from-slate-200/65 via-surface to-surface dark:from-slate-400/12'
+                                : 'border-amber-700/40 dark:border-amber-600/35 bg-gradient-to-b from-amber-700/14 via-surface to-surface dark:from-amber-600/12';
+
+                            const badgeStyle = isFirst
+                              ? 'bg-brass text-brass-foreground'
+                              : isSecond
+                                ? 'bg-slate-400 text-slate-950 dark:bg-slate-300'
+                                : 'bg-amber-700 text-amber-50 dark:bg-amber-600';
+
+                            const accentText = isFirst
+                              ? 'text-brass'
+                              : isSecond
+                                ? 'text-slate-600 dark:text-slate-300'
+                                : 'text-amber-700 dark:text-amber-400';
+
+                            return (
+                              <motion.div
+                                key={entry.username}
+                                initial={{ opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.28,
+                                  delay: isFirst ? 0.05 : idx * 0.08 + 0.1,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className={`relative rounded-2xl border px-1.5 sm:px-4 text-center flex flex-col items-center min-w-0 ${pedestalHeight} ${frameStyle}`}
+                              >
+                                {isFirst && (
+                                  <Crown
+                                    className="w-4 h-4 sm:w-6 sm:h-6 text-brass fill-current mb-1 drop-shadow-[0_2px_6px_rgba(196,144,44,0.45)]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <div className="relative mb-2">
+                                  <div
+                                    className={`${
+                                      isFirst
+                                        ? 'w-10 h-10 sm:w-14 sm:h-14 text-base sm:text-xl ring-2 ring-brass/60'
+                                        : 'w-8 h-8 sm:w-11 sm:h-11 text-xs sm:text-base ring-1 ring-border'
+                                    } rounded-xl flex items-center justify-center font-display font-bold ${
+                                      isFirst
+                                        ? 'bg-brass/18 text-brass'
+                                        : 'bg-surface-subtle text-foreground'
+                                    }`}
+                                  >
+                                    {entry.username.charAt(0).toUpperCase()}
+                                  </div>
+                                  <span
+                                    className={`absolute -bottom-1.5 -right-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[10px] sm:text-[11px] font-display font-bold flex items-center justify-center shadow-sm tabular-nums ${badgeStyle}`}
+                                  >
+                                    {entry.rank}
+                                  </span>
+                                </div>
+
+                                <div className="w-full min-w-0 flex items-center justify-center gap-0.5 sm:gap-1 mt-0.5">
+                                  <span
+                                    className={`font-bold truncate ${
+                                      isFirst ? 'text-[13px] sm:text-base' : 'text-[11.5px] sm:text-sm'
+                                    } ${isSelf ? 'text-jade' : 'text-foreground'}`}
+                                  >
+                                    {entry.username}
+                                  </span>
+                                  {isSelf && (
+                                    <span className="shrink-0 bg-jade text-jade-foreground text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full leading-none">
+                                      我
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div
+                                  className={`font-display font-bold tabular-nums mt-1.5 leading-none ${
+                                    isFirst ? 'text-lg sm:text-3xl' : 'text-[15px] sm:text-xl'
+                                  } ${accentText}`}
+                                >
+                                  {entry.winRate}%
+                                </div>
+                                <div className="text-[10.5px] sm:text-xs text-muted-foreground mt-1.5 tabular-nums leading-tight">
+                                  <span className="sm:hidden">
+                                    {entry.totalWins}胜/{entry.totalGames}局
+                                  </span>
+                                  <span className="hidden sm:inline">
+                                    {entry.totalWins} 胜 · {entry.totalGames} 场
+                                  </span>
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Desktop Table */}
                     <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left text-sm">
@@ -257,13 +455,14 @@ export default function StatsPage() {
                             <th className="py-3.5 px-6 font-semibold">玩家</th>
                             <th className="py-3.5 px-6 font-semibold">胜场</th>
                             <th className="py-3.5 px-6 font-semibold">总场次</th>
-                            <th className="py-3.5 px-6 font-semibold">胜率</th>
+                            <th className="py-3.5 px-6 font-semibold w-52">胜率</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60 tabular-nums">
                           {leaderboard.map((item) => {
                             const isRank1 = item.rank === 1;
                             const isSelf = currentUsername && item.username === currentUsername;
+                            const barWidth = Math.max(0, Math.min(100, item.winRate));
 
                             return (
                               <tr
@@ -279,7 +478,13 @@ export default function StatsPage() {
                                 <td className="py-3.5 px-6 font-display font-bold">
                                   <span
                                     className={`inline-flex items-center gap-1 ${
-                                      isRank1 ? 'text-brass' : 'text-muted-foreground'
+                                      isRank1
+                                        ? 'text-brass'
+                                        : item.rank === 2
+                                          ? 'text-slate-600 dark:text-slate-300'
+                                          : item.rank === 3
+                                            ? 'text-amber-700 dark:text-amber-400'
+                                            : 'text-muted-foreground'
                                     }`}
                                   >
                                     {isRank1 && <Crown className="w-4 h-4 fill-current" />}
@@ -305,8 +510,24 @@ export default function StatsPage() {
                                 <td className="py-3.5 px-6 font-display font-semibold text-muted-foreground">
                                   {item.totalGames} 场
                                 </td>
-                                <td className="py-3.5 px-6 font-display font-bold text-brass text-base">
-                                  {item.winRate}%
+                                <td className="py-3.5 px-6">
+                                  <div className="flex items-center gap-3">
+                                    <div className="flex-1 h-2 bg-surface-subtle rounded-full overflow-hidden border border-border/50">
+                                      <div
+                                        className={`h-full rounded-full transition-[width] duration-500 ease-out ${
+                                          isRank1
+                                            ? 'bg-gradient-to-r from-brass/80 to-brass'
+                                            : isSelf
+                                              ? 'bg-gradient-to-r from-jade/80 to-jade'
+                                              : 'bg-gradient-to-r from-jade/75 to-brass/85'
+                                        }`}
+                                        style={{ width: `${barWidth}%` }}
+                                      />
+                                    </div>
+                                    <span className="font-display font-bold text-brass text-base w-14 text-right shrink-0">
+                                      {item.winRate}%
+                                    </span>
+                                  </div>
                                 </td>
                               </tr>
                             );
@@ -320,11 +541,12 @@ export default function StatsPage() {
                       {leaderboard.map((item) => {
                         const isRank1 = item.rank === 1;
                         const isSelf = currentUsername && item.username === currentUsername;
+                        const barWidth = Math.max(0, Math.min(100, item.winRate));
 
                         return (
                           <div
                             key={item.username}
-                            className={`px-4 py-3.5 flex items-center justify-between gap-3 ${
+                            className={`px-4 py-3.5 space-y-2 ${
                               isRank1
                                 ? 'bg-brass-soft/55'
                                 : isSelf
@@ -332,33 +554,55 @@ export default function StatsPage() {
                                   : ''
                             }`}
                           >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0 ${
-                                  isRank1
-                                    ? 'bg-brass text-brass-foreground'
-                                    : item.rank <= 3
-                                      ? 'bg-surface-subtle border border-border text-foreground'
-                                      : 'text-muted-foreground'
-                                }`}
-                              >
-                                {item.rank}
-                              </span>
-                              <div className="min-w-0">
-                                <div className="font-bold text-sm text-foreground truncate flex items-center gap-1.5">
-                                  <span className={isSelf ? 'text-jade' : ''}>{item.username}</span>
-                                  {isRank1 && <Crown className="w-3.5 h-3.5 text-brass fill-current shrink-0" />}
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span
+                                  className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0 ${
+                                    isRank1
+                                      ? 'bg-brass text-brass-foreground'
+                                      : item.rank <= 3
+                                        ? 'bg-surface-subtle border border-border text-foreground'
+                                        : 'text-muted-foreground'
+                                  }`}
+                                >
+                                  {item.rank}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="font-bold text-sm text-foreground truncate flex items-center gap-1.5">
+                                    <span className={isSelf ? 'text-jade' : ''}>{item.username}</span>
+                                    {isRank1 && (
+                                      <Crown className="w-3.5 h-3.5 text-brass fill-current shrink-0" />
+                                    )}
+                                    {isSelf && (
+                                      <span className="shrink-0 text-[11px] font-semibold text-jade">
+                                        （我）
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[12.5px] text-muted-foreground">
+                                    {item.totalWins} 胜 / {item.totalGames} 场
+                                  </div>
                                 </div>
-                                <div className="text-[12.5px] text-muted-foreground">
-                                  {item.totalWins} 胜 / {item.totalGames} 场
+                              </div>
+                              <div className="text-right shrink-0">
+                                <div className="font-display text-lg font-bold text-brass leading-tight">
+                                  {item.winRate}%
                                 </div>
+                                <div className="text-[11px] text-muted-foreground">胜率</div>
                               </div>
                             </div>
-                            <div className="text-right shrink-0">
-                              <div className="font-display text-lg font-bold text-brass">
-                                {item.winRate}%
-                              </div>
-                              <div className="text-[11px] text-muted-foreground">胜率</div>
+
+                            <div className="h-1.5 w-full bg-surface-subtle rounded-full overflow-hidden border border-border/45">
+                              <div
+                                className={`h-full rounded-full ${
+                                  isRank1
+                                    ? 'bg-gradient-to-r from-brass/80 to-brass'
+                                    : isSelf
+                                      ? 'bg-gradient-to-r from-jade/80 to-jade'
+                                      : 'bg-gradient-to-r from-jade/75 to-brass/85'
+                                }`}
+                                style={{ width: `${barWidth}%` }}
+                              />
                             </div>
                           </div>
                         );
@@ -412,7 +656,14 @@ export default function StatsPage() {
                         </thead>
                         <tbody className="divide-y divide-border/60 text-foreground/90 tabular-nums">
                           {history.map((item) => (
-                            <tr key={item.id} className="hover:bg-surface-subtle/50 transition-colors">
+                            <tr
+                              key={item.id}
+                              className={`transition-colors hover:bg-surface-subtle/50 border-l-[3px] ${
+                                item.isWinner
+                                  ? 'border-l-emerald-500 bg-emerald-500/[0.02]'
+                                  : 'border-l-rose-500 bg-rose-500/[0.02]'
+                              }`}
+                            >
                               <td className="py-3.5 px-6 font-display font-bold text-foreground">
                                 第 {item.matchNumber} 场
                               </td>
@@ -444,7 +695,14 @@ export default function StatsPage() {
                     {/* Mobile Native Card List */}
                     <div className="md:hidden divide-y divide-border/60 tabular-nums">
                       {history.map((item) => (
-                        <div key={item.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div
+                          key={item.id}
+                          className={`px-4 py-3.5 flex items-center justify-between gap-3 border-l-[3px] ${
+                            item.isWinner
+                              ? 'border-l-emerald-500 bg-emerald-500/[0.03]'
+                              : 'border-l-rose-500 bg-rose-500/[0.03]'
+                          }`}
+                        >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="font-display font-bold text-sm text-foreground">

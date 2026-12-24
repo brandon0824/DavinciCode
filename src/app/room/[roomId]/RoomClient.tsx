@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   Play,
@@ -24,15 +24,44 @@ import {
   Check,
   X,
   ArrowRight,
+  Volume2,
+  VolumeX,
+  CheckCircle2,
+  XCircle,
+  Lightbulb,
+  Flame,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { GameData, Card as GameCard, getCardDisplayValue } from '@/lib/gameLogic';
 import { useTheme } from '@/lib/useTheme';
+import {
+  isSoundMuted,
+  toggleSoundMuted,
+  playTileTap,
+  playTileDraw,
+  playGuessHit,
+  playGuessMiss,
+  playTurnAlert,
+  playVictoryFanfare,
+} from '@/lib/soundEffects';
 import Footer from '@/components/Footer';
 import { BrandMark } from '@/components/BrandMark';
 import { GameTile } from '@/components/GameTile';
+import { TileStackButton } from '@/components/room/TileStackButton';
+import { LogEntryCard } from '@/components/room/LogEntryCard';
+import { VictoryParticles } from '@/components/room/VictoryParticles';
+
+const LOBBY_TIPS = [
+  '同数字的两张牌，黑牌永远在白牌左侧——这是最快的定位线索。',
+  '百搭牌（-）可自由插入任意位置，当对手某处数字违背升序时，多半藏着百搭牌。',
+  '连猜风险与收益并存：猜错会被迫公开本轮刚摸的牌，适时收手同样是高手策略。',
+  '先扫一眼自己手牌与场上公开牌，排除已出现的同色数字，推理效率翻倍。',
+];
 
 interface Player {
   id: string;
@@ -73,6 +102,23 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   }
   const { roomId } = params;
   const { theme, toggleTheme } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
+
+  // Sound Mute Toggle (SSR-safe hydration sync)
+  const [soundMuted, setSoundMutedState] = useState(false);
+  useEffect(() => {
+    setSoundMutedState(isSoundMuted());
+  }, []);
+  const handleToggleSound = useCallback(() => {
+    const nextMuted = toggleSoundMuted();
+    setSoundMutedState(nextMuted);
+    if (!nextMuted) {
+      playTileTap();
+    }
+  }, []);
+
+  // Waiting Room Tip Carousel State
+  const [activeTipIndex, setActiveTipIndex] = useState(0);
 
   // Room & Connection States
   const [room, setRoom] = useState<Room | null>(null);
@@ -96,16 +142,72 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   const [killBoardOpen, setKillBoardOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
-  const [feedFilter, setFeedFilter] = useState<'all' | 'chat'>('all');
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [feedFilter, setFeedFilter] = useState<'all' | 'logs' | 'chat'>('all');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [copiedRoomId, setCopiedRoomId] = useState(false);
   const [hasAcknowledgedGameOver, setHasAcknowledgedGameOver] = useState(false);
-  const [guessNotification, setGuessNotification] = useState<string | null>(null);
+  const [guessNotification, setGuessNotification] = useState<{
+    text: string;
+    kind: 'hit' | 'miss' | 'info';
+  } | null>(null);
+  const [guessStreak, setGuessStreak] = useState(0);
+  const guessStreakRef = useRef(0);
+  const [tileFeedbackMap, setTileFeedbackMap] = useState<Record<string, 'hit' | 'miss'>>({});
+  const feedbackTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const prevHandsRef = useRef<Record<string, GameCard[]> | null>(null);
+  const prevIsMyTurnRef = useRef<boolean | null>(null);
+  const lastVictoryKeyRef = useRef<string | null>(null);
+  const desktopCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const mobileCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const guessPreviewTileRef = useRef<HTMLDivElement | null>(null);
+  const lastScrolledDrawnIdRef = useRef<string | null>(null);
   const guessSubmittingRef = useRef(false);
   const lastNotifiedLogRef = useRef<string | null>(null);
   const lastLogCountRef = useRef(0);
   const lastChatCountRef = useRef(0);
   const hasSeenLogsRef = useRef(false);
+
+  const scheduleTileFeedback = useCallback((cardIds: string[], kind: 'hit' | 'miss') => {
+    if (cardIds.length === 0) return;
+    setTileFeedbackMap((prev) => {
+      const next = { ...prev };
+      cardIds.forEach((id) => {
+        next[id] = kind;
+      });
+      return next;
+    });
+    cardIds.forEach((id) => {
+      if (feedbackTimersRef.current[id]) {
+        clearTimeout(feedbackTimersRef.current[id]);
+      }
+      feedbackTimersRef.current[id] = setTimeout(() => {
+        setTileFeedbackMap((prev) => {
+          if (!(id in prev)) return prev;
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        delete feedbackTimersRef.current[id];
+      }, 900);
+    });
+  }, []);
+
+  useEffect(() => {
+    const timers = feedbackTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
+
+  // Waiting room rotating deduction tips (every 8s)
+  useEffect(() => {
+    if (room?.status === 'playing') return;
+    const timer = setInterval(() => {
+      setActiveTipIndex((prev) => (prev + 1) % LOBBY_TIPS.length);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [room?.status]);
 
   // Track unread chat messages for mobile drawer badge
   useEffect(() => {
@@ -125,26 +227,136 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     lastChatCountRef.current = count;
   }, [gameState?.chat?.length, mobileChatOpen]);
 
-  // Show each newly received guess result as a transient notification
+  // Show each newly received guess result as a transient notification + sound + tile feedback
   useEffect(() => {
     const logs = gameState?.logs || [];
-    if (!gameState?.logs) return;
+    const currentHands = gameState?.hands || null;
+    if (!gameState?.logs) {
+      prevHandsRef.current = currentHands;
+      return;
+    }
+    const previousHands = prevHandsRef.current;
+    prevHandsRef.current = currentHands;
+
     const previousCount = lastLogCountRef.current;
     lastLogCountRef.current = logs.length;
     if (!hasSeenLogsRef.current) {
       hasSeenLogsRef.current = true;
       return;
     }
+
     const newLogs = logs.slice(Math.max(0, previousCount));
     const guessLog = [...newLogs].reverse().find((log) => log.includes('猜'));
     if (!guessLog) return;
     const logKey = `${logs.length}:${guessLog}`;
     if (logKey === lastNotifiedLogRef.current) return;
     lastNotifiedLogRef.current = logKey;
-    setGuessNotification(guessLog);
+
+    const isHit = guessLog.includes('猜对') || guessLog.includes('猜中');
+    const isMiss = guessLog.includes('猜错');
+    const kind: 'hit' | 'miss' | 'info' = isHit ? 'hit' : isMiss ? 'miss' : 'info';
+
+    setGuessNotification({ text: guessLog, kind });
+
+    // Compute newly revealed tiles between previousHands and currentHands
+    const newlyRevealedIds: string[] = [];
+    if (previousHands && currentHands) {
+      for (const [uname, hand] of Object.entries(currentHands)) {
+        const prevHand = previousHands[uname] || [];
+        hand.forEach((card) => {
+          const prevCard = prevHand.find((c) => c.id === card.id);
+          if (card.isRevealed && prevCard && !prevCard.isRevealed) {
+            newlyRevealedIds.push(card.id);
+          }
+        });
+      }
+    }
+
+    if (isHit) {
+      const nextStreak = guessStreakRef.current + 1;
+      guessStreakRef.current = nextStreak;
+      setGuessStreak(nextStreak);
+      playGuessHit(nextStreak);
+      scheduleTileFeedback(newlyRevealedIds, 'hit');
+    } else if (isMiss) {
+      guessStreakRef.current = 0;
+      setGuessStreak(0);
+      playGuessMiss();
+      scheduleTileFeedback(newlyRevealedIds, 'miss');
+    }
+
     const timer = setTimeout(() => setGuessNotification(null), 9000);
     return () => clearTimeout(timer);
-  }, [gameState?.logs?.length, latestGameLog]);
+  }, [gameState?.logs?.length, latestGameLog, gameState?.hands, scheduleTileFeedback]);
+
+  // Reset guess streak whenever turn changes or leaves guessing_again
+  const hasGameState = Boolean(gameState);
+  const currentTurn = gameState?.currentTurn;
+  const currentTurnStatus = gameState?.turnStatus;
+  const currentWinner = gameState?.winner;
+
+  useEffect(() => {
+    if (
+      !hasGameState ||
+      room?.status !== 'playing' ||
+      currentTurnStatus === 'drawing' ||
+      currentTurnStatus === 'setup' ||
+      currentTurnStatus === 'ended'
+    ) {
+      guessStreakRef.current = 0;
+      setGuessStreak(0);
+    }
+  }, [hasGameState, currentTurn, currentTurnStatus, room?.status]);
+
+  // Play gentle bell when turn transitions to me (never on initial hydration)
+  useEffect(() => {
+    if (
+      !hasGameState ||
+      room?.status !== 'playing' ||
+      currentWinner ||
+      currentTurnStatus === 'ended' ||
+      currentTurnStatus === 'setup'
+    ) {
+      prevIsMyTurnRef.current = null;
+      return;
+    }
+    const nowMyTurn = currentTurn === playerName;
+    if (prevIsMyTurnRef.current === false && nowMyTurn) {
+      playTurnAlert();
+    }
+    prevIsMyTurnRef.current = nowMyTurn;
+  }, [hasGameState, currentTurn, currentTurnStatus, currentWinner, room?.status, playerName]);
+
+  // Play victory fanfare once when I win
+  useEffect(() => {
+    if (!gameState?.winner || (gameState.turnStatus !== 'ended' && room?.status !== 'finished')) {
+      return;
+    }
+    const key = `${roomId}:${gameState.winner}:${gameState.logs?.length || 0}`;
+    if (lastVictoryKeyRef.current === key) return;
+    lastVictoryKeyRef.current = key;
+    if (gameState.winner === playerName) {
+      playVictoryFanfare();
+    }
+  }, [gameState?.winner, gameState?.turnStatus, gameState?.logs?.length, room?.status, roomId, playerName]);
+
+  // Smoothly scroll newly drawn tile into view on both desktop and mobile hand racks
+  useEffect(() => {
+    const drawnId = gameState?.lastDrawnCard?.id;
+    if (!drawnId || drawnId === lastScrolledDrawnIdRef.current) return;
+    if (gameState?.currentTurn !== playerName) return;
+    lastScrolledDrawnIdRef.current = drawnId;
+
+    const timer = setTimeout(() => {
+      const behavior: ScrollBehavior = shouldReduceMotion ? 'auto' : 'smooth';
+      [desktopCardRefs.current[drawnId], mobileCardRefs.current[drawnId]].forEach((el) => {
+        if (el && el.offsetParent !== null) {
+          el.scrollIntoView({ behavior, inline: 'center', block: 'nearest' });
+        }
+      });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [gameState?.lastDrawnCard?.id, gameState?.currentTurn, playerName, shouldReduceMotion]);
 
   useEffect(() => {
     if (
@@ -238,6 +450,19 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     playerName,
   ]);
 
+  // Auto-center target tile inside the guess sheet neighbor preview strip
+  useEffect(() => {
+    if (!guessTarget?.cardId) return;
+    const timer = setTimeout(() => {
+      guessPreviewTileRef.current?.scrollIntoView({
+        behavior: shouldReduceMotion ? 'auto' : 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [guessTarget?.cardId, shouldReduceMotion]);
+
   useEffect(() => {
     if (
       !guessTarget &&
@@ -245,7 +470,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       !selectedJokerCard &&
       !killBoardOpen &&
       !rulesOpen &&
-      !mobileChatOpen
+      !mobileChatOpen &&
+      !mobileMoreOpen
     )
       return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -256,10 +482,19 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       setKillBoardOpen(false);
       setRulesOpen(false);
       setMobileChatOpen(false);
+      setMobileMoreOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [guessTarget, surrenderModalOpen, selectedJokerCard, killBoardOpen, rulesOpen, mobileChatOpen]);
+  }, [
+    guessTarget,
+    surrenderModalOpen,
+    selectedJokerCard,
+    killBoardOpen,
+    rulesOpen,
+    mobileChatOpen,
+    mobileMoreOpen,
+  ]);
 
   const submitJokerReposition = async (cardId: string, slotIndex: number) => {
     try {
@@ -314,6 +549,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         const next = prev + 1;
         if (next > 0 && next % 30 === 0) {
           setTurnWarningMsg(`您已思考超过 ${next} 秒，请尽快做出选择`);
+          playTurnAlert();
         }
         return next;
       });
@@ -571,6 +807,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       return;
     try {
       const updated = await sendGameAction('draw', { color });
+      playTileDraw();
       const card = updated?.lastDrawnCard;
       if (card?.value === -1) setSelectedJokerCard(card);
     } catch (err) {
@@ -661,7 +898,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="salon-panel border-brass/55 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-lg w-full shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto"
+          className="salon-panel border-brass/55 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-lg w-full shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
         >
           <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
           <div className="flex items-center justify-between gap-2">
@@ -685,20 +922,39 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             点选下方手牌之间的任意插槽，将金色百搭牌放入指定位置以迷惑对手：
           </p>
 
-          {/* Interactive visual slot picker */}
-          <div className="baize-felt rounded-2xl p-3.5 overflow-x-auto scrollbar-thin">
-            <div className="flex items-center gap-1.5 min-w-max py-1">
+          {/* Interactive visual slot picker with generous >=44px touch targets */}
+          <div className="baize-felt rounded-2xl p-3.5 overflow-x-auto scrollbar-thin rack-scroll-fade">
+            <div className="flex items-center gap-2 min-w-max py-1 px-2">
               {Array.from({ length: totalSlots }, (_, slotIdx) => (
-                <div key={`slot-group-${slotIdx}`} className="flex items-center gap-1.5">
-                  <button
+                <div key={`slot-group-${slotIdx}`} className="flex items-center gap-2">
+                  <motion.button
                     type="button"
-                    onClick={() => submitJokerReposition(selectedJokerCard.id, slotIdx)}
-                    className="h-16 w-10 rounded-xl border-2 border-dashed border-brass/65 bg-brass-soft/55 hover:bg-brass hover:text-brass-foreground text-brass flex flex-col items-center justify-center gap-0.5 font-display font-bold text-xs transition-[background-color,color,transform] duration-150 active:scale-95 shrink-0"
+                    onClick={() => {
+                      playTileTap();
+                      submitJokerReposition(selectedJokerCard.id, slotIdx);
+                    }}
+                    animate={
+                      shouldReduceMotion
+                        ? undefined
+                        : {
+                            borderColor: [
+                              'hsl(var(--brass) / 0.45)',
+                              'hsl(var(--brass) / 0.95)',
+                              'hsl(var(--brass) / 0.45)',
+                            ],
+                          }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? undefined
+                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: slotIdx * 0.1 }
+                    }
+                    className="h-[4.5rem] min-w-[44px] w-11 rounded-xl border-2 border-dashed border-brass/70 bg-brass-soft/55 hover:bg-brass hover:text-brass-foreground text-brass flex flex-col items-center justify-center gap-0.5 font-display font-bold text-xs shadow-[0_0_12px_-4px_hsl(var(--brass)/0.45)] transition-[background-color,color,transform,box-shadow] duration-150 active:scale-95 shrink-0"
                     title={`插入到第 ${slotIdx + 1} 位`}
                   >
                     <span className="text-base leading-none">+</span>
                     <span className="text-[10px] tabular-nums">#{slotIdx + 1}</span>
-                  </button>
+                  </motion.button>
 
                   {otherCards[slotIdx] && (
                     <GameTile
@@ -707,6 +963,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       isOwn
                       revealed={otherCards[slotIdx].isRevealed}
                       size="sm"
+                      showCornerSuit
                     />
                   )}
                 </div>
@@ -720,8 +977,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               <button
                 key={`btn-${slotIdx}`}
                 type="button"
-                onClick={() => submitJokerReposition(selectedJokerCard.id, slotIdx)}
-                className="py-2.5 px-3 rounded-xl border border-brass/35 bg-brass-soft/45 hover:bg-brass-soft text-left transition-[background-color,transform] duration-150 active:scale-[0.97]"
+                onClick={() => {
+                  playTileTap();
+                  submitJokerReposition(selectedJokerCard.id, slotIdx);
+                }}
+                className="min-h-[52px] py-2.5 px-3 rounded-xl border border-brass/40 bg-brass-soft/45 hover:bg-brass-soft text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]"
               >
                 <span className="block text-brass font-display font-bold text-sm tabular-nums">
                   放在第 {slotIdx + 1} 位
@@ -832,7 +1092,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              全部动态
+              全部
+            </button>
+            <button
+              type="button"
+              onClick={() => setFeedFilter('logs')}
+              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-[background-color,color] duration-150 ${
+                feedFilter === 'logs'
+                  ? 'bg-surface text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              战报
             </button>
             <button
               type="button"
@@ -843,48 +1114,48 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              仅看聊天 ({gameState.chat?.length || 0})
+              聊天 ({gameState.chat?.length || 0})
             </button>
           </div>
-          <span className="text-[12px] text-muted-foreground tabular-nums">
-            共 {gameState.logs.length} 条记录
+          <span className="text-[12px] text-muted-foreground tabular-nums shrink-0">
+            共 {gameState.logs.length} 条
           </span>
         </div>
 
-        <div ref={containerRef} className="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 scrollbar-thin">
-          {feedFilter === 'all' &&
+        <div ref={containerRef} className="flex-1 overflow-y-auto space-y-2 pr-1 mb-3 scrollbar-thin">
+          {(feedFilter === 'all' || feedFilter === 'logs') &&
             gameState.logs.map((log, index) => (
-              <div
-                key={`log-${index}`}
-                className="text-[13px] leading-relaxed bg-surface-subtle/80 text-foreground/85 border-l-2 border-brass/75 px-3 py-2 rounded-r-lg tabular-nums"
-              >
-                {log}
-              </div>
+              <LogEntryCard key={`log-${index}`} log={log} />
             ))}
+
+          {feedFilter === 'logs' && gameState.logs.length === 0 && (
+            <p className="text-center text-sm text-muted-foreground py-10">暂无战报记录</p>
+          )}
 
           {(gameState.chat || []).length === 0 && feedFilter === 'chat' && (
             <p className="text-center text-sm text-muted-foreground py-10">还没有聊天消息</p>
           )}
 
-          {(gameState.chat || []).map((chat, idx) => (
-            <div
-              key={`chat-${idx}`}
-              className={`text-[13px] p-2.5 rounded-xl max-w-[88%] leading-relaxed ${
-                chat.username === playerName
-                  ? 'bg-jade text-jade-foreground ml-auto shadow-sm'
-                  : 'bg-surface-subtle border border-border/70 text-foreground'
-              }`}
-            >
-              <span
-                className={`block text-[11px] mb-0.5 font-semibold ${
-                  chat.username === playerName ? 'text-jade-foreground/80' : 'text-muted-foreground'
+          {(feedFilter === 'all' || feedFilter === 'chat') &&
+            (gameState.chat || []).map((chat, idx) => (
+              <div
+                key={`chat-${idx}`}
+                className={`text-[13px] p-2.5 rounded-xl max-w-[88%] leading-relaxed ${
+                  chat.username === playerName
+                    ? 'bg-jade text-jade-foreground ml-auto shadow-sm'
+                    : 'bg-surface-subtle border border-border/70 text-foreground'
                 }`}
               >
-                {chat.username}
-              </span>
-              <p className="break-all">{chat.message}</p>
-            </div>
-          ))}
+                <span
+                  className={`block text-[11px] mb-0.5 font-semibold ${
+                    chat.username === playerName ? 'text-jade-foreground/80' : 'text-muted-foreground'
+                  }`}
+                >
+                  {chat.username}
+                </span>
+                <p className="break-all">{chat.message}</p>
+              </div>
+            ))}
         </div>
 
         <form onSubmit={sendChatMessage} className="flex gap-2 pt-2.5 border-t border-border/60">
@@ -909,13 +1180,25 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
     const targetOpponentHand = guessTarget ? gameState.hands[guessTarget.username] || [] : [];
 
+    // 30-second periodic progress bar calculation
+    const cycleSeconds = turnSeconds > 0 && turnSeconds % 30 === 0 ? 30 : turnSeconds % 30;
+    const progressPct = Math.min(100, (cycleSeconds / 30) * 100);
+    const progressBarColorClass =
+      cycleSeconds >= 28
+        ? 'bg-destructive'
+        : cycleSeconds >= 20
+          ? 'bg-brass'
+          : 'bg-jade';
+    const hasActiveOpponentThinking =
+      !isMyTurn && gameState.turnStatus !== 'setup' && gameState.turnStatus !== 'ended';
+
     return (
       <div className="min-h-[100dvh] salon-canvas text-foreground flex flex-col transition-colors duration-200">
         {/* Ultra-Compact Single-Row Game Header */}
         <header className="mobile-landscape-compact-header bg-surface/90 backdrop-blur-md border-b border-border/80 py-2 sm:py-2.5 px-3 sm:px-6 sticky top-0 z-40">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-            {/* Left: Live dot + Brand/Room ID */}
-            <div className="flex items-center gap-2 min-w-0">
+            {/* Left: Live dot + Brand/Room ID + Current Turn Pill */}
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
                 aria-live="polite"
                 title={isLiveConnected ? '实时同步已连接' : '正在重连'}
@@ -935,7 +1218,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
               <BrandMark className="w-7 h-7 shrink-0 hidden md:block" />
 
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-1 min-w-0">
                 <span className="font-display text-sm sm:text-base font-bold text-foreground tabular-nums truncate">
                   #{roomId}
                 </span>
@@ -944,22 +1227,71 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 )}
               </div>
 
-              {/* Compact Current Turn Pill */}
+              {/* Compact Current Turn Pill (always visible on mobile & desktop) */}
               <div
-                className={`hidden xs:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-semibold border truncate max-w-[130px] sm:max-w-none ${
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-[11.5px] sm:text-[12px] font-semibold border truncate max-w-[92px] sm:max-w-none shrink-0 ${
                   isMyTurn
                     ? 'bg-jade text-jade-foreground border-jade'
                     : 'bg-surface-subtle text-muted-foreground border-border'
                 }`}
               >
                 <span className="truncate">
-                  {isMyTurn ? '你的回合' : `轮到 ${gameState.currentTurn}`}
+                  {isMyTurn ? (
+                    '你的回合'
+                  ) : (
+                    <>
+                      <span className="sm:hidden">等 {gameState.currentTurn}</span>
+                      <span className="hidden sm:inline">轮到 {gameState.currentTurn}</span>
+                    </>
+                  )}
                 </span>
               </div>
             </div>
 
-            {/* Right: Compact Action Controls */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Right (Mobile < sm): 3 high-frequency 40px touch targets */}
+            <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => setMobileChatOpen(true)}
+                className="relative h-10 w-10 rounded-xl"
+                title="动态与聊天"
+                aria-label="打开动态与聊天"
+              >
+                <MessageSquare className="w-[18px] h-[18px] text-foreground" strokeWidth={2} />
+                {unreadChatCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-jade text-jade-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {unreadChatCount > 9 ? '9+' : unreadChatCount}
+                  </span>
+                )}
+              </Button>
+
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => setKillBoardOpen(true)}
+                className="h-10 w-10 rounded-xl"
+                title="击杀榜"
+                aria-label="击杀榜"
+              >
+                <Trophy className="w-[18px] h-[18px] text-brass" strokeWidth={2.2} />
+              </Button>
+
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => setMobileMoreOpen(true)}
+                className="h-10 w-10 rounded-xl"
+                title="更多菜单"
+                aria-label="打开更多菜单"
+                aria-expanded={mobileMoreOpen}
+              >
+                <MoreHorizontal className="w-[18px] h-[18px] text-foreground" strokeWidth={2.2} />
+              </Button>
+            </div>
+
+            {/* Right (Desktop sm+): Complete original toolbar */}
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
               {userStats && (
                 <div className="hidden xl:flex items-center gap-1.5 bg-surface-subtle border border-border px-2.5 py-1 rounded-xl text-[13px] tabular-nums mr-1">
                   <span className="text-foreground/85 font-semibold">{userStats.totalGames}场</span>
@@ -974,7 +1306,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 </div>
               )}
 
-              {/* Mobile Chat & Logs Drawer Trigger */}
+              {/* Tablet Chat & Logs Drawer Trigger */}
               <Button
                 size="icon"
                 variant="outline"
@@ -985,7 +1317,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               >
                 <MessageSquare className="w-4 h-4 text-foreground" strokeWidth={2} />
                 {unreadChatCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-jade text-jade-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-jade text-jade-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {unreadChatCount > 9 ? '9+' : unreadChatCount}
                   </span>
                 )}
@@ -1008,9 +1340,26 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 onClick={() => setKillBoardOpen(true)}
                 className="h-9 px-2.5 rounded-xl text-[13px]"
                 title="击杀榜"
+                aria-label="击杀榜"
               >
-                <Trophy className="w-4 h-4 sm:mr-1 text-brass" strokeWidth={2.2} />
-                <span className="hidden sm:inline">击杀榜</span>
+                <Trophy className="w-4 h-4 mr-1 text-brass" strokeWidth={2.2} />
+                <span>击杀榜</span>
+              </Button>
+
+              <Button
+                onClick={handleToggleSound}
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 rounded-xl"
+                title={soundMuted ? '开启音效' : '静音音效'}
+                aria-label={soundMuted ? '开启音效' : '静音音效'}
+                aria-pressed={soundMuted}
+              >
+                {soundMuted ? (
+                  <VolumeX className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-jade" strokeWidth={2} />
+                )}
               </Button>
 
               <Button
@@ -1035,9 +1384,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 className="border-brass/40 bg-brass-soft/60 hover:bg-brass-soft text-brass h-9 px-2.5 rounded-xl text-[13px]"
                 title="认输"
+                aria-label="认输"
               >
-                <Flag className="w-4 h-4 sm:mr-1" strokeWidth={2.2} />
-                <span className="hidden sm:inline">认输</span>
+                <Flag className="w-4 h-4 mr-1" strokeWidth={2.2} />
+                <span>认输</span>
               </Button>
 
               <Button
@@ -1046,9 +1396,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 className="text-muted-foreground hover:text-foreground h-9 px-2.5 rounded-xl text-[13px]"
                 title="退出房间"
+                aria-label="退出房间"
               >
-                <LogOut className="w-4 h-4 sm:mr-1" strokeWidth={2} />
-                <span className="hidden sm:inline">退出</span>
+                <LogOut className="w-4 h-4 mr-1" strokeWidth={2} />
+                <span>退出</span>
               </Button>
             </div>
           </div>
@@ -1079,50 +1430,68 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               role="status"
               aria-live="polite"
-              className="fixed top-16 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 bg-jade text-jade-foreground font-semibold text-[13px] sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl border border-white/20 sm:max-w-lg text-center"
+              className={`fixed top-16 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 font-semibold text-[13px] sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl border sm:max-w-lg flex items-center justify-center gap-2 text-center ${
+                guessNotification.kind === 'hit'
+                  ? 'bg-jade text-jade-foreground border-white/25 shadow-[0_12px_30px_-8px_hsl(var(--jade)/0.65)]'
+                  : guessNotification.kind === 'miss'
+                    ? 'bg-destructive text-destructive-foreground border-white/25 shadow-[0_12px_30px_-8px_hsl(var(--destructive)/0.65)]'
+                    : 'bg-surface text-foreground border-border'
+              }`}
             >
-              {guessNotification}
+              {guessNotification.kind === 'hit' && (
+                <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2.4} />
+              )}
+              {guessNotification.kind === 'miss' && (
+                <XCircle className="w-4 h-4 shrink-0" strokeWidth={2.4} />
+              )}
+              <span>{guessNotification.text}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* Main Tabletop Arena */}
-        <div className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 pt-3 sm:pt-5 pb-3 lg:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <div className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 pt-2.5 sm:pt-5 pb-3 lg:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
           {/* Left/Main Tabletop Column */}
-          <div className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4 min-w-0">
-            {/* Turn Command & Tactile Black/White Draw Stacks */}
+          <div className="lg:col-span-8 flex flex-col gap-2.5 sm:gap-4 min-w-0">
+            {/* Turn Command & Adaptive Black/White Draw Stacks */}
             <section
-              className={`rounded-2xl border p-3.5 sm:p-4 transition-colors duration-200 ${
+              className={`relative overflow-hidden rounded-2xl border p-3 sm:p-4 transition-colors duration-200 ${
                 isMyTurn
                   ? 'bg-jade-soft/65 border-jade/45 shadow-sm'
                   : 'salon-panel'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                 {/* Turn Phase Explanation */}
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
                   <span
                     className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ${
                       isMyTurn ? 'bg-jade ring-4 ring-jade/25' : 'bg-muted-foreground/45'
                     }`}
                   />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display font-bold text-base sm:text-lg text-foreground tracking-tight leading-snug">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <h2 className="font-display font-bold text-[15px] sm:text-lg text-foreground tracking-tight leading-snug">
                         {gameState.turnStatus === 'setup'
                           ? gameState.setupPending?.includes(playerName || '')
                             ? '私密安放初始百搭牌'
                             : '等待其他玩家整理百搭牌...'
                           : isMyTurn
                             ? gameState.turnStatus === 'drawing'
-                              ? '你的回合 · 第一步：摸牌'
+                              ? '你的回合 · 摸牌'
                               : gameState.turnStatus === 'guessing'
-                                ? '你的回合 · 第二步：猜牌'
+                                ? '你的回合 · 猜牌'
                                 : gameState.turnStatus === 'guessing_again'
-                                  ? '猜中了！继续追击或结束回合'
+                                  ? '猜中了！继续追击或收手'
                                   : '对局结束'
                             : `等待 ${gameState.currentTurn} 行动...`}
                       </h2>
+                      {isMyTurn && gameState.turnStatus === 'guessing_again' && guessStreak >= 1 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-display font-bold bg-brass text-brass-foreground shadow-sm tabular-nums">
+                          <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
+                          连猜 ×{guessStreak}
+                        </span>
+                      )}
                       {isMyTurn && turnSeconds >= 30 && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-brass tabular-nums">
                           <Clock className="w-3.5 h-3.5" />
@@ -1130,32 +1499,46 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                         </span>
                       )}
                     </div>
-                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">
-                      {gameState.turnStatus === 'setup' &&
-                        '百搭牌可自由插入手牌任意缝隙，完成后点击确认。'}
+                    <p className="text-[12px] sm:text-[13px] text-muted-foreground mt-0.5 leading-snug">
+                      {gameState.turnStatus === 'setup' && (
+                        <>
+                          <span className="sm:hidden">百搭牌可插任意位置，整理后点底栏确认。</span>
+                          <span className="hidden sm:inline">百搭牌可自由插入手牌任意缝隙，完成后点击确认。</span>
+                        </>
+                      )}
                       {gameState.turnStatus === 'drawing' &&
-                        (isMyTurn
-                          ? '点击右侧黑牌堆或白牌堆摸取一张暗牌。'
-                          : '对手正在思考选择摸黑牌或白牌。')}
+                        (isMyTurn ? (
+                          <>
+                            <span className="sm:hidden">轻触下方黑牌堆或白牌堆摸取暗牌。</span>
+                            <span className="hidden sm:inline">点击右侧黑牌堆或白牌堆摸取一张暗牌。</span>
+                          </>
+                        ) : (
+                          '对手正在选择摸黑牌或白牌。'
+                        ))}
                       {gameState.turnStatus === 'guessing' &&
                         (isMyTurn
-                          ? '轻触下方任意对手的暗牌，指认它的数字。'
+                          ? '轻触任意对手的暗牌指认数字。'
                           : '对手已摸牌，正在推演猜测目标。')}
                       {gameState.turnStatus === 'guessing_again' &&
-                        (isMyTurn
-                          ? '可继续点对手暗牌连猜，也可立即收手保住新摸的牌。'
-                          : '对手上一轮猜中，正在决定是否继续追击。')}
+                        (isMyTurn ? (
+                          <>
+                            <span className="sm:hidden">可继续猜暗牌，或在底栏一键收手。</span>
+                            <span className="hidden sm:inline">可继续点对手暗牌连猜，也可立即收手保住新摸的牌。</span>
+                          </>
+                        ) : (
+                          '对手上一轮猜中，正在决定是否追击。'
+                        ))}
                       {gameState.turnStatus === 'ended' && `本局胜者：${gameState.winner}`}
                     </p>
                   </div>
                 </div>
 
                 {/* Right: Tactile Draw Stacks OR Contextual Turn CTA */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                   {needsSetupConfirm && (
                     <Button
                       onClick={confirmPrivateSetup}
-                      className="bg-jade hover:bg-jade/90 text-jade-foreground text-sm h-10 px-4 font-bold rounded-xl w-full sm:w-auto"
+                      className="hidden sm:inline-flex bg-jade hover:bg-jade/90 text-jade-foreground text-sm h-10 px-4 font-bold rounded-xl"
                     >
                       确认手牌就绪
                     </Button>
@@ -1164,45 +1547,60 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   {isMyTurn && gameState.turnStatus === 'guessing_again' && (
                     <Button
                       onClick={passTurn}
-                      className="bg-brass hover:bg-brass/90 text-brass-foreground text-sm h-10 px-4 font-bold rounded-xl shadow-sm flex-1 sm:flex-none"
+                      className="hidden sm:inline-flex bg-brass hover:bg-brass/90 text-brass-foreground text-sm h-10 px-4 font-bold rounded-xl shadow-sm"
                     >
                       收手结束回合
                     </Button>
                   )}
 
-                  {/* Always-visible tactile Black & White Tile Stacks */}
                   {gameState.turnStatus !== 'setup' && (
-                    <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
-                      <button
-                        type="button"
-                        onClick={() => drawCard('black')}
-                        disabled={!canDraw || blackLeft === 0}
-                        className={`flex-1 sm:flex-none flex items-center justify-center gap-2 h-11 px-3.5 rounded-xl font-display font-bold text-sm tabular-nums transition-[transform,box-shadow,opacity,border-color] duration-150 ${
-                          canDraw && blackLeft > 0
-                            ? 'davinci-tile-black border-jade ring-2 ring-jade/35 hover:-translate-y-0.5 active:scale-95 cursor-pointer'
-                            : 'davinci-tile-black opacity-55 cursor-not-allowed'
-                        }`}
-                      >
-                        <span className="w-2.5 h-3.5 rounded-[3px] bg-white/15 border border-white/30 shrink-0" />
-                        <span>{canDraw ? '摸黑牌' : '黑牌'}</span>
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-white/10">{blackLeft}</span>
-                      </button>
+                    <>
+                      {/* Mobile (< sm): Full 3D draw piles only during drawing phase; compact pill otherwise */}
+                      {canDraw || gameState.turnStatus === 'drawing' ? (
+                        <div className="flex sm:hidden items-center gap-2.5 w-full">
+                          <TileStackButton
+                            color="black"
+                            count={blackLeft}
+                            canDraw={canDraw}
+                            onClick={() => drawCard('black')}
+                          />
+                          <TileStackButton
+                            color="white"
+                            count={whiteLeft}
+                            canDraw={canDraw}
+                            onClick={() => drawCard('white')}
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex sm:hidden items-center justify-between gap-2 w-full rounded-xl bg-surface-subtle/75 border border-border/65 px-3 py-1.5 text-[12px] font-display font-semibold tabular-nums text-muted-foreground">
+                          <span className="inline-flex items-center gap-1.5 text-foreground">
+                            <span aria-hidden="true" className="text-[11px] opacity-80">◆</span>
+                            黑余 <strong>{blackLeft}</strong>
+                          </span>
+                          <span aria-hidden="true" className="text-muted-foreground/50">·</span>
+                          <span className="inline-flex items-center gap-1.5 text-foreground">
+                            <span aria-hidden="true" className="text-[11px] opacity-80">◇</span>
+                            白余 <strong>{whiteLeft}</strong>
+                          </span>
+                        </div>
+                      )}
 
-                      <button
-                        type="button"
-                        onClick={() => drawCard('white')}
-                        disabled={!canDraw || whiteLeft === 0}
-                        className={`flex-1 sm:flex-none flex items-center justify-center gap-2 h-11 px-3.5 rounded-xl font-display font-bold text-sm tabular-nums transition-[transform,box-shadow,opacity,border-color] duration-150 ${
-                          canDraw && whiteLeft > 0
-                            ? 'davinci-tile-white border-jade ring-2 ring-jade/35 hover:-translate-y-0.5 active:scale-95 cursor-pointer'
-                            : 'davinci-tile-white opacity-55 cursor-not-allowed'
-                        }`}
-                      >
-                        <span className="w-2.5 h-3.5 rounded-[3px] bg-slate-900/10 border border-slate-900/25 shrink-0" />
-                        <span>{canDraw ? '摸白牌' : '白牌'}</span>
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-slate-900/10">{whiteLeft}</span>
-                      </button>
-                    </div>
+                      {/* Desktop (sm+): Always-visible tactile 3D Stacked Black & White Tile Piles */}
+                      <div className="hidden sm:flex items-center gap-2.5 flex-none justify-end">
+                        <TileStackButton
+                          color="black"
+                          count={blackLeft}
+                          canDraw={canDraw}
+                          onClick={() => drawCard('black')}
+                        />
+                        <TileStackButton
+                          color="white"
+                          count={whiteLeft}
+                          canDraw={canDraw}
+                          onClick={() => drawCard('white')}
+                        />
+                      </div>
+                    </>
                   )}
                 </div>
               </div>
@@ -1212,7 +1610,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <button
                   type="button"
                   onClick={() => setMobileChatOpen(true)}
-                  className="lg:hidden mt-3 pt-2.5 border-t border-border/50 w-full flex items-center justify-between gap-2 text-left text-[12.5px] text-muted-foreground hover:text-foreground transition-colors"
+                  className="lg:hidden mt-2 pt-2 border-t border-border/50 w-full flex items-center justify-between gap-2 text-left text-[12px] text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <span className="truncate">
                     <strong className="text-brass font-semibold mr-1.5">最新</strong>
@@ -1223,20 +1621,33 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </span>
                 </button>
               )}
+
+              {/* Subtle 30-second periodic turn progress bar */}
+              {isMyTurn && !isGameOver && gameState.turnStatus !== 'setup' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[3px] bg-border/35 overflow-hidden"
+                >
+                  <div
+                    className={`h-full transition-[width,background-color] duration-700 ease-linear ${progressBarColorClass}`}
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              )}
             </section>
 
             {/* Opponents' Tabletop Racks (Always single-row horizontal sequence!) */}
-            <section className="space-y-3">
+            <section className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h3 className="font-display text-sm font-bold text-muted-foreground">
                   对手牌架（{opponents.length} 人）
                 </h3>
-                <span className="text-[12px] text-muted-foreground font-medium">
+                <span className="text-[11.5px] sm:text-[12px] text-muted-foreground font-medium">
                   从左到右：小 → 大 · 同号黑 &lt; 白
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:gap-3.5">
                 {opponents.map((opponent) => {
                   const oppHand = gameState.hands[opponent.username] || [];
                   const oppEliminated = isEliminated(opponent.username);
@@ -1247,21 +1658,23 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   return (
                     <div
                       key={opponent.username}
-                      className={`baize-felt rounded-2xl p-3.5 sm:p-4 transition-[border-color,opacity] duration-200 ${
+                      className={`baize-felt rounded-2xl p-3 sm:p-4 transition-[border-color,opacity,box-shadow] duration-200 ${
                         oppEliminated
-                          ? 'opacity-55 grayscale'
+                          ? 'opacity-50 grayscale'
                           : isOppTurn
-                            ? 'border-jade/60 ring-1 ring-jade/25'
-                            : ''
+                            ? 'border-jade/70 ring-2 ring-jade/25 shadow-[0_0_24px_-10px_hsl(var(--jade)/0.45)]'
+                            : hasActiveOpponentThinking
+                              ? 'opacity-80'
+                              : ''
                       }`}
                     >
                       {/* Opponent Seat Header */}
-                      <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center font-display font-bold text-xs shrink-0 ${
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center font-display font-bold text-xs shrink-0 transition-colors duration-200 ${
                               isOppTurn
-                                ? 'bg-jade text-jade-foreground'
+                                ? 'bg-jade text-jade-foreground shadow-sm'
                                 : 'bg-surface border border-border text-foreground'
                             }`}
                           >
@@ -1271,11 +1684,14 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                             {opponent.username}
                           </span>
                           {oppEliminated ? (
-                            <span className="text-[12px] font-semibold text-destructive">· 已出局</span>
+                            <span className="text-[12px] font-semibold text-destructive shrink-0">· 已出局</span>
                           ) : isOppTurn ? (
-                            <span className="text-[12px] font-semibold text-jade">· 思考中</span>
+                            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-jade shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-jade animate-pulse" />
+                              思考中
+                            </span>
                           ) : isDeparted ? (
-                            <span className="text-[12px] font-semibold text-brass">· 已离线</span>
+                            <span className="text-[12px] font-semibold text-brass shrink-0">· 已离线</span>
                           ) : null}
                         </div>
 
@@ -1285,7 +1701,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       </div>
 
                       {/* Strict Single-Row Horizontal Tile Rack */}
-                      <div className="tile-rack-rail flex flex-nowrap items-end gap-2 sm:gap-2.5 overflow-x-auto pt-2 pb-2.5 px-0.5 scrollbar-thin">
+                      <div className="tile-rack-rail rack-scroll-fade flex flex-nowrap items-end gap-2 sm:gap-2.5 overflow-x-auto snap-x snap-proximity overscroll-x-contain pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 px-3 scrollbar-thin">
                         {oppHand.map((card, idx) => {
                           const showGuessAction = canGuess && !oppEliminated && !card.isRevealed;
                           return (
@@ -1293,8 +1709,14 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                               key={card.id}
                               color={card.color}
                               value={card.value}
+                              className="shrink-0 snap-center"
                               revealed={card.isRevealed}
                               isGuessable={showGuessAction}
+                              interactiveTilt={showGuessAction}
+                              animateReveal
+                              enableLayout
+                              showCornerSuit
+                              feedbackState={tileFeedbackMap[card.id] || null}
                               slotNumber={idx + 1}
                               size="md"
                               ariaLabel={`${opponent.username} 的第 ${idx + 1} 张${card.color === 'black' ? '黑' : '白'}牌${
@@ -1302,6 +1724,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                               }`}
                               onClick={() => {
                                 if (showGuessAction) {
+                                  playTileTap();
                                   setGuessTarget({
                                     username: opponent.username,
                                     cardId: card.id,
@@ -1317,6 +1740,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                                   (event.key === 'Enter' || event.key === ' ')
                                 ) {
                                   event.preventDefault();
+                                  playTileTap();
                                   setGuessTarget({
                                     username: opponent.username,
                                     cardId: card.id,
@@ -1361,23 +1785,38 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 </span>
               </div>
 
-              <div className="tile-rack-rail flex flex-nowrap items-end gap-3 overflow-x-auto pt-4 pb-3 px-1 scrollbar-thin">
+              <div className="tile-rack-rail rack-scroll-fade flex flex-nowrap items-end gap-3 overflow-x-auto pt-4 pb-3 px-4 scrollbar-thin">
                 {myHand.map((card, idx) => (
-                  <GameTile
+                  <div
                     key={card.id}
-                    color={card.color}
-                    value={card.value}
-                    isOwn
-                    revealed={card.isRevealed}
-                    isNew={gameState.lastDrawnCard?.id === card.id}
-                    slotNumber={idx + 1}
-                    size="lg"
-                    onRepositionJoker={
-                      !card.isRevealed && card.value === -1
-                        ? () => setSelectedJokerCard(card)
-                        : undefined
-                    }
-                  />
+                    ref={(el) => {
+                      desktopCardRefs.current[card.id] = el;
+                    }}
+                    className="shrink-0"
+                  >
+                    <GameTile
+                      color={card.color}
+                      value={card.value}
+                      isOwn
+                      revealed={card.isRevealed}
+                      isNew={gameState.lastDrawnCard?.id === card.id}
+                      interactiveTilt
+                      animateReveal
+                      enableLayout
+                      showCornerSuit
+                      feedbackState={tileFeedbackMap[card.id] || null}
+                      slotNumber={idx + 1}
+                      size="lg"
+                      onRepositionJoker={
+                        !card.isRevealed && card.value === -1
+                          ? () => {
+                              playTileTap();
+                              setSelectedJokerCard(card);
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
                 ))}
               </div>
             </section>
@@ -1391,48 +1830,214 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
         {/* Mobile-only Sticky Bottom "My Hand Dock" — always visible while scanning opponents! */}
         <section
-          className={`mobile-landscape-dock lg:hidden sticky bottom-0 z-30 border-t backdrop-blur-xl px-3 pt-2.5 pb-safe-tight shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.28)] ${
+          className={`mobile-landscape-dock lg:hidden sticky bottom-0 z-30 border-t backdrop-blur-xl px-3 pt-2 sm:pt-2.5 pb-safe-tight shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.28)] ${
             isEliminated(playerName!)
               ? 'bg-destructive/15 border-destructive/40'
               : 'bg-surface/95 border-border/90'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 mb-2 px-0.5">
+          <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2 px-0.5 min-h-[32px]">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-display font-bold text-foreground">我的手牌</span>
+              <span className="text-xs font-display font-bold text-foreground shrink-0">我的手牌</span>
               {isEliminated(playerName!) ? (
-                <span className="text-[11px] font-semibold text-destructive">已出局</span>
+                <span className="text-[11px] font-semibold text-destructive shrink-0">已出局</span>
               ) : (
-                <span className="text-[11px] text-muted-foreground tabular-nums">
+                <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
                   暗牌 <strong className="text-jade">{myHiddenCount}</strong>/{myHand.length}
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-muted-foreground">左小右大 · 滑动查看</span>
+
+            {needsSetupConfirm ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={confirmPrivateSetup}
+                className="h-8 px-3 rounded-lg bg-jade hover:bg-jade/90 text-jade-foreground text-xs font-bold shrink-0 shadow-sm active:scale-95 transition-[transform,background-color] duration-150"
+              >
+                确认就绪
+              </Button>
+            ) : isMyTurn && gameState.turnStatus === 'guessing_again' ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={passTurn}
+                className="h-8 px-3 rounded-lg bg-brass hover:bg-brass/90 text-brass-foreground text-xs font-bold shrink-0 shadow-sm active:scale-95 transition-[transform,background-color] duration-150"
+              >
+                收手结束
+              </Button>
+            ) : (
+              <span className="text-[11px] text-muted-foreground truncate">左小右大 · 滑动查看</span>
+            )}
           </div>
 
-          <div className="flex flex-nowrap items-end gap-2 overflow-x-auto pt-4 pb-2 px-1 no-scrollbar">
+          <div className="rack-scroll-fade flex flex-nowrap items-end gap-2 overflow-x-auto snap-x snap-proximity overscroll-x-contain pt-3.5 sm:pt-4 pb-1.5 sm:pb-2 px-3 no-scrollbar">
             {myHand.map((card, idx) => (
-              <GameTile
+              <div
                 key={card.id}
-                color={card.color}
-                value={card.value}
-                isOwn
-                revealed={card.isRevealed}
-                isNew={gameState.lastDrawnCard?.id === card.id}
-                slotNumber={idx + 1}
-                size="md"
-                onRepositionJoker={
-                  !card.isRevealed && card.value === -1
-                    ? () => setSelectedJokerCard(card)
-                    : undefined
-                }
-              />
+                ref={(el) => {
+                  mobileCardRefs.current[card.id] = el;
+                }}
+                className="shrink-0 snap-center"
+              >
+                <GameTile
+                  color={card.color}
+                  value={card.value}
+                  isOwn
+                  revealed={card.isRevealed}
+                  isNew={gameState.lastDrawnCard?.id === card.id}
+                  animateReveal
+                  enableLayout
+                  showCornerSuit
+                  feedbackState={tileFeedbackMap[card.id] || null}
+                  slotNumber={idx + 1}
+                  size="md"
+                  onRepositionJoker={
+                    !card.isRevealed && card.value === -1
+                      ? () => {
+                          playTileTap();
+                          setSelectedJokerCard(card);
+                        }
+                      : undefined
+                  }
+                />
+              </div>
             ))}
           </div>
         </section>
 
         {/* --- MODALS & MOBILE BOTTOM SHEETS --- */}
+
+        {/* Mobile More Actions Bottom Sheet */}
+        <AnimatePresence>
+          {mobileMoreOpen && (
+            <div
+              className="sm:hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-50 flex items-end"
+              onClick={() => setMobileMoreOpen(false)}
+            >
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full salon-panel rounded-t-3xl p-4 pb-safe shadow-2xl max-h-[85dvh] overflow-y-auto overscroll-contain"
+              >
+                <div className="w-10 h-1 rounded-full bg-border mx-auto mb-3 shrink-0" />
+                <div className="flex items-center justify-between px-1 pb-2.5 mb-2 border-b border-border/70">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base font-bold text-foreground">更多选项</h3>
+                    <p className="text-[12px] text-muted-foreground tabular-nums truncate">
+                      房间 #{roomId} · {isLiveConnected ? '实时已连接' : '正在重连'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMoreOpen(false)}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle shrink-0"
+                    aria-label="关闭更多菜单"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMoreOpen(false);
+                      setRulesOpen(true);
+                    }}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-surface-subtle/55 hover:bg-surface-subtle text-foreground font-semibold text-sm active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <BookOpen className="w-[18px] h-[18px] text-jade shrink-0" strokeWidth={2} />
+                      <span>规则速查</span>
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground/70" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleSound}
+                    aria-pressed={soundMuted}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-surface-subtle/55 hover:bg-surface-subtle text-foreground font-semibold text-sm active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      {soundMuted ? (
+                        <VolumeX className="w-[18px] h-[18px] text-muted-foreground shrink-0" strokeWidth={2} />
+                      ) : (
+                        <Volume2 className="w-[18px] h-[18px] text-jade shrink-0" strokeWidth={2} />
+                      )}
+                      <span>音效开关</span>
+                    </span>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
+                        soundMuted
+                          ? 'bg-surface border border-border text-muted-foreground'
+                          : 'bg-jade-soft text-jade border border-jade/30'
+                      }`}
+                    >
+                      {soundMuted ? '已静音' : '已开启'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-surface-subtle/55 hover:bg-surface-subtle text-foreground font-semibold text-sm active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      {theme === 'light' ? (
+                        <Moon className="w-[18px] h-[18px] text-muted-foreground shrink-0" strokeWidth={2} />
+                      ) : (
+                        <Sun className="w-[18px] h-[18px] text-brass shrink-0" strokeWidth={2} />
+                      )}
+                      <span>切换明暗主题</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground font-medium">
+                      {theme === 'light' ? '当前浅色' : '当前深色'}
+                    </span>
+                  </button>
+
+                  <div className="h-px bg-border/70 my-1.5" />
+
+                  <button
+                    type="button"
+                    disabled={isEliminated(playerName!)}
+                    onClick={() => {
+                      setMobileMoreOpen(false);
+                      setSurrenderModalOpen(true);
+                    }}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-brass-soft/55 hover:bg-brass-soft text-brass font-semibold text-sm disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Flag className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} />
+                      <span>认输</span>
+                    </span>
+                    <span className="text-xs opacity-80">
+                      {isEliminated(playerName!) ? '已出局' : '需二次确认'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMoreOpen(false);
+                      handleLeaveRoom();
+                    }}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-destructive/10 hover:bg-destructive/15 text-destructive font-semibold text-sm active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} />
+                      <span>退出房间</span>
+                    </span>
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
 
         {/* Mobile Chat & Chronicle Drawer */}
         <AnimatePresence>
@@ -1447,7 +2052,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 exit={{ y: '100%' }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full h-[76dvh] salon-panel rounded-t-3xl p-4 pb-safe flex flex-col shadow-2xl"
+                className="w-full h-[76dvh] salon-panel rounded-t-3xl p-4 pb-safe flex flex-col shadow-2xl overscroll-contain"
               >
                 <div className="w-10 h-1 rounded-full bg-border mx-auto mb-3 shrink-0" />
                 <div className="flex items-center justify-between mb-2">
@@ -1483,21 +2088,21 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 exit={{ opacity: 0, y: 28 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl max-h-[90dvh] overflow-y-auto"
+                className="salon-panel rounded-t-3xl sm:rounded-2xl p-4 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-contain"
               >
-                <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1 mb-3" />
+                <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1 mb-2" />
 
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
                   <div className="min-w-0">
-                    <h3 className="font-display text-lg font-bold text-foreground truncate">
+                    <h3 className="font-display text-[16px] sm:text-lg font-bold text-foreground truncate">
                       指认 {guessTarget.username} 的第 {guessTarget.cardIndex + 1} 张牌
                     </h3>
-                    <p className="text-[13px] text-muted-foreground mt-0.5">
+                    <p className="text-[12px] sm:text-[13px] text-muted-foreground mt-0.5">
                       目标颜色：
                       <strong className="text-foreground">
                         {guessTarget.color === 'black' ? '黑牌' : '白牌'}
                       </strong>
-                      {' · 请选择 0-11 或任意百搭牌（-）'}
+                      {' · 选择 0-11 或百搭（-）'}
                     </p>
                   </div>
                   <button
@@ -1514,39 +2119,49 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 </div>
 
                 {turnSeconds >= 30 && (
-                  <div className="mb-3 p-2.5 bg-brass-soft border border-brass/40 rounded-xl text-[13px] font-semibold text-brass flex items-center justify-center gap-1.5 tabular-nums">
+                  <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 bg-brass-soft border border-brass/40 rounded-xl text-[12px] sm:text-[13px] font-semibold text-brass flex items-center justify-center gap-1.5 tabular-nums">
                     <Clock className="w-4 h-4 shrink-0" />
                     <span>已思考超过 {Math.floor(turnSeconds / 30) * 30} 秒，请尽快选择</span>
                   </div>
                 )}
 
                 {/* Context Strip: Target Opponent's Rack Preview so you see left/right neighbors */}
-                <div className="baize-felt rounded-xl px-3 py-2.5 mb-4 overflow-x-auto no-scrollbar">
-                  <div className="flex items-end gap-2 min-w-max py-1 px-0.5">
+                <div className="baize-felt rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2.5 mb-2 sm:mb-3 overflow-x-auto no-scrollbar rack-scroll-fade overscroll-x-contain">
+                  <div className="flex items-end gap-1.5 sm:gap-2 min-w-max py-0.5 sm:py-1 px-1.5 sm:px-2">
                     {targetOpponentHand.map((card, idx) => (
-                      <GameTile
+                      <div
                         key={card.id}
-                        color={card.color}
-                        value={card.value}
-                        revealed={card.isRevealed}
-                        isTargeted={card.id === guessTarget.cardId}
-                        slotNumber={idx + 1}
-                        size="xs"
-                      />
+                        ref={card.id === guessTarget.cardId ? guessPreviewTileRef : undefined}
+                        className="shrink-0"
+                      >
+                        <GameTile
+                          color={card.color}
+                          value={card.value}
+                          revealed={card.isRevealed}
+                          isTargeted={card.id === guessTarget.cardId}
+                          slotNumber={idx + 1}
+                          size="xs"
+                          showCornerSuit={false}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
 
                 {/* Tactile Number Keypad (0-11 + Joker) */}
-                <div className="grid grid-cols-4 gap-2 mb-4">
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-3 sm:mb-4">
                   {Array.from({ length: 12 }, (_, i) => {
                     const isSelected = guessValue === i.toString();
+
                     return (
                       <button
                         key={i}
                         type="button"
-                        onClick={() => setGuessValue(i.toString())}
-                        className={`h-12 rounded-xl font-display font-bold tabular-nums border transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95 flex items-center justify-center leading-none text-lg ${
+                        onClick={() => {
+                          playTileTap();
+                          setGuessValue(i.toString());
+                        }}
+                        className={`h-11 sm:h-12 rounded-xl font-display font-bold tabular-nums border transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95 flex items-center justify-center leading-none text-base sm:text-lg ${
                           isSelected
                             ? 'bg-jade text-jade-foreground border-jade shadow-md scale-[1.02]'
                             : 'bg-surface-subtle border-border text-foreground hover:border-jade/55 hover:bg-surface'
@@ -1559,8 +2174,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
                   <button
                     type="button"
-                    onClick={() => setGuessValue('-')}
-                    className={`col-span-4 h-11 rounded-xl font-display font-bold border transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-[0.98] text-sm flex items-center justify-center gap-2 ${
+                    onClick={() => {
+                      playTileTap();
+                      setGuessValue('-');
+                    }}
+                    className={`col-span-4 h-10 sm:h-11 rounded-xl font-display font-bold border transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-[0.98] text-sm flex items-center justify-center gap-2 ${
                       guessValue === '-'
                         ? 'bg-brass text-brass-foreground border-brass shadow-md'
                         : 'bg-brass-soft/80 border-brass/40 text-brass hover:bg-brass-soft'
@@ -1578,14 +2196,14 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       setGuessValue('');
                     }}
                     variant="outline"
-                    className="flex-1 h-12 rounded-xl"
+                    className="flex-1 h-11 sm:h-12 rounded-xl"
                   >
                     取消
                   </Button>
                   <Button
                     onClick={submitGuess}
                     disabled={guessValue === ''}
-                    className="flex-[1.6] h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm"
+                    className="flex-[1.6] h-11 sm:h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm"
                   >
                     {guessValue === '' ? '请选择数字' : `确认猜测 [${guessValue}]`}
                   </Button>
@@ -1607,7 +2225,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl"
+                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-contain"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1 mb-3" />
@@ -1637,22 +2255,33 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       )
                   )
                     .sort(([, a], [, b]) => b.correct - a.correct)
-                    .map(([username, stat], index) => (
-                      <div
-                        key={username}
-                        className="flex items-center justify-between rounded-xl bg-surface-subtle border border-border/60 px-3.5 py-2.5 text-sm tabular-nums"
-                      >
-                        <span className="font-bold text-foreground">
-                          <span className="text-muted-foreground mr-2.5 font-display">{index + 1}</span>
-                          {username}
-                        </span>
-                        <span className="text-[13px]">
-                          <b className="text-jade">猜中 {stat.correct}</b>
-                          <span className="text-muted-foreground/50 mx-2">·</span>
-                          <b className="text-destructive">猜错 {stat.wrong}</b>
-                        </span>
-                      </div>
-                    ))}
+                    .map(([username, stat], index) => {
+                      const totalGuesses = stat.correct + stat.wrong;
+                      const accuracy =
+                        totalGuesses > 0 ? Math.round((stat.correct / totalGuesses) * 100) : null;
+                      return (
+                        <div
+                          key={username}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-surface-subtle border border-border/60 px-3.5 py-2.5 text-sm tabular-nums"
+                        >
+                          <span className="font-bold text-foreground truncate">
+                            <span className="text-muted-foreground mr-2.5 font-display">{index + 1}</span>
+                            {username}
+                          </span>
+                          <span className="text-[12.5px] shrink-0">
+                            <b className="text-jade">猜中 {stat.correct}</b>
+                            <span className="text-muted-foreground/50 mx-1.5">·</span>
+                            <b className="text-destructive">猜错 {stat.wrong}</b>
+                            {accuracy !== null && (
+                              <>
+                                <span className="text-muted-foreground/50 mx-1.5">·</span>
+                                <b className="text-brass">命中 {accuracy}%</b>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      );
+                    })}
                 </div>
               </motion.div>
             </div>
@@ -1671,7 +2300,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl space-y-4"
+                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-md w-full shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
@@ -1724,7 +2353,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 exit={{ opacity: 0, y: 24 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-sm w-full shadow-2xl space-y-4"
+                className="salon-panel rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-safe sm:max-w-sm w-full shadow-2xl space-y-4 overscroll-contain"
               >
                 <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
                 <div className="flex items-center gap-2.5 text-brass">
@@ -1763,14 +2392,25 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="salon-panel border-brass/60 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 pb-safe sm:max-w-md w-full shadow-2xl text-center space-y-4 max-h-[92dvh] overflow-y-auto"
+                className="relative overflow-hidden salon-panel border-brass/60 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 pb-safe sm:max-w-md w-full shadow-2xl text-center space-y-4 max-h-[92dvh] overflow-y-auto overscroll-contain"
               >
-                <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
-                <div className="w-14 h-14 rounded-2xl bg-brass-soft border border-brass/40 text-brass flex items-center justify-center mx-auto">
+                {/* Warm Champagne-Gold Top Spotlight & Victory Particle Burst */}
+                {gameState.winner === playerName && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,hsl(var(--brass)/0.28),transparent_72%)]"
+                    />
+                    <VictoryParticles />
+                  </>
+                )}
+
+                <div className="relative z-10 w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
+                <div className="relative z-10 w-14 h-14 rounded-2xl bg-brass-soft border border-brass/45 text-brass flex items-center justify-center mx-auto shadow-[0_0_24px_-4px_hsl(var(--brass)/0.5)]">
                   <Trophy className="w-7 h-7" strokeWidth={2.2} />
                 </div>
 
-                <div>
+                <div className="relative z-10">
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground tracking-tight">
                     {gameState.winner === playerName ? '恭喜您获得最终胜利！' : '对局已结束'}
                   </h3>
@@ -1781,8 +2421,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </p>
                 </div>
 
-                {/* All Players Final Hands */}
-                <div className="baize-felt p-3.5 rounded-2xl text-[13px] text-left space-y-2.5">
+                {/* All Players Final Hands (staggered 3D flip reveal) */}
+                <div className="relative z-10 baize-felt p-3.5 rounded-2xl text-[13px] text-left space-y-2.5">
                   <div className="font-bold text-foreground border-b border-border/60 pb-2">
                     全员底牌揭晓
                   </div>
@@ -1808,6 +2448,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                                 value={card.value}
                                 isOwn
                                 size="xs"
+                                animateReveal
+                                revealDelay={idx * 0.07}
+                                showCornerSuit={false}
                               />
                             ))}
                           </div>
@@ -1817,8 +2460,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </div>
                 </div>
 
-                {/* Final Kill Statistics */}
-                <div className="bg-brass-soft/45 p-3.5 rounded-2xl border border-brass/30 text-[13px] text-left space-y-2 tabular-nums">
+                {/* Final Kill Statistics with Hit Rate % */}
+                <div className="relative z-10 bg-brass-soft/45 p-3.5 rounded-2xl border border-brass/30 text-[13px] text-left space-y-2 tabular-nums">
                   <div className="font-bold text-brass border-b border-brass/25 pb-2">本局击杀统计</div>
                   <div className="space-y-1.5">
                     {Object.entries(
@@ -1831,18 +2474,29 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                         )
                     )
                       .sort(([, a], [, b]) => b.correct - a.correct)
-                      .map(([uname, stat], index) => (
-                        <div key={uname} className="flex items-center justify-between py-0.5">
-                          <span className="font-semibold text-foreground">
-                            {index + 1}. {uname}
-                          </span>
-                          <span>
-                            <b className="text-jade">猜中 {stat.correct}</b>
-                            <span className="text-muted-foreground/50 mx-1.5">·</span>
-                            <b className="text-destructive">猜错 {stat.wrong}</b>
-                          </span>
-                        </div>
-                      ))}
+                      .map(([uname, stat], index) => {
+                        const totalGuesses = stat.correct + stat.wrong;
+                        const accuracy =
+                          totalGuesses > 0 ? Math.round((stat.correct / totalGuesses) * 100) : null;
+                        return (
+                          <div key={uname} className="flex items-center justify-between gap-2 py-0.5">
+                            <span className="font-semibold text-foreground truncate">
+                              {index + 1}. {uname}
+                            </span>
+                            <span className="text-[12.5px] shrink-0">
+                              <b className="text-jade">猜中 {stat.correct}</b>
+                              <span className="text-muted-foreground/50 mx-1.5">·</span>
+                              <b className="text-destructive">猜错 {stat.wrong}</b>
+                              {accuracy !== null && (
+                                <>
+                                  <span className="text-muted-foreground/50 mx-1.5">·</span>
+                                  <b className="text-brass">{accuracy}%</b>
+                                </>
+                              )}
+                            </span>
+                          </div>
+                        );
+                      })}
                   </div>
                 </div>
 
@@ -1851,7 +2505,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     setHasAcknowledgedGameOver(true);
                     fetchRoomAndPlayers();
                   }}
-                  className="w-full h-12 bg-brass hover:bg-brass/90 text-brass-foreground font-bold text-sm sm:text-base rounded-xl shadow-sm"
+                  className="relative z-10 w-full h-12 bg-brass hover:bg-brass/90 text-brass-foreground font-bold text-sm sm:text-base rounded-xl shadow-sm"
                 >
                   返回房间准备下一局
                 </Button>
@@ -1895,7 +2549,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               <button
                 type="button"
                 onClick={handleCopyRoomId}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-subtle hover:bg-accent text-muted-foreground hover:text-foreground text-[13px] rounded-lg font-display font-semibold tabular-nums border border-border transition-colors shrink-0"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 bg-surface-subtle hover:bg-accent text-muted-foreground hover:text-foreground text-[13px] rounded-lg font-display font-semibold tabular-nums border border-border transition-colors shrink-0"
                 title="点击复制房间号"
               >
                 <span>#{roomId}</span>
@@ -1932,6 +2586,22 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             )}
 
             <Button
+              onClick={handleToggleSound}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-xl"
+              title={soundMuted ? '开启音效' : '静音音效'}
+              aria-label={soundMuted ? '开启音效' : '静音音效'}
+              aria-pressed={soundMuted}
+            >
+              {soundMuted ? (
+                <VolumeX className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
+              ) : (
+                <Volume2 className="w-4 h-4 text-jade" strokeWidth={2} />
+              )}
+            </Button>
+
+            <Button
               onClick={toggleTheme}
               variant="outline"
               size="icon"
@@ -1960,12 +2630,51 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       </header>
 
       {/* Waiting Room Body */}
-      <main className="flex-1 max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-9 w-full space-y-5">
+      <main className="flex-1 max-w-4xl mx-auto px-3 sm:px-6 py-3.5 sm:py-9 w-full space-y-4 sm:space-y-5">
         <Card className="salon-panel rounded-3xl overflow-hidden">
-          <CardContent className="p-5 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <CardContent className="p-4 sm:p-8 space-y-4 sm:space-y-6">
+            {/* Mobile-only prominent Room ID & Share Card Strip */}
+            <div className="sm:hidden rounded-2xl border border-jade/35 bg-jade-soft/45 px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-lg font-bold text-foreground tabular-nums tracking-tight">
+                    #{roomId}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display font-bold bg-surface/90 border border-border/80 text-muted-foreground tabular-nums">
+                    <Users className="w-3 h-3" />
+                    {players.length}/{room?.maxPlayers || 4}
+                  </span>
+                </div>
+                <p className="text-[11.5px] text-muted-foreground mt-0.5">
+                  满 2 人后房主即可开赛
+                </p>
+              </div>
+              <Button
+                type="button"
+                onClick={handleCopyRoomId}
+                className={`h-10 px-3.5 rounded-xl text-[13px] font-bold shrink-0 transition-[background-color,color,transform] duration-150 active:scale-95 ${
+                  copiedRoomId
+                    ? 'bg-jade text-jade-foreground'
+                    : 'bg-surface hover:bg-accent text-foreground border border-border'
+                }`}
+              >
+                {copiedRoomId ? (
+                  <>
+                    <Check className="w-4 h-4 mr-1" />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 mr-1" />
+                    复制房号
+                  </>
+                )}
+              </Button>
+            </div>
+
+            <div className="hidden sm:flex flex-row items-end justify-between gap-3">
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+                <h2 className="font-display text-3xl font-bold text-foreground tracking-tight">
                   等待玩家入座
                 </h2>
                 <p className="text-muted-foreground text-sm mt-1">
@@ -1977,7 +2686,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 size="sm"
                 onClick={handleCopyRoomId}
-                className="h-9 px-3.5 rounded-xl text-[13px] self-start sm:self-auto shrink-0"
+                className="h-9 px-3.5 rounded-xl text-[13px] shrink-0"
               >
                 {copiedRoomId ? (
                   <>
@@ -1992,6 +2701,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 )}
               </Button>
             </div>
+
+            <h2 className="sm:hidden font-display text-lg font-bold text-foreground tracking-tight -mb-1.5">
+              等待玩家入座
+            </h2>
 
             {/* Last Game Result Banner */}
             {gameState?.winner && (
@@ -2015,73 +2728,146 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               </div>
             )}
 
-            {/* 4-Seat Tabletop Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            {/* 4-Seat Tabletop Grid with spring seating & breathing empty slots */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
               {Array.from({ length: room?.maxPlayers || 4 }, (_, index) => {
                 const player = players[index];
                 const isEmpty = !player;
                 return (
-                  <div
-                    key={index}
-                    className={`relative p-4 sm:p-5 rounded-2xl border transition-[border-color,background-color] duration-200 text-center flex flex-col items-center justify-center min-h-[124px] sm:min-h-[144px] ${
+                  <motion.div
+                    key={player ? `seat-${player.id}` : `empty-${index}`}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.94 }}
+                    animate={
+                      shouldReduceMotion
+                        ? undefined
+                        : isEmpty
+                          ? { opacity: [0.68, 0.96, 0.68], y: 0, scale: 1 }
+                          : { opacity: 1, y: 0, scale: 1 }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? undefined
+                        : isEmpty
+                          ? {
+                              opacity: { duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: index * 0.3 },
+                              y: { type: 'spring', stiffness: 280, damping: 24 },
+                              scale: { type: 'spring', stiffness: 280, damping: 24 },
+                            }
+                          : {
+                              type: 'spring',
+                              stiffness: 320,
+                              damping: 22,
+                              delay: index * 0.04,
+                            }
+                    }
+                    className={`relative p-3 sm:p-5 rounded-2xl border transition-[border-color,background-color] duration-200 text-center flex flex-col items-center justify-center min-h-[108px] sm:min-h-[144px] ${
                       isEmpty
                         ? 'bg-surface-subtle/50 border-border border-dashed text-muted-foreground'
-                        : 'baize-felt border-jade/40 text-foreground'
+                        : 'baize-felt border-jade/45 text-foreground shadow-sm'
                     }`}
                   >
                     {player?.isHost && (
                       <span
-                        className="absolute top-2.5 right-2.5 bg-brass-soft text-brass p-1.5 rounded-lg border border-brass/30"
+                        className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-brass-soft text-brass p-1 sm:p-1.5 rounded-lg border border-brass/40 shadow-[0_0_14px_-2px_hsl(var(--brass)/0.55)]"
                         title="房主"
                       >
-                        <Crown className="w-3.5 h-3.5 fill-current" />
+                        <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
                       </span>
                     )}
 
                     <div
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl mb-2.5 flex items-center justify-center font-display font-bold text-lg ${
+                      className={`w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl mb-2 sm:mb-2.5 flex items-center justify-center font-display font-bold text-base sm:text-lg ${
                         isEmpty
-                          ? 'bg-surface border border-border text-muted-foreground/60'
+                          ? 'bg-surface border border-dashed border-border text-muted-foreground/60'
                           : 'bg-jade text-jade-foreground shadow-sm'
                       }`}
                     >
                       {isEmpty ? index + 1 : player.username.charAt(0).toUpperCase()}
                     </div>
 
-                    <span className="font-bold text-sm truncate max-w-full block">
+                    <span className="font-bold text-[13px] sm:text-sm truncate max-w-full block">
                       {isEmpty ? '空位等待中' : player.username}
                     </span>
 
                     {!isEmpty && (
-                      <span className="text-[12px] text-jade mt-0.5 font-semibold">已入座</span>
+                      <span className="text-[11px] sm:text-[12px] text-jade mt-0.5 font-semibold">已入座</span>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
+            </div>
+
+            {/* Rotating Lobby Deduction Tips Strip */}
+            <div className="rounded-2xl border border-brass/30 bg-brass-soft/35 px-3.5 py-2.5 flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-brass-soft border border-brass/35 text-brass flex items-center justify-center shrink-0">
+                <Lightbulb className="w-3.5 h-3.5" strokeWidth={2.2} />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] font-display font-bold text-brass uppercase tracking-wide mb-0.5">
+                  <span>开局小贴士</span>
+                  <span className="text-muted-foreground font-normal tabular-nums">
+                    {activeTipIndex + 1}/{LOBBY_TIPS.length}
+                  </span>
+                </div>
+                <div className="min-h-[2.25rem] sm:min-h-[1.35rem] flex items-center overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={activeTipIndex}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-[12.5px] sm:text-[13px] text-foreground/85 leading-snug"
+                    >
+                      {LOBBY_TIPS[activeTipIndex]}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTipIndex((prev) => (prev - 1 + LOBBY_TIPS.length) % LOBBY_TIPS.length)
+                  }
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/70 transition-colors"
+                  aria-label="上一条小贴士"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTipIndex((prev) => (prev + 1) % LOBBY_TIPS.length)}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/70 transition-colors"
+                  aria-label="下一条小贴士"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* Recent Room Logs */}
             {gameState?.logs && gameState.logs.length > 0 && (
               <div className="bg-surface-subtle/75 border border-border rounded-2xl p-4 text-left">
                 <div className="text-[13px] font-bold text-foreground mb-2">房间动态</div>
-                <div className="space-y-1 max-h-24 overflow-y-auto text-[13px] text-muted-foreground scrollbar-thin">
+                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 scrollbar-thin">
                   {gameState.logs.slice(-4).map((log, i) => (
-                    <div key={i} className="py-1 border-b border-border/50 last:border-0">
-                      {log}
-                    </div>
+                    <LogEntryCard key={i} log={log} />
                   ))}
                 </div>
               </div>
             )}
 
             {/* Waiting Room Chat */}
-            <div className="bg-surface-subtle/75 border border-border rounded-2xl p-4 text-left">
-              <div className="text-[13px] font-bold text-foreground mb-2.5 pb-2 border-b border-border/70">
+            <div className="bg-surface-subtle/75 border border-border rounded-2xl p-3 sm:p-4 text-left">
+              <div className="text-[13px] font-bold text-foreground mb-2 pb-2 border-b border-border/70">
                 房间聊天
               </div>
               <div
                 ref={waitingChatRef}
-                className="h-36 overflow-y-auto space-y-2 pr-1 scrollbar-thin"
+                className="h-32 sm:h-36 overflow-y-auto space-y-2 pr-1 scrollbar-thin"
                 aria-live="polite"
               >
                 {(gameState?.chat || []).length === 0 ? (

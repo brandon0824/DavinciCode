@@ -33,9 +33,35 @@ test('两名玩家可以创建、加入并开始一局游戏', async ({ request 
   });
   expect(start.ok()).toBeTruthy();
 
+  const setupGame = await request.get(`/api/rooms/${roomId}/game`, { headers: guest.headers });
+  expect(setupGame.ok()).toBeTruthy();
+  const setupData = await setupGame.json();
+  expect(setupData.gameState.turnStatus).toBe('setup');
+  expect(setupData.gameState.hands[host.username]).toEqual([]);
+
+  for (const player of [host, guest]) {
+    const viewRes = await request.get(`/api/rooms/${roomId}/game`, { headers: player.headers });
+    expect(viewRes.ok()).toBeTruthy();
+    const view = await viewRes.json();
+    const jokers = (view.gameState.hands[player.username] || []).filter((card: { value: number }) => card.value === -1);
+    for (const joker of jokers) {
+      const repoRes = await request.post(`/api/rooms/${roomId}/game`, {
+        headers: player.headers,
+        data: { action: 'reposition_joker', username: player.username, cardId: joker.id, targetSlotIndex: 0 },
+      });
+      expect(repoRes.ok(), await repoRes.text()).toBeTruthy();
+    }
+    const confirmRes = await request.post(`/api/rooms/${roomId}/game`, {
+      headers: player.headers,
+      data: { action: 'confirm_setup', username: player.username, actionId: `e2e-setup-${player.username}-${suffix}` },
+    });
+    expect(confirmRes.ok(), await confirmRes.text()).toBeTruthy();
+  }
+
   const game = await request.get(`/api/rooms/${roomId}/game`, { headers: guest.headers });
   expect(game.ok()).toBeTruthy();
   const gameData = await game.json();
+  expect(gameData.gameState.turnStatus).toBe('drawing');
   expect(gameData.gameState.hands[guest.username]).toBeTruthy();
   expect(gameData.gameState.hands[host.username].some((card: { value: unknown; isRevealed: boolean }) => card.value === null && !card.isRevealed)).toBeTruthy();
 });

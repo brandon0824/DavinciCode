@@ -50,16 +50,25 @@ export default function Footer({ initialCount, compact = false }: FooterProps) {
   }, []);
 
   return (
-    <footer className={`w-full ${compact ? 'py-2.5' : 'py-3.5'} text-center text-[13px] text-muted-foreground font-medium border-t border-border/70 mt-auto bg-surface/75 backdrop-blur-md shrink-0`}>
+    <footer
+      className={`w-full ${
+        compact ? 'py-2.5' : 'py-3.5'
+      } text-[13px] text-muted-foreground font-medium border-t border-border/75 mt-auto bg-surface/80 backdrop-blur-md shrink-0`}
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-foreground/85">
-          <span className="w-2 h-2 rounded-full bg-jade shrink-0" />
-          <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          <span
+            aria-hidden="true"
+            className="w-2 h-2 rounded-full bg-jade shadow-[0_0_0_3px_hsl(var(--jade)/0.18)] shrink-0"
+          />
+          <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
           <span className="tabular-nums">
             当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
           </span>
         </div>
-        <span className="text-muted-foreground/85">达芬奇密码 · Da Vinci Code</span>
+        <span className="font-display tracking-wide text-muted-foreground">
+          达芬奇密码 · Da Vinci Code
+        </span>
       </div>
     </footer>
   );

@@ -24,7 +24,7 @@ Project Documents:
 * **👑 System Admin User & Exclusive Management Dashboard (`/admin`)**:
   * **Pre-seeded Admin Account**: The `admin` account is initialized with the deployment-time `ADMIN_PASSWORD` environment variable; production credentials are never stored in documentation;
   * **Leaderboard Exclusion**: Admin user is automatically filtered out from public leaderboards (`/stats`), keeping ranks pure for genuine players;
-  * **Exclusive Admin Dashboard (`/admin`)**: Accessible exclusively by `admin`. Features responsive data tables and summary metrics displaying all registered users: Username, Wins/Losses/Total Games, Win Rate %, 15s Heartbeat Online Status (`🟢 Online / ⚪ Offline`), Registration Time, and Last Active Time.
+  * **Exclusive Admin Dashboard (`/admin`)**: Accessible exclusively by `admin`. Features responsive KPI cards (`2+1` compact grid on mobile), a visual monitoring panel (database pool utilization bar and latency/failure semantic highlights), and user tables displaying Username, Wins/Losses/Total Games, Win Rate %, 15s Heartbeat Online Status (`🟢 Online / ⚪ Offline`), Registration Time, and Last Active Time.
   * **Permission Isolation Guard**: The `admin` user is dedicated to server management and has zero room creation or game battle permissions. Attempting to create or join rooms triggers automatic error prevention.
 
 * **🃏 Private Opening Setup, Black & White Wildcard Jokers (`-` Cards) & Free Position Placement**:
@@ -32,24 +32,32 @@ Project Documents:
   * **Private Setup Before the First Turn**: After a match starts, every player privately arranges any opening wildcard and confirms their hand. Opponents receive no hand data during this phase, so readiness timing cannot reveal who drew a wildcard.
   * **Free Slot Placement & Position Adjustments**: Following official DaVinci Code rules, when drawing or holding a Wildcard Joker (`-`), players can **freely choose its insertion slot** anywhere in their hand (far left, between cards, or far right) to trick opponents. Provides interactive "`⇄ Reposition`" controls on hand cards.
 
-* **🏆 Per-Match Guess Leaderboard & Result Notifications**:
-  * Each successful and failed guess is counted for the current match and displayed in the in-room **Guess Leaderboard** and final settlement review.
-  * New guess results are shown to all connected players as a transient notification, while the room log remains the authoritative history.
+* **🏆 Per-Match Guess Leaderboard, Streak Feedback & Result Notifications**:
+  * Each successful and failed guess (plus hit accuracy %) is counted for the current match and displayed in the in-room **Guess Leaderboard** and final settlement review.
+  * New guess results are shown to all connected players as dual-semantic transient notifications (jade on hit, red on miss) paired with subtle tile flash/shake feedback and a `×N` streak badge; structured event micro-cards (`All / Log / Chat` filters) keep room logs scannable.
 
 * **🏆 Personal Battle History & Global Leaderboard (`/stats`)**:
   * Permanently records player statistics (`total_games`, `total_wins`, `total_losses`) in the `users` table and match details in `match_history`.
-  * The `/stats` page showcases "Personal Match History" and "Global Win Rate Leaderboard" (with gold 🥇 styling for rank #1), perfectly responsive on mobile devices.
+  * The `/stats` page features a personal summary banner (SVG win-rate ring + recent 8-match form dots), a **2-1-3 championship podium**, a global leaderboard with win-rate progress bars, and personal match history rows with win/loss accent stripes—fully responsive down to `360px`.
 
-* **🎉 Settlement Modal with Manual Acknowledgment & Full Hand Disclosure**:
-  * Displays a victory/game over modal revealing **all players' final hand card values and wildcards** upon game completion for full disclosure and review.
-  * Auto-redirect is disabled; players return to the room lobby only when clicking `[Return to Waiting Room (Prepare Next Round)]`.
+* **🎉 Settlement Modal with Manual Acknowledgment, Particles & Full Hand Disclosure**:
+  * Displays a victory/game over modal (with subtle celebratory particles and champagne-gold spotlight for the winner) that reveals **all players' final hand cards and wildcards with staggered 3D flip animations** for full disclosure and review.
+  * Auto-redirect is disabled; players return to the room lobby only when clicking `[Return to Room to Prepare Next Round]`.
 
-* **⏰ 30-Second Multiples Inaction Reminder**:
-  * Triggers a timer during active turns. If inaction exceeds 30s, 60s, 90s..., an animated warning toast alerts the player.
+* **⏰ 30-Second Multiples Inaction Reminder & Turn Progress Bar**:
+  * Triggers a timer and subtle 30-second cyclic progress bar (jade → amber → red) during active turns. If inaction exceeds 30s, 60s, 90s..., an animated warning toast and gentle chime alert the player.
 
-* **🎨 Modern Better-UI Design & Dual Theme Modes**:
-  * Built following `better-ui` engineering guidelines with tactile press feedback (`Scale on Press`), concentric radii, soft shadows, and Light/Dark mode toggling.
-  * Fully optimized for mobile screens (iPhone/Android) with zero text wrapping or vertical misalignment.
+* **🎨 3D Tactile Tiles, Dual-Theme Salon Surfaces & Synthesized Audio**:
+  * **Dual-Theme Tabletop**: Toggle between deep midnight-emerald velvet (Dark) and warm linen/limestone felt (Light). Obsidian and ivory tiles feature domino extrusion shadows, bevel highlights, colorblind-friendly suit marks (`◆/◇`), `6/9` orientation bars, brushed gold wildcard sheen, 3D flip reveals, and desktop-only pointer micro-tilt highlights.
+  * **Lobby & Waiting Room Craft**: Includes an interactive 3D flippable tile showcase and mini visual rule diagrams on the homepage, pulsing room availability with seat dots, spring seating animations, one-click room code copy, rotating tip strip, and count-reactive stacked 3D Black/White draw piles.
+  * **Zero-Asset Web Audio Engine**: Synthesizes ceramic taps, tile draws, streak-scaled guess-hit chimes, muted woodblock misses, turn prompts, and a victory arpeggio with a persisted mute toggle in the header.
+  * **Pure Fair Manual Deduction**: The `0–11` and `-` guess keypad remains strictly neutral with zero candidate highlighting or automated deduction hints, preserving classic manual DaVinci Code gameplay.
+  * **Accessibility & Motion Hygiene**: Wrapped with `MotionConfig reducedMotion="user"`, explicit CSS transition properties only, and `@media (hover: hover)` guards to prevent sticky hover on touch devices.
+
+* **📱 Deep Mobile Adaptation (`360×800` / `390×844`)**:
+  * Game room header streamlines mobile controls into three generous `40px` touch targets: `Log & Chat` (with unread count), `Guess Leaderboard`, and a `More` bottom sheet (rules, sound toggle, theme toggle, surrender, and leave) to prevent narrow-screen crowding and accidental taps.
+  * Collapses draw piles into a compact remaining-count bar outside the drawing phase to free vertical board space, and surfaces thumb-friendly primary actions (`End Turn` / `Confirm Ready`) directly inside the sticky bottom hand dock.
+  * Horizontal tile racks use `snap-x` inertia scrolling without shrinking tile width; all bottom sheets include `overscroll-contain`; the logged-in homepage offers quick mobile tab switching between `Create / Join` and `Lobby Tables`, while the stats podium and admin KPIs (`2+1` grid) stay overflow-free at `360px`.
 
 * **🟢 Real-time Global Online Counter & 15s Heartbeat Window**:
   * Displays **`🟢 Active Online Players: X`** with a pulsing emerald status indicator at the footer of all pages.
@@ -76,7 +84,7 @@ Project Documents:
 ## 🛠️ Technology Stack
 
 * **Core Framework**: Next.js 14 (App Router)
-* **Frontend UI & Animations**: React 18, Tailwind CSS, Framer Motion, Lucide React
+* **Frontend UI & Animations**: React 18, Tailwind CSS, Framer Motion (`reducedMotion`), Lucide React, Web Audio API (zero-dependency synthesized SFX)
 * **Backend API**: Next.js Route Handlers (RESTful APIs)
 * **Password hashing**: bcrypt with legacy hash migration
 * **Database**: PostgreSQL (with `pg` connection pool & JSONB data storage)

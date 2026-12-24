@@ -225,36 +225,38 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
       {/* Top Header */}
-      <header className="bg-surface/85 backdrop-blur-md border-b border-border/80 sticky top-0 z-40 py-3.5 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="bg-surface/85 backdrop-blur-md border-b border-border/80 sticky top-0 z-40 py-2.5 px-3 sm:py-3.5 sm:px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Button
               onClick={() => router.push('/')}
               variant="outline"
               size="sm"
-              className="rounded-xl h-9 px-3 text-[13px] shrink-0"
+              className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] shrink-0"
+              aria-label="返回大厅"
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" />
               <span className="hidden sm:inline">返回大厅</span>
             </Button>
             <div className="w-px h-5 bg-border hidden sm:block shrink-0" />
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-brass-soft text-brass flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" strokeWidth={2.2} />
               </div>
-              <h1 className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
+              <h1 className="font-display text-[15px] sm:text-xl font-bold tracking-tight text-foreground truncate">
                 全服管理员控制台
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <Button
               onClick={toggleTheme}
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl"
               title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+              aria-label={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
             >
               {theme === 'light' ? <Moon className="w-4 h-4 text-muted-foreground" /> : <Sun className="w-4 h-4 text-brass" />}
             </Button>
@@ -263,7 +265,9 @@ export default function AdminPage() {
               disabled={isRefreshing}
               variant="outline"
               size="sm"
-              className="rounded-xl h-9 px-3 text-[13px] gap-1.5"
+              className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] gap-1.5"
+              title="刷新数据"
+              aria-label="刷新数据"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">刷新数据</span>
@@ -272,7 +276,9 @@ export default function AdminPage() {
               onClick={handleLogout}
               variant="destructive"
               size="sm"
-              className="rounded-xl h-9 px-3 text-[13px] font-semibold gap-1.5"
+              className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] font-semibold gap-1.5"
+              title="退出系统"
+              aria-label="退出系统"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">退出系统</span>
@@ -282,26 +288,26 @@ export default function AdminPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6">
         {/* Banner Alert */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-brass-soft/50 border border-brass/35 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+          className="bg-brass-soft/50 border border-brass/35 rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3"
         >
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-brass/20 text-brass flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
+          <div className="flex items-start sm:items-center gap-3 sm:gap-3.5">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brass/20 text-brass flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-foreground flex flex-wrap items-center gap-2">
+              <div className="text-[13px] sm:text-sm font-bold text-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>当前管理员：<strong className="text-brass font-display font-bold">admin</strong></span>
-                <span className="text-brass text-[12px] font-semibold">
+                <span className="text-brass text-[11.5px] sm:text-[12px] font-semibold">
                   · 超级权限
                 </span>
               </div>
-              <p className="text-[13px] text-muted-foreground mt-0.5 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-muted-foreground mt-0.5 leading-snug sm:leading-relaxed">
                 此页面为系统管理员专享控制台，实时监控全服所有用户的对战统计、在线状态、注册与最后活跃时间。
               </p>
             </div>
@@ -309,45 +315,51 @@ export default function AdminPage() {
         </motion.div>
 
         {/* Summary Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-          <Card className="salon-panel rounded-2xl">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-surface-subtle border border-border text-foreground flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+          <Card className="salon-panel rounded-2xl overflow-hidden border-t-[3px] border-t-foreground/35">
+            <CardContent className="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-surface-subtle border border-border text-foreground flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <p className="text-[13px] text-muted-foreground font-medium">全服注册用户</p>
-                <h3 className="font-display text-2xl font-bold text-foreground mt-0.5 tabular-nums">
-                  {totalUsers} <span className="text-[13px] font-normal text-muted-foreground">人</span>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-[13px] text-muted-foreground font-medium truncate">
+                  <span className="sm:hidden">注册用户</span>
+                  <span className="hidden sm:inline">全服注册用户</span>
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-0.5 leading-tight tabular-nums">
+                  {totalUsers} <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人</span>
                 </h3>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="salon-panel rounded-2xl">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-jade-soft text-jade flex items-center justify-center shrink-0">
-                <Activity className="w-5 h-5" />
+          <Card className="salon-panel rounded-2xl overflow-hidden border-t-[3px] border-t-jade">
+            <CardContent className="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-jade-soft text-jade flex items-center justify-center shrink-0">
+                <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <p className="text-[13px] text-muted-foreground font-medium">实时在线用户 (15s心跳)</p>
-                <h3 className="font-display text-2xl font-bold text-jade mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+              <div className="min-w-0">
+                <p className="text-xs sm:text-[13px] text-muted-foreground font-medium truncate">
+                  <span className="sm:hidden">实时在线</span>
+                  <span className="hidden sm:inline">实时在线用户 (15s心跳)</span>
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-jade mt-0.5 leading-tight flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
                   <span>{onlineUsers}</span>
-                  <span className="text-[13px] font-normal text-muted-foreground">人在线</span>
+                  <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人在线</span>
                 </h3>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="salon-panel rounded-2xl">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-brass-soft text-brass flex items-center justify-center shrink-0">
-                <BarChart2 className="w-5 h-5" />
+          <Card className="col-span-2 sm:col-span-1 salon-panel rounded-2xl overflow-hidden border-t-[3px] border-t-brass">
+            <CardContent className="p-3.5 sm:p-5 flex items-center gap-3.5 sm:gap-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brass-soft text-brass flex items-center justify-center shrink-0">
+                <BarChart2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <p className="text-[13px] text-muted-foreground font-medium">全服累计对局场次</p>
-                <h3 className="font-display text-2xl font-bold text-foreground mt-0.5 tabular-nums">
-                  {totalGamesPlayed} <span className="text-[13px] font-normal text-muted-foreground">人次</span>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-[13px] text-muted-foreground font-medium">全服累计对局场次</p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-0.5 leading-tight tabular-nums">
+                  {totalGamesPlayed} <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人次</span>
                 </h3>
               </div>
             </CardContent>
@@ -356,57 +368,214 @@ export default function AdminPage() {
 
         {/* System Monitoring */}
         <Card className="salon-panel rounded-2xl overflow-hidden">
-          <CardHeader className="border-b border-border/70 p-5 sm:p-6">
-            <CardTitle className="font-display text-lg font-bold flex items-center justify-between gap-3 tracking-tight">
-              <span className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-jade-soft text-jade flex items-center justify-center shrink-0">
-                  <Activity className="w-4 h-4" />
+          <CardHeader className="border-b border-border/70 p-4 sm:p-6">
+            <CardTitle className="font-display text-base sm:text-lg font-bold flex items-center justify-between gap-2 sm:gap-3 tracking-tight">
+              <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-jade-soft text-jade flex items-center justify-center shrink-0">
+                  <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
                 <span>系统监控</span>
               </span>
-              <span className="text-[13px] font-medium text-muted-foreground">每 15 秒更新</span>
+              <span className="text-xs sm:text-[13px] font-medium text-muted-foreground shrink-0">每 15 秒更新</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-5 sm:p-6 space-y-5">
+          <CardContent className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
             {monitoringError ? (
               <p role="alert" className="text-sm text-destructive">{monitoringError}</p>
             ) : monitoring ? (
               <>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 tabular-nums">
                   {[
-                    ['活跃房间', monitoring.activeRooms, '间'],
-                    ['进行中对局', monitoring.activeGames, '场'],
-                    ['有效会话', monitoring.activeSessions, '个'],
-                    ['SSE 连接', monitoring.sseConnections, '个'],
-                  ].map(([label, value, unit]) => (
-                    <div key={label} className="rounded-xl bg-surface-subtle/80 border border-border/70 p-4">
-                      <p className="text-[13px] text-muted-foreground">{label}</p>
-                      <p className="mt-1.5 font-display text-2xl font-bold text-foreground">
-                        {value}
-                        <span className="ml-1 text-[13px] font-normal text-muted-foreground">{unit}</span>
+                    { label: '活跃房间', value: monitoring.activeRooms, unit: '间', dot: 'bg-emerald-500' },
+                    { label: '进行中对局', value: monitoring.activeGames, unit: '场', dot: 'bg-brass' },
+                    { label: '有效会话', value: monitoring.activeSessions, unit: '个', dot: 'bg-jade' },
+                    { label: 'SSE 连接', value: monitoring.sseConnections, unit: '个', dot: 'bg-sky-500' },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl bg-surface-subtle/75 border border-border/75 p-3.5 sm:p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:shadow-none min-w-0"
+                    >
+                      <p className="text-xs sm:text-[13px] text-muted-foreground flex items-center gap-1.5 sm:gap-2 truncate">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${item.dot}`} />
+                        <span className="truncate">{item.label}</span>
+                      </p>
+                      <p className="mt-1.5 sm:mt-2 font-display text-xl sm:text-[1.7rem] font-bold text-foreground leading-none">
+                        {item.value}
+                        <span className="ml-1 text-xs sm:text-[13px] font-normal text-muted-foreground">
+                          {item.unit}
+                        </span>
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-[13px] tabular-nums">
-                  <div className="rounded-xl bg-surface-subtle/50 border border-border/70 p-4 space-y-1.5">
-                    <p className="font-bold text-foreground flex items-center gap-2"><Database className="w-4 h-4 text-jade" />数据库连接池</p>
-                    <p className="text-muted-foreground">使用 {monitoring.pool.total}/{monitoring.pool.max} · 空闲 {monitoring.pool.idle} · 等待 {monitoring.pool.waiting}</p>
-                  </div>
-                  <div className="rounded-xl bg-surface-subtle/50 border border-border/70 p-4 space-y-1.5">
-                    <p className="font-bold text-foreground">近 24 小时活动</p>
-                    <p className="text-muted-foreground">游戏动作 {monitoring.actionCount24h} 次 · 聊天消息 {monitoring.messages24h} 条</p>
-                  </div>
-                  <div className="rounded-xl bg-surface-subtle/50 border border-border/70 p-4 space-y-1.5">
-                    <p className="font-bold text-foreground">API 请求速率</p>
-                    <p className="text-muted-foreground">近 1 分钟 {monitoring.requests.requestsLastMinute} 次 · {monitoring.requests.requestsPerSecond} req/s · 平均 {monitoring.requests.averageLatencyMs} ms</p>
-                  </div>
-                  <div className="rounded-xl bg-surface-subtle/50 border border-border/70 p-4 space-y-1.5">
-                    <p className="font-bold text-foreground">数据库查询</p>
-                    <p className="text-muted-foreground">近 1 分钟 {monitoring.database.queriesLastMinute} 次 · 失败 {monitoring.database.failuresLastMinute} 次 · 平均 {monitoring.database.averageLatencyMs} ms</p>
-                  </div>
-                </div>
+                {(() => {
+                  const poolUsagePct =
+                    monitoring.pool.max > 0
+                      ? Math.min(100, Math.round((monitoring.pool.total / monitoring.pool.max) * 100))
+                      : 0;
+                  const poolBarColor =
+                    poolUsagePct >= 85
+                      ? 'bg-rose-500'
+                      : poolUsagePct >= 60
+                        ? 'bg-amber-500'
+                        : 'bg-emerald-500';
+                  const poolTextColor =
+                    poolUsagePct >= 85
+                      ? 'text-destructive'
+                      : poolUsagePct >= 60
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-jade';
+                  const isApiHighLatency = monitoring.requests.averageLatencyMs >= 300;
+                  const isDbHighLatency = monitoring.database.averageLatencyMs >= 100;
+                  const hasDbFailures = monitoring.database.failuresLastMinute > 0;
+
+                  return (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4 text-[12.5px] sm:text-[13px] tabular-nums">
+                      {/* Database Connection Pool with utilization bar */}
+                      <div className="rounded-xl bg-surface-subtle/50 border border-border/75 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-bold text-foreground flex items-center gap-2 min-w-0">
+                            <Database className="w-4 h-4 text-jade shrink-0" />
+                            <span className="truncate">数据库连接池</span>
+                          </p>
+                          <span className={`font-display font-bold text-sm shrink-0 ${poolTextColor}`}>
+                            {poolUsagePct}%
+                          </span>
+                        </div>
+                        <div className="h-2 w-full bg-surface rounded-full overflow-hidden border border-border/60">
+                          <div
+                            className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${poolBarColor}`}
+                            style={{ width: `${poolUsagePct}%` }}
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 pt-0.5 text-xs sm:text-[12.5px]">
+                          <div className="min-w-0">
+                            <span className="text-muted-foreground block">已用/上限</span>
+                            <span className="font-display font-bold text-foreground">
+                              {monitoring.pool.total}/{monitoring.pool.max}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-muted-foreground block">空闲</span>
+                            <span className="font-display font-bold text-jade">
+                              {monitoring.pool.idle}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-muted-foreground block">等待</span>
+                            <span
+                              className={`font-display font-bold ${
+                                monitoring.pool.waiting > 0 ? 'text-destructive' : 'text-foreground'
+                              }`}
+                            >
+                              {monitoring.pool.waiting}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 24h Activity */}
+                      <div className="rounded-xl bg-surface-subtle/50 border border-border/75 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
+                        <p className="font-bold text-foreground">近 24 小时活动</p>
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
+                          <div className="rounded-lg bg-surface/75 border border-border/55 px-3 py-2 sm:py-2.5 min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">游戏动作</span>
+                            <span className="font-display text-base sm:text-lg font-bold text-foreground">
+                              {monitoring.actionCount24h}
+                              <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">次</span>
+                            </span>
+                          </div>
+                          <div className="rounded-lg bg-surface/75 border border-border/55 px-3 py-2 sm:py-2.5 min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">聊天消息</span>
+                            <span className="font-display text-base sm:text-lg font-bold text-foreground">
+                              {monitoring.messages24h}
+                              <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">条</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* API Request Rate */}
+                      <div className="rounded-xl bg-surface-subtle/50 border border-border/75 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
+                        <p className="font-bold text-foreground">API 请求速率</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">近 1 分钟</span>
+                            <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
+                              {monitoring.requests.requestsLastMinute}
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">吞吐率</span>
+                            <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
+                              {monitoring.requests.requestsPerSecond}
+                              <span className="ml-0.5 text-[10.5px] sm:text-[11.5px] font-normal text-muted-foreground">req/s</span>
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">平均延迟</span>
+                            <span
+                              className={`font-display text-[15px] sm:text-base font-bold ${
+                                isApiHighLatency
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-jade'
+                              }`}
+                            >
+                              {monitoring.requests.averageLatencyMs}
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">ms</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Database Queries */}
+                      <div
+                        className={`rounded-xl border p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0 ${
+                          hasDbFailures
+                            ? 'bg-destructive/[0.05] border-destructive/35'
+                            : 'bg-surface-subtle/50 border-border/75'
+                        }`}
+                      >
+                        <p className="font-bold text-foreground">数据库查询</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">近 1 分钟</span>
+                            <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
+                              {monitoring.database.queriesLastMinute}
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">失败次数</span>
+                            <span
+                              className={`font-display text-[15px] sm:text-base font-bold ${
+                                hasDbFailures ? 'text-destructive' : 'text-jade'
+                              }`}
+                            >
+                              {monitoring.database.failuresLastMinute}
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">平均延迟</span>
+                            <span
+                              className={`font-display text-[15px] sm:text-base font-bold ${
+                                isDbHighLatency
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-jade'
+                              }`}
+                            >
+                              {monitoring.database.averageLatencyMs}
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">ms</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div aria-live="polite" className="space-y-2">
                   {monitoring.alerts.map((alert, index) => (
@@ -627,9 +796,17 @@ export default function AdminPage() {
                       </div>
                       <div className="bg-surface-subtle/75 p-2.5 rounded-xl border border-border/70">
                         <span className="text-muted-foreground text-[12px] block mb-0.5">综合胜率</span>
-                        <span className="font-display font-bold text-brass text-sm">
-                          {user.winRate}%
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-display font-bold text-brass text-sm shrink-0">
+                            {user.winRate}%
+                          </span>
+                          <div className="flex-1 h-1.5 bg-surface rounded-full overflow-hidden border border-border/50">
+                            <div
+                              className="h-full bg-gradient-to-r from-jade to-brass rounded-full"
+                              style={{ width: `${Math.min(user.winRate, 100)}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
 

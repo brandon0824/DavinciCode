@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -31,8 +32,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a1214' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f1eb' },
+    { media: '(prefers-color-scheme: dark)', color: '#091312' },
   ],
 };
 
@@ -44,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className={`${plusJakartaSans.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased selection:bg-amber-500/25 selection:text-foreground">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   )
