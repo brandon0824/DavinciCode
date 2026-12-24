@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: '#091213',
     theme_color: '#0f766e',
-    lang: 'zh-CN',
+    lang: 'en',
     categories: ['games', 'entertainment', 'puzzle'],
     icons: [
       {

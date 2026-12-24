@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
-import { getSiteUrl } from '@/lib/seo';
+import { getSiteUrl, SITE_LAST_MODIFIED } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,25 +25,31 @@ function resolveRuntimeOrigin(): string {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = resolveRuntimeOrigin();
-  const lastModified = new Date();
+  const contentLastMod = new Date(SITE_LAST_MODIFIED);
 
   return [
     {
       url: `${siteUrl}/`,
-      lastModified,
-      changeFrequency: 'daily',
+      lastModified: contentLastMod,
+      changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${siteUrl}/rules`,
-      lastModified,
-      changeFrequency: 'weekly',
+      lastModified: contentLastMod,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/strategy`,
+      lastModified: contentLastMod,
+      changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${siteUrl}/stats`,
-      lastModified,
-      changeFrequency: 'hourly',
+      lastModified: new Date(),
+      changeFrequency: 'daily',
       priority: 0.7,
     },
   ];

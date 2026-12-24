@@ -85,6 +85,12 @@ export default function Footer({ initialCount, compact = false }: FooterProps) {
             {isEn ? 'Rules & FAQ' : '规则与 FAQ'}
           </Link>
           <Link
+            href="/strategy"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEn ? 'Strategy Guide' : '策略攻略'}
+          </Link>
+          <Link
             href="/stats"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >

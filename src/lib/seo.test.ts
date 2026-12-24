@@ -3,9 +3,11 @@ import {
   buildHomeJsonLd,
   buildRulesJsonLd,
   buildStatsJsonLd,
-  CORE_FAQ_ITEMS,
+  buildStrategyJsonLd,
+  CORE_FAQ_ITEMS_EN,
   getAbsoluteUrl,
   getSiteUrl,
+  STRATEGY_FAQ_ITEMS_EN,
 } from './seo';
 
 describe('SEO / GEO / AEO helpers', () => {
@@ -22,28 +24,53 @@ describe('SEO / GEO / AEO helpers', () => {
   it('normalizes NEXT_PUBLIC_SITE_URL and falls back cleanly on invalid input', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://davinci.example.com/sub/path/';
     expect(getSiteUrl()).toBe('https://davinci.example.com');
-    expect(getAbsoluteUrl('/rules')).toBe('https://davinci.example.com/rules');
+    expect(getAbsoluteUrl('/strategy')).toBe('https://davinci.example.com/strategy');
 
     process.env.NEXT_PUBLIC_SITE_URL = 'not-a-valid-url';
     delete process.env.SITE_URL;
-    expect(getSiteUrl()).toBe('http://localhost:60824');
+    expect(getSiteUrl()).toBe('https://davinci.brandonng.cc');
   });
 
-  it('builds valid Home JSON-LD (WebSite, VideoGame, FAQPage)', () => {
+  it('builds English-aligned Home JSON-LD (WebSite, Organization, VideoGame+WebApplication, FAQPage)', () => {
     const schemas = buildHomeJsonLd();
-    const types = schemas.map((item) => item['@type']);
-    expect(types).toEqual(['WebSite', 'VideoGame', 'FAQPage']);
+    expect(schemas.map((item) => item['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      ['VideoGame', 'WebApplication'],
+      'FAQPage',
+    ]);
 
     const faq = schemas.find((item) => item['@type'] === 'FAQPage') as {
+      inLanguage: string;
       mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
     };
-    expect(faq.mainEntity).toHaveLength(CORE_FAQ_ITEMS.length);
+    expect(faq.inLanguage).toBe('en');
+    expect(faq.mainEntity).toHaveLength(CORE_FAQ_ITEMS_EN.length);
   });
 
   it('builds valid Rules JSON-LD (BreadcrumbList, HowTo, FAQPage)', () => {
     const schemas = buildRulesJsonLd();
     const types = schemas.map((item) => item['@type']);
     expect(types).toEqual(['BreadcrumbList', 'HowTo', 'FAQPage']);
+  });
+
+  it('builds valid Strategy JSON-LD (BreadcrumbList, Article with Speakable, FAQPage)', () => {
+    const schemas = buildStrategyJsonLd();
+    expect(schemas.map((item) => item['@type'])).toEqual([
+      'BreadcrumbList',
+      'Article',
+      'FAQPage',
+    ]);
+
+    const article = schemas.find((item) => item['@type'] === 'Article') as {
+      speakable?: { '@type': string; cssSelector: string[] };
+    };
+    expect(article.speakable?.['@type']).toBe('SpeakableSpecification');
+
+    const faq = schemas.find((item) => item['@type'] === 'FAQPage') as {
+      mainEntity: Array<{ name: string }>;
+    };
+    expect(faq.mainEntity).toHaveLength(STRATEGY_FAQ_ITEMS_EN.length);
   });
 
   it('builds valid Stats JSON-LD (BreadcrumbList, CollectionPage)', () => {

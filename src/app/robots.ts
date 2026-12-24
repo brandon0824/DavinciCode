@@ -25,31 +25,40 @@ function resolveRuntimeOrigin(): string {
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = resolveRuntimeOrigin();
+  const publicPaths = ['/', '/rules', '/strategy', '/stats', '/llms.txt', '/llms-full.txt'];
   const privatePaths = ['/api/', '/admin', '/room/'];
 
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/rules', '/stats', '/llms.txt', '/llms-full.txt'],
+        allow: publicPaths,
         disallow: privatePaths,
       },
-      // Explicitly welcome major search & AI answer/generative engines (GEO / AEO)
+      // Explicitly welcome major search & AI answer/generative engines (SEO / GEO / AEO)
       {
         userAgent: [
           'Googlebot',
           'Bingbot',
+          'DuckDuckBot',
           'Baiduspider',
+          'Applebot',
           'OAI-SearchBot',
           'ChatGPT-User',
           'GPTBot',
           'ClaudeBot',
+          'Claude-SearchBot',
+          'Claude-User',
           'Claude-Web',
           'PerplexityBot',
+          'Perplexity-User',
           'Google-Extended',
           'Applebot-Extended',
+          'Meta-ExternalAgent',
+          'Amazonbot',
+          'MistralAI-User',
         ],
-        allow: ['/', '/rules', '/stats', '/llms.txt', '/llms-full.txt'],
+        allow: publicPaths,
         disallow: privatePaths,
       },
     ],

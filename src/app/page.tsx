@@ -8,13 +8,13 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: `Da Vinci Code Online · Multiplayer Deduction Board Game | ${SITE_NAME}`,
+  title: `${SITE_NAME} · Free Multiplayer Deduction Board Game (Coda / 达芬奇密码)`,
   description: SITE_DEFAULT_DESCRIPTION,
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: `Da Vinci Code Online · Multiplayer Deduction Board Game`,
+    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,
     url: '/',
   },

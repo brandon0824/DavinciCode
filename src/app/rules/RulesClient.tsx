@@ -114,6 +114,12 @@ export default function RulesClient() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
+              href="/strategy"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
+            >
+              <span>{isEn ? 'Strategy' : '策略攻略'}</span>
+            </Link>
+            <Link
               href="/stats"
               className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
             >
@@ -160,6 +166,13 @@ export default function RulesClient() {
             >
               <span>{isEn ? 'Play Free Online Now' : '立即免费在线开局'}</span>
               <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/strategy"
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
+            >
+              <BookOpen className="w-4 h-4 text-jade" />
+              <span>{isEn ? 'Strategy & Tile Odds' : '进阶策略与概率'}</span>
             </Link>
             <Link
               href="/stats"

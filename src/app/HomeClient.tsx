@@ -1511,21 +1511,30 @@ export default function HomePage() {
                 id="home-faq-heading"
                 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground"
               >
-                {isEn ? 'How to Play & FAQ' : '玩法说明与常见问题'}
+                {isEn ? 'How to Play Da Vinci Code (Coda / Algo) & FAQ' : '《达芬奇密码》玩法说明与常见问题'}
               </h2>
               <p className="text-[13px] text-muted-foreground mt-0.5">
                 {isEn
-                  ? 'Quick overview of 2–4 player online Da Vinci Code rules'
-                  : '2–4 人实时在线《达芬奇密码》核心规则速览'}
+                  ? 'Official 2–4 player online deduction rules, wildcard tactics, and quick answers'
+                  : '2–4 人实时在线《达芬奇密码》（Coda / Algo）核心规则速览与问答'}
               </p>
             </div>
-            <Link
-              href="/rules"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4 self-start sm:self-auto"
-            >
-              <span>{isEn ? 'Read Full Illustrated Rules' : '查看完整图解规则'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 self-start sm:self-auto">
+              <Link
+                href="/rules"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4"
+              >
+                <span>{isEn ? 'Full Illustrated Rules' : '完整图解规则'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/strategy"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-brass hover:underline underline-offset-4"
+              >
+                <span>{isEn ? 'Strategy & Tile Odds' : '进阶策略与概率'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
           <div className="salon-panel rounded-2xl divide-y divide-border/70 overflow-hidden">

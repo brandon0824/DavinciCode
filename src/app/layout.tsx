@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/lib/i18n";
 import {
   getSiteUrl,
+  SITE_BILINGUAL_NAME,
   SITE_DEFAULT_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: SITE_SHORT_NAME,
   title: {
-    default: `Da Vinci Code Online · Multiplayer Deduction Board Game | ${SITE_NAME}`,
-    template: `%s | Da Vinci Code Online`,
+    default: `${SITE_NAME} · Free Multiplayer Deduction Board Game (Coda / 达芬奇密码)`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DEFAULT_DESCRIPTION,
   keywords: SITE_KEYWORDS,
@@ -49,14 +50,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     alternateLocale: ["zh_CN"],
-    siteName: SITE_NAME,
-    title: `Da Vinci Code Online · Multiplayer Deduction Board Game`,
+    siteName: SITE_BILINGUAL_NAME,
+    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `Da Vinci Code Online · Multiplayer Deduction Board Game`,
+    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,
   },
   robots: {

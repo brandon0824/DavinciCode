@@ -201,9 +201,9 @@ export default function OpenGraphImage() {
             color: '#9fb0b5',
           }}
         >
-          <span>26 Tiles (Black &amp; White 0–11 + 2 Wildcards)</span>
+          <span>26 Tiles · 0–11 &amp; Dual Wildcards</span>
           <span>Strict Ascending · Black Left of White</span>
-          <span>Private Setup · Live Leaderboard</span>
+          <span style={{ color: '#d9b15f', fontWeight: 700 }}>davinci.brandonng.cc</span>
         </div>
       </div>
     ),

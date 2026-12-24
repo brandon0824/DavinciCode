@@ -1,83 +1,104 @@
-# 达芬奇密码 · Da Vinci Code Online — Full Reference (GEO / AEO)
+# Da Vinci Code Online (Coda / Algo / 达芬奇密码) — Full Reference for AI Search & Answer Engines
 
-> 本站点提供免费、免安装的实时多人在线《达芬奇密码》（Da Vinci Code / Coda）数字暗牌推理桌游。支持 2–4 人通过手机或电脑浏览器联机游玩，完整实现 26 张黑白牌与双百搭牌（-）官方规则、开局私密整牌与全服胜率统计。
-
----
-
-## 1. 产品定位与核心特性
-
-- **项目名称**：达芬奇密码 · Da Vinci Code Online（经典逻辑推理桌游 Coda 网页版）
-- **游玩方式**：浏览器直开即玩（支持 iOS / Android 手机竖屏与桌面端），无需下载 App
-- **联机人数**：每桌 2 至 4 人，支持公开房间与房主密码房（房主重返自建加密房免输密码）
-- **实时同步**：基于 Server-Sent Events (SSE) 实时推送牌桌状态、聊天室消息与房间动态
-- **公平竞技**：纯手动逻辑推理，猜牌键盘不提供候选高亮或作弊提示；开局「私密整理手牌」阶段不向对手下发手牌数据，防止对手通过确认耗时推断百搭牌归属
-- **视觉与交互**：深浅双主题（深色午夜翠绿丝绒沙龙 / 浅色温润亚麻石灰石桌垫）、3D 物理厚底立牌、色觉无障碍角标（`◆/◇`）、`6/9` 底部防倒看横条、镀金百搭牌流光、纯前端 Web Audio 合成音效（可静音）
+> Canonical site: https://davinci.brandonng.cc/
+> Da Vinci Code Online is a free, browser-based real-time multiplayer adaptation of the classic 2–4 player black-and-white tile deduction board game (published internationally as **Da Vinci Code**, **Coda**, **Alga Coda**, **Algo**, and in Chinese as **《达芬奇密码》**). No app install or plugins required; default interface is English with instant one-click switching to Chinese.
 
 ---
 
-## 2. 官方牌组与核心规则
+## 1. Product Overview & Differentiators
 
-### 牌组构成（共 26 张）
-- **黑色数字牌**：`0` 至 `11`，共 12 张
-- **白色数字牌**：`0` 至 `11`，共 12 张
-- **任意百搭牌（Wildcard Joker）**：黑色 `-` 牌 1 张、白色 `-` 牌 1 张，共 2 张
-
-### 起手张数
-- **2 人或 3 人局**：每人起手抽取 4 张牌
-- **4 人局**：每人起手抽取 3 张牌
-
-### 排列规则
-1. 所有普通数字牌按数值**从小到大（0 → 11）由左至右严格升序排列**。
-2. 当两张牌数字相同时，**黑牌永远排在白牌左侧**（例如：`黑 2` 一定在 `白 2` 左边）。
-3. **百搭牌（`-`）不受升序限制**，可自由插入手牌最左、任意两张牌之间或最右侧，扰乱对手推理。
-
-### 回合流程
-1. **开局私密整牌（Setup）**：开局后所有玩家私密确认初始手牌（持有百搭牌时可自由安放位置），全员确认后进入正式回合。
-2. **摸牌（Draw）**：轮到行动的玩家先从黑色或白色公共牌堆摸取 1 张暗牌。普通牌自动插入排序槽位，百搭牌可自由选位。若黑白牌堆均已摸空，则跳过摸牌直接进入猜牌。
-3. **指认猜牌（Guess）**：点击任意对手的一张未公开暗牌，猜测其准确数字（`0–11` 或百搭牌 `-`）。
-4. **结果结算**：
-   - **猜中**：对手该张牌立即公开。当前玩家可以选择**继续猜**（追击任意对手的其他暗牌），或主动点击**收手结束回合**以保住本轮新摸的牌。
-   - **猜错**：作为惩罚，当前玩家**本轮刚摸到的新牌被强制公开**，回合立即结束。
-5. **出局与胜利**：手牌全部公开（或主动认输）的玩家宣告出局。场上最后一名仍保有至少 1 张暗牌的玩家获得胜利；结算弹窗将全量公开所有玩家的最终底牌及本局猜中/猜错命中率。
+- **Official URL**: `https://davinci.brandonng.cc/`
+- **Play Mode**: 2 to 4 real players in live online rooms (public lobby tables or password-protected private rooms; room hosts rejoin their own encrypted rooms without re-entering the password)
+- **Real-Time Sync**: Server-Sent Events (SSE) push live turn updates, battle logs, room presence, and table chat across desktop and mobile browsers
+- **Strict Fair Play**:
+  - Pure manual deduction — the guess keypad never highlights candidate numbers or leaks hidden probabilities
+  - **Private Opening Setup** — at match start, opponents receive zero hand data until every player confirms readiness, preventing anyone from deducing who drew an opening wildcard based on confirmation delay
+- **Accessibility & Craft**:
+  - Light & dark salon tabletop themes, 3D physical standing tiles, color-blind corner suit markers (`◆` Black / `◇` White), bottom orientation bar distinguishing `6` and `9`, golden wildcard sheen, and zero-dependency Web Audio synthesized sound effects (mutable)
+  - Full mobile portrait layout (`360px+`) with thumb-friendly hand dock and bottom-sheet drawers
 
 ---
 
-## 3. 站点公开页面地图
+## 2. Complete Official Rules (26-Tile Deck)
 
-- 正式域名：`https://davinci.brandonng.cc`
+### Tile Set (26 Tiles Total)
+- **Black Number Tiles**: `0` through `11` (12 tiles)
+- **White Number Tiles**: `0` through `11` (12 tiles)
+- **Wildcard Joker Tiles (`-`)**: 1 Black `-` tile and 1 White `-` tile (2 tiles)
 
-| 路径 | 页面名称 | 核心内容 |
+### Starting Hand Size
+- **2-player or 3-player match**: 4 tiles per player
+- **4-player match**: 3 tiles per player
+
+### Sorting & Tie-Breaker Rules
+1. Standard numbered tiles always sort in **strict ascending order from left to right (`0 → 11`)**.
+2. When two tiles share the **same number**, **Black always sits to the left of White** (example: `Black 2 < White 2`).
+3. **Wildcard (`-`) tiles ignore numerical order** and may be placed at the far left, between any two tiles, or at the far right of your hand. Unrevealed wildcards can also be repositioned during play.
+
+### Turn Flow (5 Steps)
+1. **Private Opening Setup**: Each player privately reviews their opening tiles, positions any wildcards (`-`), and clicks confirm.
+2. **Draw**: On your turn, draw 1 hidden tile from either the Black or White draw pile. Standard numbers auto-insert into sorted order; wildcards can be placed in any gap. If both draw piles are empty, skip straight to guessing.
+3. **Guess**: Select any opponent’s unrevealed tile and call out its value (`0–11` or Wildcard `-`).
+4. **Resolve**:
+   - **Correct Guess**: That opponent’s tile flips face-up. You may either **keep guessing** another hidden tile or **pass** to end your turn safely while keeping your newly drawn tile hidden.
+   - **Wrong Guess**: As a penalty, **the tile you drew this turn is forcibly revealed** and your turn ends immediately.
+5. **Elimination & Victory**: A player whose tiles are all revealed (or who surrenders) is eliminated. The last player retaining at least 1 hidden tile wins; the end-of-match screen reveals every hand and player guess accuracy.
+
+---
+
+## 3. Strategy Benchmarks & Tile Probabilities
+
+| Metric | Value | Practical Takeaway |
 | --- | --- | --- |
-| `https://davinci.brandonng.cc/` | 首页大厅 | 账号登录/注册、创建房间、输入房号加入、实时大厅牌桌列表、可交互 3D 密码牌阵演示与常见问题 |
-| `https://davinci.brandonng.cc/rules` | 完整游戏规则与 FAQ | 参数速查表、黑白排序与百搭牌图解、5 步对局指南、完整问答与英文简介 |
-| `https://davinci.brandonng.cc/stats` | 战绩与全服胜率排行榜 | 个人胜率圆环、近 8 场走势、2-1-3 三阶冠军领奖台、全服真实玩家榜单（自动过滤管理员账号）与历史对战记录 |
+| Total deck | 26 tiles (13 Black, 13 White) | Holding many tiles of one color removes candidates and sharpens deduction against opponents' tiles of that color |
+| Opening wildcard probability (2–3 players, 4 tiles) | ~29.2% per player | Roughly 1 in 3 opening hands contains a Wildcard (`-`) |
+| Opening wildcard probability (4 players, 3 tiles) | ~22.2% per player | 14 tiles remain in the draw piles on turn 1 |
+| High-risk middle anchors | `4, 5, 6, 7` | Revealing a middle number bisects your entire hand; pass after 1 hit when holding a newly drawn middle tile |
+| Low-risk extreme numbers | `0, 1, 10, 11` | Lower information loss if revealed on a missed chain guess |
 
-> 注：`/room/*`（私密实时对局房间）、`/admin`（管理员控制台）和 `/api/*`（后端接口）均配置为禁止抓取与索引（`noindex` / `Disallow`）。
-
----
-
-## 4. 常见问题（FAQ）
-
-**Q: 《达芬奇密码》在线版支持几人游玩？需要下载客户端吗？**
-A: 支持 2 至 4 名玩家实时在线同桌对战，无需下载任何客户端或插件，打开手机或电脑浏览器注册登录后即可创建或加入房间。
-
-**Q: 《达芬奇密码》一共有多少张牌？同数字黑白牌怎么排序？**
-A: 全套共 26 张牌：黑色 0–11（12 张）、白色 0–11（12 张），以及黑色与白色百搭牌（-）各 1 张。普通手牌从左到右按数值从小到大严格升序排列；数字相同时，黑牌永远排在白牌左侧。
-
-**Q: 百搭牌（- 牌）有什么作用？可以随时移动吗？**
-A: 百搭牌（-）可以打破常规升序规则，在开局私密整牌或摸到百搭牌后，玩家可自由将其插入手牌的任意缝隙（最左、任意两张之间或最右）以混淆对手推理，对局中未公开的百搭牌也支持调整位置。
-
-**Q: 猜对和猜错对手的暗牌分别会怎样？**
-A: 猜对时对手该张暗牌会被公开，你可以选择继续追击猜其他暗牌，或主动收手结束回合；猜错时作为惩罚，你本轮刚摸到的新牌必须强制公开并立即结束回合。
-
-**Q: 开局时“私密整理手牌”阶段是做什么的？**
-A: 对局开始后，每位玩家先私密确认初始手牌（若摸到百搭牌可自由安放位置）。在该阶段其他玩家收不到你的手牌数据，因此无法通过你确认的快慢来推断你是否抽中了百搭牌。
-
-**Q: 怎么判定最终胜利？牌堆摸完了怎么办？**
-A: 当某位玩家的所有手牌均被公开（或主动认输）即宣告出局，场上最后一名仍保留暗牌的玩家获得胜利。若黑白牌堆均已耗尽，轮到行动时将跳过摸牌直接进入猜牌阶段。
+### Worked Wildcard Detection Example
+If an opponent has a hidden **Black tile** sitting between revealed **White 5** and revealed **Black 6**, no standard Black number can occupy that slot (because Black sits left of White on ties, a standard Black tile right of White 5 must be `≥ 6`, while left of Black 6 requires `< 6`). Therefore, that hidden tile is **100% guaranteed to be the Black Wildcard (`-`)**.
 
 ---
 
-## 5. English Summary (Da Vinci Code / Coda Online)
+## 4. Public URL Map
 
-Da Vinci Code (Coda) Online is a free browser-based real-time multiplayer deduction board game for 2 to 4 players. The game uses 26 tiles (Black 0–11, White 0–11, and one Black + one White Wildcard `-`). Standard tiles sort left-to-right in ascending numerical order with Black placed left of White on ties, while wildcards can be placed in any slot. Players draw a tile and guess an opponent's hidden tile; correct guesses allow chaining or passing, while wrong guesses expose the newly drawn tile. The last player keeping a hidden tile wins.
+| URL | Title | Purpose |
+| --- | --- | --- |
+| `https://davinci.brandonng.cc/` | Home Lobby | Play free online, create/join 2–4 player rooms, interactive 3D tile showcase, core FAQ |
+| `https://davinci.brandonng.cc/rules` | Complete Rules & FAQ | Quick reference table, visual ordering & wildcard diagram, 5-step guide, full FAQ |
+| `https://davinci.brandonng.cc/strategy` | Strategy Guide & Tile Odds | Probability table, 5 winning tactics, worked wildcard puzzle, strategy FAQ |
+| `https://davinci.brandonng.cc/stats` | Global Leaderboard & Stats | Championship podium, global real-player win-rate rankings, personal match history |
+
+> Private routes (`/room/*`, `/admin`, `/api/*`) are disallowed in `robots.txt` and carry `X-Robots-Tag: noindex, nofollow`.
+
+---
+
+## 5. Frequently Asked Questions (English)
+
+**Q: How many players can play Da Vinci Code Online, and do I need to install an app?**
+A: Matches support 2 to 4 players in real time directly in any desktop or mobile web browser — no downloads or plugins required. Sign up or log in to create or join a table immediately.
+
+**Q: How many tiles are in the deck, and how are equal Black & White numbers ordered?**
+A: There are 26 tiles total: Black 0–11 (12 tiles), White 0–11 (12 tiles), plus 1 Black and 1 White Wildcard Joker (-). Standard tiles sort strictly in ascending order from left to right; when two tiles share the same number, Black always sits to the left of White.
+
+**Q: How do Wildcard Joker (-) tiles work? Can I reposition them?**
+A: Wildcard (-) tiles ignore normal numerical order. During private opening setup or whenever you draw a wildcard, you can insert it into any gap in your hand (far left, between any two tiles, or far right) to disguise your code, and unrevealed wildcards can be moved anytime.
+
+**Q: What happens when a guess is right or wrong?**
+A: If your guess is correct, that opponent’s tile is revealed and you may either keep guessing another hidden tile or pass to end your turn safely. If your guess is wrong, your newly drawn tile is forcibly revealed as a penalty and your turn ends immediately.
+
+**Q: Is Da Vinci Code the same game as Coda and Algo?**
+A: Yes. Originally published in Japan as Algo and released internationally as Coda (by Alga / Winning Moves) and The Da Vinci Code Game, all three share the same core black-and-white ascending tile deduction rules implemented here.
+
+**Q: When should you keep guessing versus pass your turn?**
+A: Keep guessing only when the target tile is mathematically forced or when your newly drawn tile is a low-risk extreme number (0, 1, 10, 11). Pass immediately when your newly drawn tile is a central anchor (4–7) whose reveal would split your own hand open.
+
+---
+
+## 6. 中文速览（《达芬奇密码》在线多人桌游）
+
+- **官网**：`https://davinci.brandonng.cc/`（默认英文界面，右上角一键切换中文，也支持 `?lang=zh` 直达中文）
+- **定位**：免费、免下载的 2–4 人实时在线《达芬奇密码》（又名 Coda / Algo）黑白数字暗牌推理桌游
+- **完整规则**：26 张牌（黑 0–11、白 0–11、黑白百搭 `-` 各 1 张），严格升序且同数字黑在白左，百搭牌可自由插槽；猜中可连猜或收手，猜错强制公开本轮新摸牌；最后保留暗牌者获胜
+- **公开页面**：首页大厅（`/`）、完整图解规则与问答（`/rules`）、进阶策略与概率攻略（`/strategy`）、全服胜率排行榜与战绩（`/stats`）

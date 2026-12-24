@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { trackEvent } from './analytics';
+export { CORE_FAQ_ITEMS_EN } from './seo';
 
 export type Locale = 'zh' | 'en';
 
@@ -282,36 +283,3 @@ export function translateServerError(message: string, lang: Locale): string {
   const trimmed = message.trim();
   return EXACT_ERROR_MAP[trimmed] || trimmed;
 }
-
-export const CORE_FAQ_ITEMS_EN = [
-  {
-    question: 'How many players can play Da Vinci Code Online, and do I need to install an app?',
-    answer:
-      'Matches support 2 to 4 players in real time directly in any desktop or mobile web browser — no downloads or plugins required. Sign up or log in to create or join a table immediately.',
-  },
-  {
-    question: 'How many tiles are in the deck, and how are equal Black & White numbers ordered?',
-    answer:
-      'There are 26 tiles total: Black 0–11 (12 tiles), White 0–11 (12 tiles), plus 1 Black and 1 White Wildcard Joker (-). Standard tiles sort strictly in ascending order from left to right; when two tiles share the same number, Black always sits to the left of White.',
-  },
-  {
-    question: 'How do Wildcard Joker (-) tiles work? Can I reposition them?',
-    answer:
-      'Wildcard (-) tiles ignore normal numerical order. During private opening setup or whenever you draw a wildcard, you can insert it into any gap in your hand (far left, between any two tiles, or far right) to disguise your code, and unrevealed wildcards can be moved anytime.',
-  },
-  {
-    question: 'What happens when a guess is right or wrong?',
-    answer:
-      'If your guess is correct, that opponent’s tile is revealed and you may either keep guessing another hidden tile or pass to end your turn safely. If your guess is wrong, your newly drawn tile is forcibly revealed as a penalty and your turn ends immediately.',
-  },
-  {
-    question: 'What is the Private Opening Setup phase for?',
-    answer:
-      'At the start of every match, all players privately confirm their initial hand and place any opening wildcards. Opponents receive no hand data during setup, preventing anyone from deducing who drew a wildcard based on confirmation timing.',
-  },
-  {
-    question: 'How do you win, and what happens if the deck runs empty?',
-    answer:
-      'A player is eliminated once all of their tiles are revealed (or if they surrender). The last player still holding at least one hidden tile wins. If both Black and White draw piles run out, turns skip drawing and go straight to guessing.',
-  },
-];

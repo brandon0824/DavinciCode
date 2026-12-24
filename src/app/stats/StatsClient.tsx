@@ -157,6 +157,11 @@ export default function StatsPage() {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-7">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          {isEn
+            ? 'Live win-rate rankings, championship podium, and personal match records across real 2–4 player Da Vinci Code (Coda) online matches.'
+            : '统计真实 2–4 人在线《达芬奇密码》（Coda）对局的全服胜率排行、三阶冠军领奖台与个人历史战绩。'}
+        </p>
         {error && !isLoading && (
           <div
             role="alert"
