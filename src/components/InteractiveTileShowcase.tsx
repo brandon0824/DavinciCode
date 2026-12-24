@@ -4,6 +4,7 @@ import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GameTile } from '@/components/GameTile';
 import { playTileTap } from '@/lib/soundEffects';
+import { useLanguage } from '@/lib/i18n';
 
 export interface InteractiveTileShowcaseProps {
   className?: string;
@@ -29,6 +30,7 @@ const STANDING_TILES: Array<{
 export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowcaseProps) {
   const [isHiddenRevealed, setIsHiddenRevealed] = React.useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { isEn } = useLanguage();
 
   const toggleFlip = React.useCallback(() => {
     playTileTap();
@@ -70,7 +72,15 @@ export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowc
               onClick={toggleFlip}
               onKeyDown={handleKeyDown}
               aria-pressed={isHiddenRevealed}
-              aria-label={isHiddenRevealed ? '点击合上黑 10 暗牌' : '点击试翻右侧暗牌'}
+              aria-label={
+                isEn
+                  ? isHiddenRevealed
+                    ? 'Hide Black 10 tile'
+                    : 'Flip the hidden tile on the right'
+                  : isHiddenRevealed
+                    ? '点击合上黑 10 暗牌'
+                    : '点击试翻右侧暗牌'
+              }
               className="group relative block w-[2.65rem] h-[3.45rem] sm:w-[3.4rem] sm:h-[4.75rem] rounded-lg sm:rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
             >
               <motion.div
@@ -123,7 +133,7 @@ export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowc
                     <circle cx="14" cy="14" r="2" fill="currentColor" />
                   </svg>
                   <span className="text-[9px] sm:text-[10px] font-bold text-jade leading-none mt-0.5 tracking-wide">
-                    试翻
+                    {isEn ? 'Flip' : '试翻'}
                   </span>
                 </span>
 
@@ -162,9 +172,13 @@ export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowc
                 isHiddenRevealed ? 'text-jade' : 'text-muted-foreground'
               }`}
             >
-              {isHiddenRevealed
-                ? '已揭晓：黑 10 · 百搭牌 - 可藏于任意缝隙'
-                : '点选暗牌试翻 · 严格升序 · 同数黑在白左'}
+              {isEn
+                ? isHiddenRevealed
+                  ? 'Revealed: Black 10 · Wildcards (-) fit any gap'
+                  : 'Tap hidden tile to flip · Ascending · Black left of White'
+                : isHiddenRevealed
+                  ? '已揭晓：黑 10 · 百搭牌 - 可藏于任意缝隙'
+                  : '点选暗牌试翻 · 严格升序 · 同数黑在白左'}
             </motion.p>
           </AnimatePresence>
         </div>

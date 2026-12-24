@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Users } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 interface FooterProps {
   initialCount?: number;
@@ -9,6 +11,7 @@ interface FooterProps {
 }
 
 export default function Footer({ initialCount, compact = false }: FooterProps) {
+  const { isEn } = useLanguage();
   const [onlineCount, setOnlineCount] = useState<number>(initialCount ?? 0);
 
   const fetchOnlineCount = async () => {
@@ -63,12 +66,34 @@ export default function Footer({ initialCount, compact = false }: FooterProps) {
           />
           <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
           <span className="tabular-nums">
-            当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
+            {isEn ? (
+              <>
+                Online: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>
+              </>
+            ) : (
+              <>
+                当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
+              </>
+            )}
           </span>
         </div>
-        <span className="font-display tracking-wide text-muted-foreground">
-          达芬奇密码 · Da Vinci Code
-        </span>
+        <nav aria-label={isEn ? 'Footer navigation' : '页脚导航'} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <Link
+            href="/rules"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEn ? 'Rules & FAQ' : '规则与 FAQ'}
+          </Link>
+          <Link
+            href="/stats"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEn ? 'Leaderboard' : '全服胜率榜'}
+          </Link>
+          <span className="font-display tracking-wide text-muted-foreground">
+            {isEn ? 'Da Vinci Code Online' : '达芬奇密码 · Da Vinci Code'}
+          </span>
+        </nav>
       </div>
     </footer>
   );

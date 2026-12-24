@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
+import { LanguageProvider } from "@/lib/i18n";
+import {
+  getSiteUrl,
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_SHORT_NAME,
+} from "@/lib/seo";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -17,36 +25,80 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: '达芬奇密码 · Da Vinci Code',
-  description: '经典黑白数字暗牌推理桌游在线对战',
-  icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+  metadataBase: new URL(siteUrl),
+  applicationName: SITE_SHORT_NAME,
+  title: {
+    default: `Da Vinci Code Online · Multiplayer Deduction Board Game | ${SITE_NAME}`,
+    template: `%s | Da Vinci Code Online`,
   },
+  description: SITE_DEFAULT_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  category: "games",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    alternateLocale: ["zh_CN"],
+    siteName: SITE_NAME,
+    title: `Da Vinci Code Online · Multiplayer Deduction Board Game`,
+    description: SITE_DEFAULT_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Da Vinci Code Online · Multiplayer Deduction Board Game`,
+    description: SITE_DEFAULT_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
-  viewportFit: 'cover',
+  viewportFit: "cover",
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f1eb' },
-    { media: '(prefers-color-scheme: dark)', color: '#091312' },
+    { media: "(prefers-color-scheme: light)", color: "#efece4" },
+    { media: "(prefers-color-scheme: dark)", color: "#091213" },
   ],
 };
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
-    <html lang="zh-CN" className={`${plusJakartaSans.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased selection:bg-amber-500/25 selection:text-foreground">
-        <MotionProvider>{children}</MotionProvider>
+        <LanguageProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </LanguageProvider>
       </body>
     </html>
-  )
+  );
 }

@@ -17,7 +17,10 @@ services:
     restart: unless-stopped
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://davinci.brandonng.cc}
     image: davinci-code:latest
     environment:
       DB_HOST: postgres
@@ -26,6 +29,7 @@ services:
       DB_PASSWORD: brandon_pgdb
       DB_NAME: davinci
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set in .env.docker}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://davinci.brandonng.cc}
     depends_on:
       postgres:
         condition: service_healthy

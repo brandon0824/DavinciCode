@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { getCardDisplayValue } from '@/lib/gameLogic';
+import { useLanguage } from '@/lib/i18n';
 
 export interface GameTileProps {
   color: 'black' | 'white';
@@ -106,6 +107,7 @@ export function GameTile({
 }: GameTileProps) {
   const styles = SIZE_CLASSES[size];
   const shouldReduceMotion = useReducedMotion();
+  const { isEn } = useLanguage();
   const isFaceVisible = isOwn || revealed;
   const isJoker = value === -1;
   const displayValue = typeof value === 'number' ? getCardDisplayValue(value) : '';
@@ -279,12 +281,12 @@ export function GameTile({
       {/* Top indicator: Newly drawn or Wildcard */}
       {isOwn && isNew && (
         <span className="absolute -top-2.5 inset-x-auto bg-jade text-jade-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          新摸
+          {isEn ? 'New' : '新摸'}
         </span>
       )}
       {isOwn && isJoker && !isNew && !revealed && (
         <span className="absolute -top-2.5 inset-x-auto bg-brass text-brass-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          百搭
+          {isEn ? 'Wild' : '百搭'}
         </span>
       )}
 
@@ -359,7 +361,7 @@ export function GameTile({
           </svg>
           {isGuessable && size !== 'xs' && size !== 'sm' && (
             <span className="text-[11px] font-bold text-jade mt-1 leading-none tracking-wide">
-              猜测
+              {isEn ? 'Guess' : '猜测'}
             </span>
           )}
         </div>
@@ -368,7 +370,7 @@ export function GameTile({
       {/* Bottom indicator: Own Revealed OR Own Joker Reposition Button */}
       {isOwn && revealed && (
         <span className="absolute -bottom-2.5 bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          已公开
+          {isEn ? 'Shown' : '已公开'}
         </span>
       )}
       {isOwn && !revealed && isJoker && onRepositionJoker && (
@@ -379,9 +381,9 @@ export function GameTile({
             onRepositionJoker();
           }}
           className="absolute -bottom-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[10px] px-2.5 py-0.5 rounded-full font-bold shadow-md flex items-center gap-0.5 active:scale-95 transition-[background-color,transform] duration-150 z-20 leading-tight whitespace-nowrap"
-          title="调整百搭牌插入位置"
+          title={isEn ? 'Reposition wildcard tile' : '调整百搭牌插入位置'}
         >
-          <span>⇄ 调位</span>
+          <span>{isEn ? '⇄ Move' : '⇄ 调位'}</span>
         </button>
       )}
     </motion.div>

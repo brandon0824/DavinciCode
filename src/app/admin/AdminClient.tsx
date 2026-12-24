@@ -25,6 +25,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/lib/useTheme';
+import { translateServerError, useLanguage } from '@/lib/i18n';
+import { LanguageToggleButton } from '@/components/LanguageToggleButton';
 import Footer from '@/components/Footer';
 
 interface AdminUserItem {
@@ -59,6 +61,7 @@ interface MonitoringSnapshot {
 export default function AdminPage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const { lang, isEn } = useLanguage();
   const [currentUser, setCurrentUser] = useState<{ username: string } | null>(null);
   const [usersList, setUsersList] = useState<AdminUserItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -175,10 +178,10 @@ export default function AdminPage() {
 
   // Format date helper
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '暂无记录';
+    if (!dateStr) return isEn ? 'No record' : '暂无记录';
     const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return '暂无记录';
-    return date.toLocaleString('zh-CN', {
+    if (isNaN(date.getTime())) return isEn ? 'No record' : '暂无记录';
+    return date.toLocaleString(isEn ? 'en-US' : 'zh-CN', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -199,7 +202,9 @@ export default function AdminPage() {
       <div className="min-h-screen salon-canvas text-foreground flex flex-col items-center justify-center p-4">
         <div className="flex items-center gap-3 salon-panel px-7 py-5 rounded-2xl">
           <RefreshCw className="w-5 h-5 text-jade animate-spin" />
-          <span className="font-semibold text-sm">加载管理员全服数据中...</span>
+          <span className="font-semibold text-sm">
+            {isEn ? 'Loading server administration data...' : '加载管理员全服数据中...'}
+          </span>
         </div>
       </div>
     );
@@ -212,10 +217,14 @@ export default function AdminPage() {
           <div className="w-12 h-12 bg-destructive/12 rounded-xl flex items-center justify-center mx-auto text-destructive">
             <ShieldCheck className="w-7 h-7" />
           </div>
-          <h2 className="font-display text-xl font-bold text-foreground">访问未授权</h2>
-          <p className="text-[13px] text-muted-foreground leading-relaxed">{error}</p>
+          <h2 className="font-display text-xl font-bold text-foreground">
+            {isEn ? 'Unauthorized Access' : '访问未授权'}
+          </h2>
+          <p className="text-[13px] text-muted-foreground leading-relaxed">
+            {translateServerError(error, lang)}
+          </p>
           <Button onClick={() => router.push('/')} className="w-full bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl">
-            返回游戏大厅
+            {isEn ? 'Back to Lobby' : '返回游戏大厅'}
           </Button>
         </div>
       </div>
@@ -233,10 +242,10 @@ export default function AdminPage() {
               variant="outline"
               size="sm"
               className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] shrink-0"
-              aria-label="返回大厅"
+              aria-label={isEn ? 'Back to Lobby' : '返回大厅'}
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" />
-              <span className="hidden sm:inline">返回大厅</span>
+              <span className="hidden sm:inline">{isEn ? 'Lobby' : '返回大厅'}</span>
             </Button>
             <div className="w-px h-5 bg-border hidden sm:block shrink-0" />
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -244,19 +253,28 @@ export default function AdminPage() {
                 <ShieldCheck className="w-4 h-4" strokeWidth={2.2} />
               </div>
               <h1 className="font-display text-[15px] sm:text-xl font-bold tracking-tight text-foreground truncate">
-                全服管理员控制台
+                {isEn ? 'Admin Console' : '全服管理员控制台'}
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <LanguageToggleButton compact />
             <Button
               onClick={toggleTheme}
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl"
-              title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
-              aria-label={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+              title={
+                theme === 'light'
+                  ? isEn
+                    ? 'Switch to dark mode'
+                    : '切换深色模式'
+                  : isEn
+                    ? 'Switch to light mode'
+                    : '切换浅色模式'
+              }
+              aria-label={isEn ? 'Toggle theme' : '切换明暗主题'}
             >
               {theme === 'light' ? <Moon className="w-4 h-4 text-muted-foreground" /> : <Sun className="w-4 h-4 text-brass" />}
             </Button>
@@ -266,22 +284,22 @@ export default function AdminPage() {
               variant="outline"
               size="sm"
               className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] gap-1.5"
-              title="刷新数据"
-              aria-label="刷新数据"
+              title={isEn ? 'Refresh' : '刷新数据'}
+              aria-label={isEn ? 'Refresh' : '刷新数据'}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">刷新数据</span>
+              <span className="hidden sm:inline">{isEn ? 'Refresh' : '刷新数据'}</span>
             </Button>
             <Button
               onClick={handleLogout}
               variant="destructive"
               size="sm"
               className="rounded-xl h-9 w-9 sm:w-auto px-0 sm:px-3 text-[13px] font-semibold gap-1.5"
-              title="退出系统"
-              aria-label="退出系统"
+              title={isEn ? 'Sign Out' : '退出系统'}
+              aria-label={isEn ? 'Sign Out' : '退出系统'}
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">退出系统</span>
+              <span className="hidden sm:inline">{isEn ? 'Sign Out' : '退出系统'}</span>
             </Button>
           </div>
         </div>
@@ -302,13 +320,18 @@ export default function AdminPage() {
             </div>
             <div>
               <div className="text-[13px] sm:text-sm font-bold text-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>当前管理员：<strong className="text-brass font-display font-bold">admin</strong></span>
+                <span>
+                  {isEn ? 'Signed in as: ' : '当前管理员：'}
+                  <strong className="text-brass font-display font-bold">admin</strong>
+                </span>
                 <span className="text-brass text-[11.5px] sm:text-[12px] font-semibold">
-                  · 超级权限
+                  {isEn ? '· Super Admin' : '· 超级权限'}
                 </span>
               </div>
               <p className="text-xs sm:text-[13px] text-muted-foreground mt-0.5 leading-snug sm:leading-relaxed">
-                此页面为系统管理员专享控制台，实时监控全服所有用户的对战统计、在线状态、注册与最后活跃时间。
+                {isEn
+                  ? 'Administrator-only console for live player match statistics, online heartbeats, account activity, and server health.'
+                  : '此页面为系统管理员专享控制台，实时监控全服所有用户的对战统计、在线状态、注册与最后活跃时间。'}
               </p>
             </div>
           </div>
@@ -323,11 +346,14 @@ export default function AdminPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs sm:text-[13px] text-muted-foreground font-medium truncate">
-                  <span className="sm:hidden">注册用户</span>
-                  <span className="hidden sm:inline">全服注册用户</span>
+                  <span className="sm:hidden">{isEn ? 'Users' : '注册用户'}</span>
+                  <span className="hidden sm:inline">{isEn ? 'Registered Players' : '全服注册用户'}</span>
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-0.5 leading-tight tabular-nums">
-                  {totalUsers} <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人</span>
+                  {totalUsers}{' '}
+                  <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">
+                    {isEn ? 'total' : '人'}
+                  </span>
                 </h3>
               </div>
             </CardContent>
@@ -340,12 +366,14 @@ export default function AdminPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs sm:text-[13px] text-muted-foreground font-medium truncate">
-                  <span className="sm:hidden">实时在线</span>
-                  <span className="hidden sm:inline">实时在线用户 (15s心跳)</span>
+                  <span className="sm:hidden">{isEn ? 'Online' : '实时在线'}</span>
+                  <span className="hidden sm:inline">{isEn ? 'Online Now (15s heartbeat)' : '实时在线用户 (15s心跳)'}</span>
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-jade mt-0.5 leading-tight flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
                   <span>{onlineUsers}</span>
-                  <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人在线</span>
+                  <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">
+                    {isEn ? 'online' : '人在线'}
+                  </span>
                 </h3>
               </div>
             </CardContent>
@@ -357,9 +385,14 @@ export default function AdminPage() {
                 <BarChart2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-[13px] text-muted-foreground font-medium">全服累计对局场次</p>
+                <p className="text-xs sm:text-[13px] text-muted-foreground font-medium">
+                  {isEn ? 'Total Player Matches' : '全服累计对局场次'}
+                </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-0.5 leading-tight tabular-nums">
-                  {totalGamesPlayed} <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">人次</span>
+                  {totalGamesPlayed}{' '}
+                  <span className="text-xs sm:text-[13px] font-normal text-muted-foreground">
+                    {isEn ? 'entries' : '人次'}
+                  </span>
                 </h3>
               </div>
             </CardContent>
@@ -374,22 +407,46 @@ export default function AdminPage() {
                 <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-jade-soft text-jade flex items-center justify-center shrink-0">
                   <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
-                <span>系统监控</span>
+                <span>{isEn ? 'System Monitoring' : '系统监控'}</span>
               </span>
-              <span className="text-xs sm:text-[13px] font-medium text-muted-foreground shrink-0">每 15 秒更新</span>
+              <span className="text-xs sm:text-[13px] font-medium text-muted-foreground shrink-0">
+                {isEn ? 'Updates every 15s' : '每 15 秒更新'}
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
             {monitoringError ? (
-              <p role="alert" className="text-sm text-destructive">{monitoringError}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {translateServerError(monitoringError, lang)}
+              </p>
             ) : monitoring ? (
               <>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 tabular-nums">
                   {[
-                    { label: '活跃房间', value: monitoring.activeRooms, unit: '间', dot: 'bg-emerald-500' },
-                    { label: '进行中对局', value: monitoring.activeGames, unit: '场', dot: 'bg-brass' },
-                    { label: '有效会话', value: monitoring.activeSessions, unit: '个', dot: 'bg-jade' },
-                    { label: 'SSE 连接', value: monitoring.sseConnections, unit: '个', dot: 'bg-sky-500' },
+                    {
+                      label: isEn ? 'Active Rooms' : '活跃房间',
+                      value: monitoring.activeRooms,
+                      unit: isEn ? '' : '间',
+                      dot: 'bg-emerald-500',
+                    },
+                    {
+                      label: isEn ? 'Live Matches' : '进行中对局',
+                      value: monitoring.activeGames,
+                      unit: isEn ? '' : '场',
+                      dot: 'bg-brass',
+                    },
+                    {
+                      label: isEn ? 'Active Sessions' : '有效会话',
+                      value: monitoring.activeSessions,
+                      unit: isEn ? '' : '个',
+                      dot: 'bg-jade',
+                    },
+                    {
+                      label: isEn ? 'SSE Streams' : 'SSE 连接',
+                      value: monitoring.sseConnections,
+                      unit: isEn ? '' : '个',
+                      dot: 'bg-sky-500',
+                    },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -401,9 +458,11 @@ export default function AdminPage() {
                       </p>
                       <p className="mt-1.5 sm:mt-2 font-display text-xl sm:text-[1.7rem] font-bold text-foreground leading-none">
                         {item.value}
-                        <span className="ml-1 text-xs sm:text-[13px] font-normal text-muted-foreground">
-                          {item.unit}
-                        </span>
+                        {item.unit && (
+                          <span className="ml-1 text-xs sm:text-[13px] font-normal text-muted-foreground">
+                            {item.unit}
+                          </span>
+                        )}
                       </p>
                     </div>
                   ))}
@@ -437,7 +496,7 @@ export default function AdminPage() {
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-bold text-foreground flex items-center gap-2 min-w-0">
                             <Database className="w-4 h-4 text-jade shrink-0" />
-                            <span className="truncate">数据库连接池</span>
+                            <span className="truncate">{isEn ? 'DB Connection Pool' : '数据库连接池'}</span>
                           </p>
                           <span className={`font-display font-bold text-sm shrink-0 ${poolTextColor}`}>
                             {poolUsagePct}%
@@ -451,19 +510,25 @@ export default function AdminPage() {
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-0.5 text-xs sm:text-[12.5px]">
                           <div className="min-w-0">
-                            <span className="text-muted-foreground block">已用/上限</span>
+                            <span className="text-muted-foreground block">
+                              {isEn ? 'Used / Max' : '已用/上限'}
+                            </span>
                             <span className="font-display font-bold text-foreground">
                               {monitoring.pool.total}/{monitoring.pool.max}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-muted-foreground block">空闲</span>
+                            <span className="text-muted-foreground block">
+                              {isEn ? 'Idle' : '空闲'}
+                            </span>
                             <span className="font-display font-bold text-jade">
                               {monitoring.pool.idle}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-muted-foreground block">等待</span>
+                            <span className="text-muted-foreground block">
+                              {isEn ? 'Waiting' : '等待'}
+                            </span>
                             <span
                               className={`font-display font-bold ${
                                 monitoring.pool.waiting > 0 ? 'text-destructive' : 'text-foreground'
@@ -477,20 +542,34 @@ export default function AdminPage() {
 
                       {/* 24h Activity */}
                       <div className="rounded-xl bg-surface-subtle/50 border border-border/75 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
-                        <p className="font-bold text-foreground">近 24 小时活动</p>
+                        <p className="font-bold text-foreground">
+                          {isEn ? 'Last 24h Activity' : '近 24 小时活动'}
+                        </p>
                         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
                           <div className="rounded-lg bg-surface/75 border border-border/55 px-3 py-2 sm:py-2.5 min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">游戏动作</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Game Actions' : '游戏动作'}
+                            </span>
                             <span className="font-display text-base sm:text-lg font-bold text-foreground">
                               {monitoring.actionCount24h}
-                              <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">次</span>
+                              {!isEn && (
+                                <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">
+                                  次
+                                </span>
+                              )}
                             </span>
                           </div>
                           <div className="rounded-lg bg-surface/75 border border-border/55 px-3 py-2 sm:py-2.5 min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">聊天消息</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Chat Messages' : '聊天消息'}
+                            </span>
                             <span className="font-display text-base sm:text-lg font-bold text-foreground">
                               {monitoring.messages24h}
-                              <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">条</span>
+                              {!isEn && (
+                                <span className="ml-1 text-[11.5px] sm:text-[12px] font-normal text-muted-foreground">
+                                  条
+                                </span>
+                              )}
                             </span>
                           </div>
                         </div>
@@ -498,24 +577,38 @@ export default function AdminPage() {
 
                       {/* API Request Rate */}
                       <div className="rounded-xl bg-surface-subtle/50 border border-border/75 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
-                        <p className="font-bold text-foreground">API 请求速率</p>
+                        <p className="font-bold text-foreground">
+                          {isEn ? 'API Request Rate' : 'API 请求速率'}
+                        </p>
                         <div className="grid grid-cols-3 gap-2">
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">近 1 分钟</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Last 1m' : '近 1 分钟'}
+                            </span>
                             <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
                               {monitoring.requests.requestsLastMinute}
-                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                              {!isEn && (
+                                <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                  次
+                                </span>
+                              )}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">吞吐率</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Throughput' : '吞吐率'}
+                            </span>
                             <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
                               {monitoring.requests.requestsPerSecond}
-                              <span className="ml-0.5 text-[10.5px] sm:text-[11.5px] font-normal text-muted-foreground">req/s</span>
+                              <span className="ml-0.5 text-[10.5px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                req/s
+                              </span>
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">平均延迟</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Avg Latency' : '平均延迟'}
+                            </span>
                             <span
                               className={`font-display text-[15px] sm:text-base font-bold ${
                                 isApiHighLatency
@@ -524,7 +617,9 @@ export default function AdminPage() {
                               }`}
                             >
                               {monitoring.requests.averageLatencyMs}
-                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">ms</span>
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                ms
+                              </span>
                             </span>
                           </div>
                         </div>
@@ -538,28 +633,44 @@ export default function AdminPage() {
                             : 'bg-surface-subtle/50 border-border/75'
                         }`}
                       >
-                        <p className="font-bold text-foreground">数据库查询</p>
+                        <p className="font-bold text-foreground">
+                          {isEn ? 'Database Queries' : '数据库查询'}
+                        </p>
                         <div className="grid grid-cols-3 gap-2">
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">近 1 分钟</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Last 1m' : '近 1 分钟'}
+                            </span>
                             <span className="font-display text-[15px] sm:text-base font-bold text-foreground">
                               {monitoring.database.queriesLastMinute}
-                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                              {!isEn && (
+                                <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                  次
+                                </span>
+                              )}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">失败次数</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Failures' : '失败次数'}
+                            </span>
                             <span
                               className={`font-display text-[15px] sm:text-base font-bold ${
                                 hasDbFailures ? 'text-destructive' : 'text-jade'
                               }`}
                             >
                               {monitoring.database.failuresLastMinute}
-                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">次</span>
+                              {!isEn && (
+                                <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                  次
+                                </span>
+                              )}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">平均延迟</span>
+                            <span className="text-[11.5px] sm:text-[12px] text-muted-foreground block">
+                              {isEn ? 'Avg Latency' : '平均延迟'}
+                            </span>
                             <span
                               className={`font-display text-[15px] sm:text-base font-bold ${
                                 isDbHighLatency
@@ -568,7 +679,9 @@ export default function AdminPage() {
                               }`}
                             >
                               {monitoring.database.averageLatencyMs}
-                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">ms</span>
+                              <span className="ml-0.5 text-[11px] sm:text-[11.5px] font-normal text-muted-foreground">
+                                ms
+                              </span>
                             </span>
                           </div>
                         </div>
@@ -595,7 +708,9 @@ export default function AdminPage() {
 
                 {monitoring.recentErrors.length > 0 && (
                   <div className="rounded-xl border border-destructive/30 bg-destructive/8 p-4 text-[13px] space-y-1">
-                    <p className="font-bold text-destructive mb-1.5">最近错误</p>
+                    <p className="font-bold text-destructive mb-1.5">
+                      {isEn ? 'Recent Errors' : '最近错误'}
+                    </p>
                     {monitoring.recentErrors.map((item) => (
                       <p key={`${item.at}-${item.scope}`} className="text-destructive/85 truncate">{item.scope}: {item.message}</p>
                     ))}
@@ -604,17 +719,22 @@ export default function AdminPage() {
 
                 {monitoring.recentAdminActions.length > 0 && (
                   <div className="rounded-xl border border-border/70 bg-surface-subtle/50 p-4 text-[13px] space-y-1">
-                    <p className="font-bold text-foreground mb-1.5">管理员操作审计</p>
+                    <p className="font-bold text-foreground mb-1.5">
+                      {isEn ? 'Admin Audit Log' : '管理员操作审计'}
+                    </p>
                     {monitoring.recentAdminActions.slice(0, 5).map((item) => (
                       <p key={`${item.createdAt}-${item.action}`} className="text-muted-foreground truncate">
-                        {item.adminUsername} · {item.action} · {item.targetUsername || '-'} · {item.success ? '成功' : '失败'}
+                        {item.adminUsername} · {item.action} · {item.targetUsername || '-'} ·{' '}
+                        {item.success ? (isEn ? 'OK' : '成功') : isEn ? 'Failed' : '失败'}
                       </p>
                     ))}
                   </div>
                 )}
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">正在加载监控数据…</p>
+              <p className="text-sm text-muted-foreground">
+                {isEn ? 'Loading monitoring metrics…' : '正在加载监控数据…'}
+              </p>
             )}
           </CardContent>
         </Card>
@@ -626,14 +746,16 @@ export default function AdminPage() {
               <span className="w-8 h-8 rounded-lg bg-surface-subtle border border-border text-foreground flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
               </span>
-              <span className="tabular-nums">全服所有用户明细表 ({usersList.length} 人)</span>
+              <span className="tabular-nums">
+                {isEn ? `All Players (${usersList.length})` : `全服所有用户明细表 (${usersList.length} 人)`}
+              </span>
             </CardTitle>
           </CardHeader>
 
           <CardContent className="p-0">
             {resetError && (
               <div role="alert" className="m-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                {resetError}
+                {translateServerError(resetError, lang)}
               </div>
             )}
 
@@ -642,14 +764,14 @@ export default function AdminPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-surface-subtle/75 border-b border-border/70 text-[13px] font-semibold text-muted-foreground">
-                    <th className="py-3.5 px-5">序号</th>
-                    <th className="py-3.5 px-5">用户名</th>
-                    <th className="py-3.5 px-5">在线状态 (15s心跳)</th>
-                    <th className="py-3.5 px-5">战绩 (胜/负/总)</th>
-                    <th className="py-3.5 px-5">胜率</th>
-                    <th className="py-3.5 px-5">注册时间</th>
-                    <th className="py-3.5 px-5">最后在线时间</th>
-                    <th className="py-3.5 px-5">账号操作</th>
+                    <th className="py-3.5 px-5">{isEn ? '#' : '序号'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Username' : '用户名'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Status (15s)' : '在线状态 (15s心跳)'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Record (W/L/G)' : '战绩 (胜/负/总)'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Win Rate' : '胜率'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Registered' : '注册时间'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Last Active' : '最后在线时间'}</th>
+                    <th className="py-3.5 px-5">{isEn ? 'Actions' : '账号操作'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 text-sm tabular-nums">
@@ -663,7 +785,7 @@ export default function AdminPage() {
                             <span>{user.username}</span>
                             {isAdmin && (
                               <span className="bg-brass-soft text-brass text-[11px] px-2 py-0.5 rounded-full border border-brass/30 font-bold">
-                                管理员
+                                {isEn ? 'Admin' : '管理员'}
                               </span>
                             )}
                           </div>
@@ -675,21 +797,27 @@ export default function AdminPage() {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                               </span>
-                              <span>在线</span>
+                              <span>{isEn ? 'Online' : '在线'}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 bg-surface-subtle text-muted-foreground text-[12px] px-2.5 py-0.5 rounded-full font-medium border border-border">
                               <span className="h-2 w-2 rounded-full bg-muted-foreground/50"></span>
-                              <span>离线</span>
+                              <span>{isEn ? 'Offline' : '离线'}</span>
                             </span>
                           )}
                         </td>
                         <td className="py-3.5 px-5 font-display">
-                          <span className="text-jade font-bold">{user.totalWins}胜</span>
+                          <span className="text-jade font-bold">
+                            {isEn ? `${user.totalWins}W` : `${user.totalWins}胜`}
+                          </span>
                           <span className="text-muted-foreground/50 mx-1">/</span>
-                          <span className="text-destructive font-semibold">{user.totalLosses}负</span>
+                          <span className="text-destructive font-semibold">
+                            {isEn ? `${user.totalLosses}L` : `${user.totalLosses}负`}
+                          </span>
                           <span className="text-muted-foreground/50 mx-1">/</span>
-                          <span className="text-muted-foreground font-medium">{user.totalGames}局</span>
+                          <span className="text-muted-foreground font-medium">
+                            {isEn ? `${user.totalGames}G` : `${user.totalGames}局`}
+                          </span>
                         </td>
                         <td className="py-3.5 px-5 font-display font-bold">
                           <div className="flex items-center gap-2.5">
@@ -715,7 +843,9 @@ export default function AdminPage() {
                             <div className="space-y-2">
                               {confirmResetUser === user.username && !resetResult && (
                                 <div className="w-64 rounded-lg border border-brass/35 bg-brass-soft/60 p-2 text-[12px] text-brass">
-                                  将生成 30 分钟有效的临时密码，用户下次登录后必须修改。
+                                  {isEn
+                                    ? 'Generates a 30-minute temporary password. User must change it on next sign-in.'
+                                    : '将生成 30 分钟有效的临时密码，用户下次登录后必须修改。'}
                                 </div>
                               )}
                               {resetResult?.username === user.username && (
@@ -725,20 +855,27 @@ export default function AdminPage() {
                                   </code>
                                   <Button size="sm" variant="outline" onClick={copyTemporaryPassword} className="rounded-lg text-xs h-8">
                                     {copiedPassword ? <Check className="mr-1 h-3.5 w-3.5" /> : <Copy className="mr-1 h-3.5 w-3.5" />}
-                                    {copiedPassword ? '已复制' : '复制密码'}
+                                    {copiedPassword ? (isEn ? 'Copied' : '已复制') : isEn ? 'Copy' : '复制密码'}
                                   </Button>
                                 </div>
                               )}
                               <div className="flex items-center gap-1.5">
                                 {!resetResult && (
                                   <Button size="sm" variant="outline" onClick={() => handleResetPassword(user.username)} disabled={resettingUser === user.username} className="rounded-lg text-xs h-8">
-                                    {confirmResetUser === user.username ? '确认重置' : <><KeyRound className="mr-1.5 h-3.5 w-3.5" />重置密码</>}
-                                    {resettingUser === user.username && '处理中…'}
+                                    {confirmResetUser === user.username ? (
+                                      isEn ? 'Confirm Reset' : '确认重置'
+                                    ) : (
+                                      <>
+                                        <KeyRound className="mr-1.5 h-3.5 w-3.5" />
+                                        {isEn ? 'Reset Password' : '重置密码'}
+                                      </>
+                                    )}
+                                    {resettingUser === user.username && (isEn ? '…' : '处理中…')}
                                   </Button>
                                 )}
                                 {confirmResetUser === user.username && !resetResult && (
                                   <Button size="sm" variant="ghost" onClick={() => setConfirmResetUser(null)} className="rounded-lg text-xs h-8">
-                                    取消
+                                    {isEn ? 'Cancel' : '取消'}
                                   </Button>
                                 )}
                               </div>
@@ -767,7 +904,7 @@ export default function AdminPage() {
                         <span className="font-bold text-base text-foreground">{user.username}</span>
                         {isAdmin && (
                           <span className="bg-brass-soft text-brass text-[11px] px-2 py-0.5 rounded-full border border-brass/30 font-bold">
-                            管理员
+                            {isEn ? 'Admin' : '管理员'}
                           </span>
                         )}
                       </div>
@@ -777,25 +914,31 @@ export default function AdminPage() {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                           </span>
-                          <span>在线</span>
+                          <span>{isEn ? 'Online' : '在线'}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 bg-surface-subtle text-muted-foreground text-[12px] px-2.5 py-0.5 rounded-full font-medium border border-border">
                           <span className="h-2 w-2 rounded-full bg-muted-foreground/50"></span>
-                          <span>离线</span>
+                          <span>{isEn ? 'Offline' : '离线'}</span>
                         </span>
                       )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5 text-[13px] tabular-nums">
                       <div className="bg-surface-subtle/75 p-2.5 rounded-xl border border-border/70">
-                        <span className="text-muted-foreground text-[12px] block mb-0.5">对战统计</span>
+                        <span className="text-muted-foreground text-[12px] block mb-0.5">
+                          {isEn ? 'Record' : '对战统计'}
+                        </span>
                         <span className="font-display font-bold text-foreground">
-                          {user.totalWins}胜 / {user.totalLosses}负 / {user.totalGames}局
+                          {isEn
+                            ? `${user.totalWins}W / ${user.totalLosses}L / ${user.totalGames}G`
+                            : `${user.totalWins}胜 / ${user.totalLosses}负 / ${user.totalGames}局`}
                         </span>
                       </div>
                       <div className="bg-surface-subtle/75 p-2.5 rounded-xl border border-border/70">
-                        <span className="text-muted-foreground text-[12px] block mb-0.5">综合胜率</span>
+                        <span className="text-muted-foreground text-[12px] block mb-0.5">
+                          {isEn ? 'Win Rate' : '综合胜率'}
+                        </span>
                         <div className="flex items-center gap-2">
                           <span className="font-display font-bold text-brass text-sm shrink-0">
                             {user.winRate}%
@@ -814,14 +957,14 @@ export default function AdminPage() {
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5" />
-                          <span>注册时间:</span>
+                          <span>{isEn ? 'Registered:' : '注册时间:'}</span>
                         </span>
                         <span>{formatDate(user.createdAt)}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5" />
-                          <span>最后活跃:</span>
+                          <span>{isEn ? 'Last Active:' : '最后活跃:'}</span>
                         </span>
                         <span>{formatDate(user.lastLoginAt)}</span>
                       </div>
@@ -830,7 +973,9 @@ export default function AdminPage() {
                       <div className="space-y-2 pt-1">
                         {confirmResetUser === user.username && !resetResult && (
                           <div className="rounded-lg border border-brass/35 bg-brass-soft/60 p-2 text-[12px] text-brass">
-                            将生成 30 分钟有效的临时密码，用户下次登录后必须修改。
+                            {isEn
+                              ? 'Generates a 30-minute temporary password. User must change it on next sign-in.'
+                              : '将生成 30 分钟有效的临时密码，用户下次登录后必须修改。'}
                           </div>
                         )}
                         {resetResult?.username === user.username && (
@@ -839,18 +984,24 @@ export default function AdminPage() {
                               {resetResult.password}
                             </code>
                             <Button size="sm" variant="outline" onClick={copyTemporaryPassword} className="rounded-lg text-xs h-8">
-                              {copiedPassword ? '已复制' : '复制密码'}
+                              {copiedPassword ? (isEn ? 'Copied' : '已复制') : isEn ? 'Copy' : '复制密码'}
                             </Button>
                           </div>
                         )}
                         {!resetResult && (
                           <div className="flex gap-2">
                             <Button size="sm" variant="outline" onClick={() => handleResetPassword(user.username)} disabled={resettingUser === user.username} className="flex-1 rounded-lg text-xs h-8">
-                              {confirmResetUser === user.username ? '确认重置' : '重置密码'}
+                              {confirmResetUser === user.username
+                                ? isEn
+                                  ? 'Confirm Reset'
+                                  : '确认重置'
+                                : isEn
+                                  ? 'Reset Password'
+                                  : '重置密码'}
                             </Button>
                             {confirmResetUser === user.username && (
                               <Button size="sm" variant="ghost" onClick={() => setConfirmResetUser(null)} className="rounded-lg text-xs h-8">
-                                取消
+                                {isEn ? 'Cancel' : '取消'}
                               </Button>
                             )}
                           </div>

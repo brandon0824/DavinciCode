@@ -1,0 +1,20 @@
+# 达芬奇密码 · Da Vinci Code Online
+
+> 免费、免下载的在线多人《达芬奇密码》（Da Vinci Code / Coda）数字暗牌推理桌游。支持 2 至 4 人通过桌面或移动端浏览器实时对战，完整还原 26 张黑白数字牌与双百搭牌（-）官方规则、开局私密整牌、击杀统计与全服胜率排行榜。
+
+## Core Pages
+
+- [首页大厅 / Play Online](https://davinci.brandonng.cc/): 玩家注册登录、创建公开或加密房间、浏览实时等待中的大厅牌桌，并体验可交互 3D 密码牌阵演示。
+- [完整游戏规则与 FAQ / Rules & FAQ](https://davinci.brandonng.cc/rules): 3 分钟上手《达芬奇密码》官方规则、26 张牌组速查表、黑白同号排序图解、百搭牌（-）用法与常见问题解答。
+- [战绩与全服胜率排行榜 / Stats & Leaderboard](https://davinci.brandonng.cc/stats): 查看三阶冠军领奖台、全服真实玩家胜率排行与个人历史对战走势。
+- [完整知识文档 / Full Documentation](https://davinci.brandonng.cc/llms-full.txt): 面向 AI 检索引擎与问答系统的完整双语规则与产品事实手册。
+
+## Quick Facts
+
+- **Game Type**: Real-time online multiplayer deduction board game (Da Vinci Code / Coda)
+- **Players**: 2 to 4 players per room
+- **Deck**: 26 tiles — Black 0–11 (12), White 0–11 (12), Black Wildcard `-` (1), White Wildcard `-` (1)
+- **Sorting Rule**: Strict ascending left-to-right; on equal numbers, Black always sits to the left of White
+- **Wildcard Rule**: `-` tiles can be placed in any gap in a player's hand to disguise the sequence
+- **Fair Play**: Pure manual deduction with no automated guessing hints or hidden-card leaks; private opening setup hides readiness timing
+- **Access**: Free web app (iOS, Android, macOS, Windows), light & dark themes, SSE live sync

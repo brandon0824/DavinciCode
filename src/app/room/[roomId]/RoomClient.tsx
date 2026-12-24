@@ -33,12 +33,14 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
+  Globe,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { GameData, Card as GameCard, getCardDisplayValue } from '@/lib/gameLogic';
 import { useTheme } from '@/lib/useTheme';
+import { translateServerError, translateServerLog, useLanguage } from '@/lib/i18n';
 import {
   isSoundMuted,
   toggleSoundMuted,
@@ -52,15 +54,23 @@ import {
 import Footer from '@/components/Footer';
 import { BrandMark } from '@/components/BrandMark';
 import { GameTile } from '@/components/GameTile';
+import { LanguageToggleButton } from '@/components/LanguageToggleButton';
 import { TileStackButton } from '@/components/room/TileStackButton';
 import { LogEntryCard } from '@/components/room/LogEntryCard';
 import { VictoryParticles } from '@/components/room/VictoryParticles';
 
-const LOBBY_TIPS = [
+const LOBBY_TIPS_ZH = [
   '同数字的两张牌，黑牌永远在白牌左侧——这是最快的定位线索。',
   '百搭牌（-）可自由插入任意位置，当对手某处数字违背升序时，多半藏着百搭牌。',
   '连猜风险与收益并存：猜错会被迫公开本轮刚摸的牌，适时收手同样是高手策略。',
   '先扫一眼自己手牌与场上公开牌，排除已出现的同色数字，推理效率翻倍。',
+];
+
+const LOBBY_TIPS_EN = [
+  'On equal numbers, Black always sits to the left of White — your fastest deduction clue.',
+  'Wildcards (-) can fit anywhere; whenever a sequence seems broken, suspect a hidden wildcard.',
+  'Chaining guesses is high-reward, high-risk: a miss exposes your newly drawn tile. Passing safely is smart play.',
+  'Scan your own hand and revealed tiles first to eliminate same-color numbers you already know.',
 ];
 
 interface Player {
@@ -102,7 +112,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   }
   const { roomId } = params;
   const { theme, toggleTheme } = useTheme();
+  const { lang, isEn, toggleLang } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
+  const lobbyTips = isEn ? LOBBY_TIPS_EN : LOBBY_TIPS_ZH;
 
   // Sound Mute Toggle (SSR-safe hydration sync)
   const [soundMuted, setSoundMutedState] = useState(false);
@@ -204,7 +216,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   useEffect(() => {
     if (room?.status === 'playing') return;
     const timer = setInterval(() => {
-      setActiveTipIndex((prev) => (prev + 1) % LOBBY_TIPS.length);
+      setActiveTipIndex((prev) => (prev + 1) % LOBBY_TIPS_ZH.length);
     }, 8000);
     return () => clearInterval(timer);
   }, [room?.status]);
@@ -548,7 +560,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       setTurnSeconds((prev) => {
         const next = prev + 1;
         if (next > 0 && next % 30 === 0) {
-          setTurnWarningMsg(`您已思考超过 ${next} 秒，请尽快做出选择`);
+          setTurnWarningMsg(String(next));
           playTurnAlert();
         }
         return next;
@@ -905,21 +917,25 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             <div className="flex items-center gap-2.5 text-brass min-w-0">
               <Sparkles className="w-5 h-5 shrink-0" />
               <h3 className="font-display text-lg font-bold text-foreground truncate">
-                安放{selectedJokerCard.color === 'black' ? '黑色' : '白色'}百搭牌（-）
+                {isEn
+                  ? `Place ${selectedJokerCard.color === 'black' ? 'Black' : 'White'} Wildcard (-)`
+                  : `安放${selectedJokerCard.color === 'black' ? '黑色' : '白色'}百搭牌（-）`}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setSelectedJokerCard(null)}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle"
-              aria-label="关闭"
+              aria-label={isEn ? 'Close' : '关闭'}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            点选下方手牌之间的任意插槽，将金色百搭牌放入指定位置以迷惑对手：
+            {isEn
+              ? 'Tap any slot between your tiles below to place your golden wildcard and disguise your sequence:'
+              : '点选下方手牌之间的任意插槽，将金色百搭牌放入指定位置以迷惑对手：'}
           </p>
 
           {/* Interactive visual slot picker with generous >=44px touch targets */}
@@ -950,7 +966,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                         : { duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: slotIdx * 0.1 }
                     }
                     className="h-[4.5rem] min-w-[44px] w-11 rounded-xl border-2 border-dashed border-brass/70 bg-brass-soft/55 hover:bg-brass hover:text-brass-foreground text-brass flex flex-col items-center justify-center gap-0.5 font-display font-bold text-xs shadow-[0_0_12px_-4px_hsl(var(--brass)/0.45)] transition-[background-color,color,transform,box-shadow] duration-150 active:scale-95 shrink-0"
-                    title={`插入到第 ${slotIdx + 1} 位`}
+                    title={isEn ? `Insert at slot #${slotIdx + 1}` : `插入到第 ${slotIdx + 1} 位`}
                   >
                     <span className="text-base leading-none">+</span>
                     <span className="text-[10px] tabular-nums">#{slotIdx + 1}</span>
@@ -984,14 +1000,20 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 className="min-h-[52px] py-2.5 px-3 rounded-xl border border-brass/40 bg-brass-soft/45 hover:bg-brass-soft text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]"
               >
                 <span className="block text-brass font-display font-bold text-sm tabular-nums">
-                  放在第 {slotIdx + 1} 位
+                  {isEn ? `Slot #${slotIdx + 1}` : `放在第 ${slotIdx + 1} 位`}
                 </span>
                 <span className="block text-[12px] text-muted-foreground truncate">
                   {slotIdx === 0
-                    ? '最左侧'
+                    ? isEn
+                      ? 'Far left'
+                      : '最左侧'
                     : slotIdx === totalSlots - 1
-                      ? '最右侧'
-                      : `${getCardDisplayValue(otherCards[slotIdx - 1]?.value)} 与 ${getCardDisplayValue(otherCards[slotIdx]?.value)} 之间`}
+                      ? isEn
+                        ? 'Far right'
+                        : '最右侧'
+                      : isEn
+                        ? `Between ${getCardDisplayValue(otherCards[slotIdx - 1]?.value)} & ${getCardDisplayValue(otherCards[slotIdx]?.value)}`
+                        : `${getCardDisplayValue(otherCards[slotIdx - 1]?.value)} 与 ${getCardDisplayValue(otherCards[slotIdx]?.value)} 之间`}
                 </span>
               </button>
             ))}
@@ -1007,7 +1029,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       <div className="min-h-screen salon-canvas flex items-center justify-center text-foreground p-4">
         <div className="text-center salon-panel px-8 py-7 rounded-2xl">
           <div className="w-10 h-10 border-[3px] border-jade border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm sm:text-base font-semibold text-foreground">正在连接牌桌状态...</p>
+          <p className="text-sm sm:text-base font-semibold text-foreground">
+            {isEn ? 'Connecting to the table...' : '正在连接牌桌状态...'}
+          </p>
         </div>
       </div>
     );
@@ -1019,19 +1043,20 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         <Card className="max-w-md w-full salon-panel rounded-2xl p-2">
           <CardHeader>
             <CardTitle className="text-destructive font-display text-xl flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 shrink-0" strokeWidth={2.2} /> 发生错误
+              <AlertCircle className="w-5 h-5 shrink-0" strokeWidth={2.2} />{' '}
+              {isEn ? 'Something went wrong' : '发生错误'}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p role="alert" aria-live="assertive" className="text-muted-foreground text-sm leading-relaxed mb-6">
-              {error}
+              {translateServerError(error, lang)}
             </p>
             <div className="flex gap-3">
               <Button onClick={() => router.push('/')} variant="secondary" className="flex-1 h-11 rounded-xl">
-                返回大厅
+                {isEn ? 'Back to Lobby' : '返回大厅'}
               </Button>
               <Button variant="outline" onClick={() => window.location.reload()} className="flex-1 h-11 rounded-xl">
-                重试
+                {isEn ? 'Retry' : '重试'}
               </Button>
             </div>
           </CardContent>
@@ -1092,7 +1117,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              全部
+              {isEn ? 'All' : '全部'}
             </button>
             <button
               type="button"
@@ -1103,7 +1128,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              战报
+              {isEn ? 'Log' : '战报'}
             </button>
             <button
               type="button"
@@ -1114,11 +1139,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              聊天 ({gameState.chat?.length || 0})
+              {isEn ? `Chat (${gameState.chat?.length || 0})` : `聊天 (${gameState.chat?.length || 0})`}
             </button>
           </div>
           <span className="text-[12px] text-muted-foreground tabular-nums shrink-0">
-            共 {gameState.logs.length} 条
+            {isEn ? `${gameState.logs.length} events` : `共 ${gameState.logs.length} 条`}
           </span>
         </div>
 
@@ -1129,11 +1154,15 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             ))}
 
           {feedFilter === 'logs' && gameState.logs.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-10">暂无战报记录</p>
+            <p className="text-center text-sm text-muted-foreground py-10">
+              {isEn ? 'No battle events yet' : '暂无战报记录'}
+            </p>
           )}
 
           {(gameState.chat || []).length === 0 && feedFilter === 'chat' && (
-            <p className="text-center text-sm text-muted-foreground py-10">还没有聊天消息</p>
+            <p className="text-center text-sm text-muted-foreground py-10">
+              {isEn ? 'No chat messages yet' : '还没有聊天消息'}
+            </p>
           )}
 
           {(feedFilter === 'all' || feedFilter === 'chat') &&
@@ -1161,7 +1190,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         <form onSubmit={sendChatMessage} className="flex gap-2 pt-2.5 border-t border-border/60">
           <Input
             type="text"
-            placeholder="发送牌桌消息..."
+            placeholder={isEn ? 'Send table message...' : '发送牌桌消息...'}
             value={chatMessage}
             onChange={(e) => setChatMessage(e.target.value)}
             className="h-10 rounded-xl"
@@ -1169,7 +1198,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
           <Button
             type="submit"
             size="icon"
-            aria-label="发送聊天"
+            aria-label={isEn ? 'Send chat message' : '发送聊天'}
             className="bg-jade hover:bg-jade/90 text-jade-foreground rounded-xl h-10 w-10 shrink-0"
           >
             <Send className="w-4 h-4" strokeWidth={2.2} />
@@ -1201,7 +1230,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
                 aria-live="polite"
-                title={isLiveConnected ? '实时同步已连接' : '正在重连'}
+                title={isEn ? (isLiveConnected ? 'Live sync connected' : 'Reconnecting') : isLiveConnected ? '实时同步已连接' : '正在重连'}
                 className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-2 py-1 rounded-lg border shrink-0 ${
                   isLiveConnected
                     ? 'text-jade border-jade/30 bg-jade-soft/75'
@@ -1213,7 +1242,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     isLiveConnected ? 'bg-jade' : 'bg-brass animate-pulse'
                   }`}
                 />
-                <span className="hidden sm:inline">{isLiveConnected ? '实时' : '重连中'}</span>
+                <span className="hidden sm:inline">
+                  {isEn ? (isLiveConnected ? 'Live' : 'Syncing') : isLiveConnected ? '实时' : '重连中'}
+                </span>
               </span>
 
               <BrandMark className="w-7 h-7 shrink-0 hidden md:block" />
@@ -1237,7 +1268,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               >
                 <span className="truncate">
                   {isMyTurn ? (
-                    '你的回合'
+                    isEn ? 'Your Turn' : '你的回合'
+                  ) : isEn ? (
+                    <>
+                      <span className="sm:hidden">{gameState.currentTurn}</span>
+                      <span className="hidden sm:inline">{gameState.currentTurn}’s Turn</span>
+                    </>
                   ) : (
                     <>
                       <span className="sm:hidden">等 {gameState.currentTurn}</span>
@@ -1255,8 +1291,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setMobileChatOpen(true)}
                 className="relative h-10 w-10 rounded-xl"
-                title="动态与聊天"
-                aria-label="打开动态与聊天"
+                title={isEn ? 'Logs & Chat' : '动态与聊天'}
+                aria-label={isEn ? 'Open Logs & Chat' : '打开动态与聊天'}
               >
                 <MessageSquare className="w-[18px] h-[18px] text-foreground" strokeWidth={2} />
                 {unreadChatCount > 0 && (
@@ -1271,8 +1307,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setKillBoardOpen(true)}
                 className="h-10 w-10 rounded-xl"
-                title="击杀榜"
-                aria-label="击杀榜"
+                title={isEn ? 'Match Scores' : '击杀榜'}
+                aria-label={isEn ? 'Match Scores' : '击杀榜'}
               >
                 <Trophy className="w-[18px] h-[18px] text-brass" strokeWidth={2.2} />
               </Button>
@@ -1282,8 +1318,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setMobileMoreOpen(true)}
                 className="h-10 w-10 rounded-xl"
-                title="更多菜单"
-                aria-label="打开更多菜单"
+                title={isEn ? 'More Options' : '更多菜单'}
+                aria-label={isEn ? 'Open More Options' : '打开更多菜单'}
                 aria-expanded={mobileMoreOpen}
               >
                 <MoreHorizontal className="w-[18px] h-[18px] text-foreground" strokeWidth={2.2} />
@@ -1294,10 +1330,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             <div className="hidden sm:flex items-center gap-1.5 shrink-0">
               {userStats && (
                 <div className="hidden xl:flex items-center gap-1.5 bg-surface-subtle border border-border px-2.5 py-1 rounded-xl text-[13px] tabular-nums mr-1">
-                  <span className="text-foreground/85 font-semibold">{userStats.totalGames}场</span>
+                  <span className="text-foreground/85 font-semibold">
+                    {isEn ? `${userStats.totalGames}G` : `${userStats.totalGames}场`}
+                  </span>
                   <span className="text-muted-foreground/50">·</span>
                   <span className="text-brass font-bold">
-                    胜率{' '}
+                    {isEn ? 'WR ' : '胜率 '}
                     {userStats.totalGames > 0
                       ? Math.round((userStats.totalWins / userStats.totalGames) * 100)
                       : 0}
@@ -1312,8 +1350,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setMobileChatOpen(true)}
                 className="lg:hidden relative h-9 w-9 rounded-xl"
-                title="动态与聊天"
-                aria-label="打开动态与聊天"
+                title={isEn ? 'Logs & Chat' : '动态与聊天'}
+                aria-label={isEn ? 'Open Logs & Chat' : '打开动态与聊天'}
               >
                 <MessageSquare className="w-4 h-4 text-foreground" strokeWidth={2} />
                 {unreadChatCount > 0 && (
@@ -1328,8 +1366,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setRulesOpen(true)}
                 className="h-9 w-9 rounded-xl"
-                title="规则速查"
-                aria-label="规则速查"
+                title={isEn ? 'Quick Rules' : '规则速查'}
+                aria-label={isEn ? 'Quick Rules' : '规则速查'}
               >
                 <BookOpen className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
               </Button>
@@ -1339,20 +1377,22 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 onClick={() => setKillBoardOpen(true)}
                 className="h-9 px-2.5 rounded-xl text-[13px]"
-                title="击杀榜"
-                aria-label="击杀榜"
+                title={isEn ? 'Match Scores' : '击杀榜'}
+                aria-label={isEn ? 'Match Scores' : '击杀榜'}
               >
                 <Trophy className="w-4 h-4 mr-1 text-brass" strokeWidth={2.2} />
-                <span>击杀榜</span>
+                <span>{isEn ? 'Scores' : '击杀榜'}</span>
               </Button>
+
+              <LanguageToggleButton compact />
 
               <Button
                 onClick={handleToggleSound}
                 variant="outline"
                 size="icon"
                 className="h-9 w-9 rounded-xl"
-                title={soundMuted ? '开启音效' : '静音音效'}
-                aria-label={soundMuted ? '开启音效' : '静音音效'}
+                title={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '静音音效'}
+                aria-label={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '静音音效'}
                 aria-pressed={soundMuted}
               >
                 {soundMuted ? (
@@ -1367,8 +1407,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 variant="outline"
                 size="icon"
                 className="h-9 w-9 rounded-xl"
-                title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
-                aria-label="切换明暗主题"
+                title={isEn ? (theme === 'light' ? 'Dark Mode' : 'Light Mode') : theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+                aria-label={isEn ? 'Toggle theme' : '切换明暗主题'}
               >
                 {theme === 'light' ? (
                   <Moon className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
@@ -1383,11 +1423,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 disabled={isEliminated(playerName!)}
                 variant="outline"
                 className="border-brass/40 bg-brass-soft/60 hover:bg-brass-soft text-brass h-9 px-2.5 rounded-xl text-[13px]"
-                title="认输"
-                aria-label="认输"
+                title={isEn ? 'Surrender' : '认输'}
+                aria-label={isEn ? 'Surrender' : '认输'}
               >
                 <Flag className="w-4 h-4 mr-1" strokeWidth={2.2} />
-                <span>认输</span>
+                <span>{isEn ? 'Surrender' : '认输'}</span>
               </Button>
 
               <Button
@@ -1395,11 +1435,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 onClick={handleLeaveRoom}
                 variant="outline"
                 className="text-muted-foreground hover:text-foreground h-9 px-2.5 rounded-xl text-[13px]"
-                title="退出房间"
-                aria-label="退出房间"
+                title={isEn ? 'Leave Room' : '退出房间'}
+                aria-label={isEn ? 'Leave Room' : '退出房间'}
               >
                 <LogOut className="w-4 h-4 mr-1" strokeWidth={2} />
-                <span>退出</span>
+                <span>{isEn ? 'Leave' : '退出'}</span>
               </Button>
             </div>
           </div>
@@ -1416,7 +1456,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               className="fixed top-16 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 bg-brass text-brass-foreground font-bold text-[13px] sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl border border-white/20 flex items-center justify-center gap-2"
             >
               <Clock className="w-4 h-4 shrink-0" strokeWidth={2.4} />
-              <span>{turnWarningMsg}</span>
+              <span>
+                {isEn
+                  ? `You've been thinking for over ${turnWarningMsg}s — please make your move`
+                  : `您已思考超过 ${turnWarningMsg} 秒，请尽快做出选择`}
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1444,7 +1488,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               {guessNotification.kind === 'miss' && (
                 <XCircle className="w-4 h-4 shrink-0" strokeWidth={2.4} />
               )}
-              <span>{guessNotification.text}</span>
+              <span>{translateServerLog(guessNotification.text, lang)}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1472,24 +1516,38 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <h2 className="font-display font-bold text-[15px] sm:text-lg text-foreground tracking-tight leading-snug">
-                        {gameState.turnStatus === 'setup'
-                          ? gameState.setupPending?.includes(playerName || '')
-                            ? '私密安放初始百搭牌'
-                            : '等待其他玩家整理百搭牌...'
-                          : isMyTurn
-                            ? gameState.turnStatus === 'drawing'
-                              ? '你的回合 · 摸牌'
-                              : gameState.turnStatus === 'guessing'
-                                ? '你的回合 · 猜牌'
-                                : gameState.turnStatus === 'guessing_again'
-                                  ? '猜中了！继续追击或收手'
-                                  : '对局结束'
-                            : `等待 ${gameState.currentTurn} 行动...`}
+                        {isEn
+                          ? gameState.turnStatus === 'setup'
+                            ? gameState.setupPending?.includes(playerName || '')
+                              ? 'Private Opening Setup'
+                              : 'Waiting for other players to confirm...'
+                            : isMyTurn
+                              ? gameState.turnStatus === 'drawing'
+                                ? 'Your Turn · Draw a Tile'
+                                : gameState.turnStatus === 'guessing'
+                                  ? 'Your Turn · Guess a Tile'
+                                  : gameState.turnStatus === 'guessing_again'
+                                    ? 'Correct! Keep Guessing or Pass'
+                                    : 'Match Ended'
+                              : `Waiting for ${gameState.currentTurn}...`
+                          : gameState.turnStatus === 'setup'
+                            ? gameState.setupPending?.includes(playerName || '')
+                              ? '私密安放初始百搭牌'
+                              : '等待其他玩家整理百搭牌...'
+                            : isMyTurn
+                              ? gameState.turnStatus === 'drawing'
+                                ? '你的回合 · 摸牌'
+                                : gameState.turnStatus === 'guessing'
+                                  ? '你的回合 · 猜牌'
+                                  : gameState.turnStatus === 'guessing_again'
+                                    ? '猜中了！继续追击或收手'
+                                    : '对局结束'
+                              : `等待 ${gameState.currentTurn} 行动...`}
                       </h2>
                       {isMyTurn && gameState.turnStatus === 'guessing_again' && guessStreak >= 1 && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-display font-bold bg-brass text-brass-foreground shadow-sm tabular-nums">
                           <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
-                          连猜 ×{guessStreak}
+                          {isEn ? `Streak ×${guessStreak}` : `连猜 ×${guessStreak}`}
                         </span>
                       )}
                       {isMyTurn && turnSeconds >= 30 && (
@@ -1502,33 +1560,66 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     <p className="text-[12px] sm:text-[13px] text-muted-foreground mt-0.5 leading-snug">
                       {gameState.turnStatus === 'setup' && (
                         <>
-                          <span className="sm:hidden">百搭牌可插任意位置，整理后点底栏确认。</span>
-                          <span className="hidden sm:inline">百搭牌可自由插入手牌任意缝隙，完成后点击确认。</span>
+                          <span className="sm:hidden">
+                            {isEn
+                              ? 'Place any wildcard in any slot, then tap Ready below.'
+                              : '百搭牌可插任意位置，整理后点底栏确认。'}
+                          </span>
+                          <span className="hidden sm:inline">
+                            {isEn
+                              ? 'Place any opening wildcard in any gap, then confirm your hand.'
+                              : '百搭牌可自由插入手牌任意缝隙，完成后点击确认。'}
+                          </span>
                         </>
                       )}
                       {gameState.turnStatus === 'drawing' &&
                         (isMyTurn ? (
                           <>
-                            <span className="sm:hidden">轻触下方黑牌堆或白牌堆摸取暗牌。</span>
-                            <span className="hidden sm:inline">点击右侧黑牌堆或白牌堆摸取一张暗牌。</span>
+                            <span className="sm:hidden">
+                              {isEn
+                                ? 'Tap the Black or White deck below to draw.'
+                                : '轻触下方黑牌堆或白牌堆摸取暗牌。'}
+                            </span>
+                            <span className="hidden sm:inline">
+                              {isEn
+                                ? 'Pick a hidden tile from the Black or White deck on the right.'
+                                : '点击右侧黑牌堆或白牌堆摸取一张暗牌。'}
+                            </span>
                           </>
+                        ) : isEn ? (
+                          'Opponent is choosing a Black or White tile.'
                         ) : (
                           '对手正在选择摸黑牌或白牌。'
                         ))}
                       {gameState.turnStatus === 'guessing' &&
                         (isMyTurn
-                          ? '轻触任意对手的暗牌指认数字。'
-                          : '对手已摸牌，正在推演猜测目标。')}
+                          ? isEn
+                            ? 'Tap any opponent’s hidden tile to call its number.'
+                            : '轻触任意对手的暗牌指认数字。'
+                          : isEn
+                            ? 'Opponent has drawn and is choosing a target.'
+                            : '对手已摸牌，正在推演猜测目标。')}
                       {gameState.turnStatus === 'guessing_again' &&
                         (isMyTurn ? (
                           <>
-                            <span className="sm:hidden">可继续猜暗牌，或在底栏一键收手。</span>
-                            <span className="hidden sm:inline">可继续点对手暗牌连猜，也可立即收手保住新摸的牌。</span>
+                            <span className="sm:hidden">
+                              {isEn
+                                ? 'Tap another hidden tile or tap Pass below.'
+                                : '可继续猜暗牌，或在底栏一键收手。'}
+                            </span>
+                            <span className="hidden sm:inline">
+                              {isEn
+                                ? 'Keep guessing opponent tiles, or pass to protect your newly drawn tile.'
+                                : '可继续点对手暗牌连猜，也可立即收手保住新摸的牌。'}
+                            </span>
                           </>
+                        ) : isEn ? (
+                          'Opponent guessed right and is deciding whether to continue.'
                         ) : (
                           '对手上一轮猜中，正在决定是否追击。'
                         ))}
-                      {gameState.turnStatus === 'ended' && `本局胜者：${gameState.winner}`}
+                      {gameState.turnStatus === 'ended' &&
+                        (isEn ? `Winner: ${gameState.winner}` : `本局胜者：${gameState.winner}`)}
                     </p>
                   </div>
                 </div>
@@ -1540,7 +1631,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       onClick={confirmPrivateSetup}
                       className="hidden sm:inline-flex bg-jade hover:bg-jade/90 text-jade-foreground text-sm h-10 px-4 font-bold rounded-xl"
                     >
-                      确认手牌就绪
+                      {isEn ? 'Confirm Ready' : '确认手牌就绪'}
                     </Button>
                   )}
 
@@ -1549,7 +1640,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       onClick={passTurn}
                       className="hidden sm:inline-flex bg-brass hover:bg-brass/90 text-brass-foreground text-sm h-10 px-4 font-bold rounded-xl shadow-sm"
                     >
-                      收手结束回合
+                      {isEn ? 'Pass & End Turn' : '收手结束回合'}
                     </Button>
                   )}
 
@@ -1575,12 +1666,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                         <div className="flex sm:hidden items-center justify-between gap-2 w-full rounded-xl bg-surface-subtle/75 border border-border/65 px-3 py-1.5 text-[12px] font-display font-semibold tabular-nums text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5 text-foreground">
                             <span aria-hidden="true" className="text-[11px] opacity-80">◆</span>
-                            黑余 <strong>{blackLeft}</strong>
+                            {isEn ? 'Black' : '黑余'} <strong>{blackLeft}</strong>
                           </span>
                           <span aria-hidden="true" className="text-muted-foreground/50">·</span>
                           <span className="inline-flex items-center gap-1.5 text-foreground">
                             <span aria-hidden="true" className="text-[11px] opacity-80">◇</span>
-                            白余 <strong>{whiteLeft}</strong>
+                            {isEn ? 'White' : '白余'} <strong>{whiteLeft}</strong>
                           </span>
                         </div>
                       )}
@@ -1613,11 +1704,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   className="lg:hidden mt-2 pt-2 border-t border-border/50 w-full flex items-center justify-between gap-2 text-left text-[12px] text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <span className="truncate">
-                    <strong className="text-brass font-semibold mr-1.5">最新</strong>
-                    {latestGameLog}
+                    <strong className="text-brass font-semibold mr-1.5">
+                      {isEn ? 'Latest' : '最新'}
+                    </strong>
+                    {translateServerLog(latestGameLog, lang)}
                   </span>
                   <span className="text-jade font-semibold shrink-0 inline-flex items-center gap-0.5">
-                    记录 <ArrowRight className="w-3 h-3" />
+                    {isEn ? 'Log' : '记录'} <ArrowRight className="w-3 h-3" />
                   </span>
                 </button>
               )}
@@ -1640,10 +1733,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             <section className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h3 className="font-display text-sm font-bold text-muted-foreground">
-                  对手牌架（{opponents.length} 人）
+                  {isEn ? `Opponents (${opponents.length})` : `对手牌架（${opponents.length} 人）`}
                 </h3>
                 <span className="text-[11.5px] sm:text-[12px] text-muted-foreground font-medium">
-                  从左到右：小 → 大 · 同号黑 &lt; 白
+                  {isEn ? 'Low → High · Black < White' : '从左到右：小 → 大 · 同号黑 < 白'}
                 </span>
               </div>
 
@@ -1684,19 +1777,24 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                             {opponent.username}
                           </span>
                           {oppEliminated ? (
-                            <span className="text-[12px] font-semibold text-destructive shrink-0">· 已出局</span>
+                            <span className="text-[12px] font-semibold text-destructive shrink-0">
+                              {isEn ? '· Eliminated' : '· 已出局'}
+                            </span>
                           ) : isOppTurn ? (
                             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-jade shrink-0">
                               <span className="w-1.5 h-1.5 rounded-full bg-jade animate-pulse" />
-                              思考中
+                              {isEn ? 'Thinking' : '思考中'}
                             </span>
                           ) : isDeparted ? (
-                            <span className="text-[12px] font-semibold text-brass shrink-0">· 已离线</span>
+                            <span className="text-[12px] font-semibold text-brass shrink-0">
+                              {isEn ? '· Offline' : '· 已离线'}
+                            </span>
                           ) : null}
                         </div>
 
                         <span className="text-[12px] font-display font-semibold text-muted-foreground tabular-nums shrink-0">
-                          暗牌 <strong className="text-foreground">{oppHiddenCount}</strong>/{oppHand.length}
+                          {isEn ? 'Hidden ' : '暗牌 '}
+                          <strong className="text-foreground">{oppHiddenCount}</strong>/{oppHand.length}
                         </span>
                       </div>
 
@@ -1719,9 +1817,15 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                               feedbackState={tileFeedbackMap[card.id] || null}
                               slotNumber={idx + 1}
                               size="md"
-                              ariaLabel={`${opponent.username} 的第 ${idx + 1} 张${card.color === 'black' ? '黑' : '白'}牌${
-                                card.isRevealed ? `，${getCardDisplayValue(card.value)}` : '，暗牌'
-                              }`}
+                              ariaLabel={
+                                isEn
+                                  ? `${opponent.username}'s tile #${idx + 1}, ${card.color}${
+                                      card.isRevealed ? `, ${getCardDisplayValue(card.value)}` : ', hidden'
+                                    }`
+                                  : `${opponent.username} 的第 ${idx + 1} 张${card.color === 'black' ? '黑' : '白'}牌${
+                                      card.isRevealed ? `，${getCardDisplayValue(card.value)}` : '，暗牌'
+                                    }`
+                              }
                               onClick={() => {
                                 if (showGuessAction) {
                                   playTileTap();
@@ -1771,17 +1875,20 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               <div className="flex items-center justify-between mb-3.5">
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-lg bg-jade text-jade-foreground flex items-center justify-center font-display font-bold text-xs">
-                    我
+                    {isEn ? 'Me' : '我'}
                   </span>
                   <h3 className="font-display text-sm font-bold text-foreground">
-                    我的手牌（{playerName}）
+                    {isEn ? `My Hand (${playerName})` : `我的手牌（${playerName}）`}
                   </h3>
                   {isEliminated(playerName!) && (
-                    <span className="text-destructive text-xs font-semibold">· 您已出局（手牌已公开）</span>
+                    <span className="text-destructive text-xs font-semibold">
+                      {isEn ? '· Eliminated (all tiles revealed)' : '· 您已出局（手牌已公开）'}
+                    </span>
                   )}
                 </div>
                 <span className="text-[12px] font-display font-semibold text-muted-foreground tabular-nums">
-                  剩余暗牌 <strong className="text-jade">{myHiddenCount}</strong>/{myHand.length}
+                  {isEn ? 'Hidden ' : '剩余暗牌 '}
+                  <strong className="text-jade">{myHiddenCount}</strong>/{myHand.length}
                 </span>
               </div>
 
@@ -1838,12 +1945,17 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         >
           <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2 px-0.5 min-h-[32px]">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-display font-bold text-foreground shrink-0">我的手牌</span>
+              <span className="text-xs font-display font-bold text-foreground shrink-0">
+                {isEn ? 'My Hand' : '我的手牌'}
+              </span>
               {isEliminated(playerName!) ? (
-                <span className="text-[11px] font-semibold text-destructive shrink-0">已出局</span>
+                <span className="text-[11px] font-semibold text-destructive shrink-0">
+                  {isEn ? 'Eliminated' : '已出局'}
+                </span>
               ) : (
                 <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
-                  暗牌 <strong className="text-jade">{myHiddenCount}</strong>/{myHand.length}
+                  {isEn ? 'Hidden ' : '暗牌 '}
+                  <strong className="text-jade">{myHiddenCount}</strong>/{myHand.length}
                 </span>
               )}
             </div>
@@ -1855,7 +1967,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 onClick={confirmPrivateSetup}
                 className="h-8 px-3 rounded-lg bg-jade hover:bg-jade/90 text-jade-foreground text-xs font-bold shrink-0 shadow-sm active:scale-95 transition-[transform,background-color] duration-150"
               >
-                确认就绪
+                {isEn ? 'Ready' : '确认就绪'}
               </Button>
             ) : isMyTurn && gameState.turnStatus === 'guessing_again' ? (
               <Button
@@ -1864,10 +1976,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 onClick={passTurn}
                 className="h-8 px-3 rounded-lg bg-brass hover:bg-brass/90 text-brass-foreground text-xs font-bold shrink-0 shadow-sm active:scale-95 transition-[transform,background-color] duration-150"
               >
-                收手结束
+                {isEn ? 'Pass Turn' : '收手结束'}
               </Button>
             ) : (
-              <span className="text-[11px] text-muted-foreground truncate">左小右大 · 滑动查看</span>
+              <span className="text-[11px] text-muted-foreground truncate">
+                {isEn ? 'Low → High · Swipe' : '左小右大 · 滑动查看'}
+              </span>
             )}
           </div>
 
@@ -1926,16 +2040,20 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <div className="w-10 h-1 rounded-full bg-border mx-auto mb-3 shrink-0" />
                 <div className="flex items-center justify-between px-1 pb-2.5 mb-2 border-b border-border/70">
                   <div className="min-w-0">
-                    <h3 className="font-display text-base font-bold text-foreground">更多选项</h3>
+                    <h3 className="font-display text-base font-bold text-foreground">
+                      {isEn ? 'More Options' : '更多选项'}
+                    </h3>
                     <p className="text-[12px] text-muted-foreground tabular-nums truncate">
-                      房间 #{roomId} · {isLiveConnected ? '实时已连接' : '正在重连'}
+                      {isEn
+                        ? `Room #${roomId} · ${isLiveConnected ? 'Connected' : 'Reconnecting'}`
+                        : `房间 #${roomId} · ${isLiveConnected ? '实时已连接' : '正在重连'}`}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setMobileMoreOpen(false)}
                     className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle shrink-0"
-                    aria-label="关闭更多菜单"
+                    aria-label={isEn ? 'Close menu' : '关闭更多菜单'}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1952,9 +2070,26 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   >
                     <span className="inline-flex items-center gap-3">
                       <BookOpen className="w-[18px] h-[18px] text-jade shrink-0" strokeWidth={2} />
-                      <span>规则速查</span>
+                      <span>{isEn ? 'Quick Rules' : '规则速查'}</span>
                     </span>
                     <ArrowRight className="w-4 h-4 text-muted-foreground/70" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTileTap();
+                      toggleLang();
+                    }}
+                    className="w-full h-12 px-3.5 rounded-xl flex items-center justify-between gap-3 bg-surface-subtle/55 hover:bg-surface-subtle text-foreground font-semibold text-sm active:scale-[0.99] transition-[background-color,transform] duration-150"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Globe className="w-[18px] h-[18px] text-jade shrink-0" strokeWidth={2} />
+                      <span>{isEn ? 'Language' : '界面语言'}</span>
+                    </span>
+                    <span className="text-xs font-display font-bold px-2 py-0.5 rounded-md bg-jade-soft text-jade border border-jade/30">
+                      {isEn ? 'English → 中文' : '中文 → EN'}
+                    </span>
                   </button>
 
                   <button
@@ -1969,7 +2104,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       ) : (
                         <Volume2 className="w-[18px] h-[18px] text-jade shrink-0" strokeWidth={2} />
                       )}
-                      <span>音效开关</span>
+                      <span>{isEn ? 'Sound Effects' : '音效开关'}</span>
                     </span>
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
@@ -1978,7 +2113,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                           : 'bg-jade-soft text-jade border border-jade/30'
                       }`}
                     >
-                      {soundMuted ? '已静音' : '已开启'}
+                      {isEn ? (soundMuted ? 'Muted' : 'On') : soundMuted ? '已静音' : '已开启'}
                     </span>
                   </button>
 
@@ -1993,10 +2128,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       ) : (
                         <Sun className="w-[18px] h-[18px] text-brass shrink-0" strokeWidth={2} />
                       )}
-                      <span>切换明暗主题</span>
+                      <span>{isEn ? 'Theme' : '切换明暗主题'}</span>
                     </span>
                     <span className="text-xs text-muted-foreground font-medium">
-                      {theme === 'light' ? '当前浅色' : '当前深色'}
+                      {isEn ? (theme === 'light' ? 'Light' : 'Dark') : theme === 'light' ? '当前浅色' : '当前深色'}
                     </span>
                   </button>
 
@@ -2013,10 +2148,16 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   >
                     <span className="inline-flex items-center gap-3">
                       <Flag className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} />
-                      <span>认输</span>
+                      <span>{isEn ? 'Surrender' : '认输'}</span>
                     </span>
                     <span className="text-xs opacity-80">
-                      {isEliminated(playerName!) ? '已出局' : '需二次确认'}
+                      {isEliminated(playerName!)
+                        ? isEn
+                          ? 'Eliminated'
+                          : '已出局'
+                        : isEn
+                          ? 'Confirm first'
+                          : '需二次确认'}
                     </span>
                   </button>
 
@@ -2030,7 +2171,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   >
                     <span className="inline-flex items-center gap-3">
                       <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} />
-                      <span>退出房间</span>
+                      <span>{isEn ? 'Leave Room' : '退出房间'}</span>
                     </span>
                   </button>
                 </div>
@@ -2056,12 +2197,14 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               >
                 <div className="w-10 h-1 rounded-full bg-border mx-auto mb-3 shrink-0" />
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-display text-base font-bold text-foreground">动态与聊天</h3>
+                  <h3 className="font-display text-base font-bold text-foreground">
+                    {isEn ? 'Logs & Chat' : '动态与聊天'}
+                  </h3>
                   <button
                     type="button"
                     onClick={() => setMobileChatOpen(false)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle"
-                    aria-label="关闭动态与聊天"
+                    aria-label={isEn ? 'Close logs & chat' : '关闭动态与聊天'}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -2095,14 +2238,28 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
                   <div className="min-w-0">
                     <h3 className="font-display text-[16px] sm:text-lg font-bold text-foreground truncate">
-                      指认 {guessTarget.username} 的第 {guessTarget.cardIndex + 1} 张牌
+                      {isEn
+                        ? `Guess ${guessTarget.username}’s Tile #${guessTarget.cardIndex + 1}`
+                        : `指认 ${guessTarget.username} 的第 ${guessTarget.cardIndex + 1} 张牌`}
                     </h3>
                     <p className="text-[12px] sm:text-[13px] text-muted-foreground mt-0.5">
-                      目标颜色：
-                      <strong className="text-foreground">
-                        {guessTarget.color === 'black' ? '黑牌' : '白牌'}
-                      </strong>
-                      {' · 选择 0-11 或百搭（-）'}
+                      {isEn ? (
+                        <>
+                          Target:{' '}
+                          <strong className="text-foreground">
+                            {guessTarget.color === 'black' ? 'Black' : 'White'}
+                          </strong>
+                          {' · Pick 0–11 or Wildcard (-)'}
+                        </>
+                      ) : (
+                        <>
+                          目标颜色：
+                          <strong className="text-foreground">
+                            {guessTarget.color === 'black' ? '黑牌' : '白牌'}
+                          </strong>
+                          {' · 选择 0-11 或百搭（-）'}
+                        </>
+                      )}
                     </p>
                   </div>
                   <button
@@ -2112,7 +2269,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                       setGuessValue('');
                     }}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle shrink-0"
-                    aria-label="关闭猜牌面板"
+                    aria-label={isEn ? 'Close guess sheet' : '关闭猜牌面板'}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -2121,7 +2278,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 {turnSeconds >= 30 && (
                   <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 bg-brass-soft border border-brass/40 rounded-xl text-[12px] sm:text-[13px] font-semibold text-brass flex items-center justify-center gap-1.5 tabular-nums">
                     <Clock className="w-4 h-4 shrink-0" />
-                    <span>已思考超过 {Math.floor(turnSeconds / 30) * 30} 秒，请尽快选择</span>
+                    <span>
+                      {isEn
+                        ? `Over ${Math.floor(turnSeconds / 30) * 30}s elapsed — please choose soon`
+                        : `已思考超过 ${Math.floor(turnSeconds / 30) * 30} 秒，请尽快选择`}
+                    </span>
                   </div>
                 )}
 
@@ -2185,7 +2346,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     }`}
                   >
                     <span>-</span>
-                    <span>任意百搭牌</span>
+                    <span>{isEn ? 'Wildcard Joker' : '任意百搭牌'}</span>
                   </button>
                 </div>
 
@@ -2198,14 +2359,20 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     variant="outline"
                     className="flex-1 h-11 sm:h-12 rounded-xl"
                   >
-                    取消
+                    {isEn ? 'Cancel' : '取消'}
                   </Button>
                   <Button
                     onClick={submitGuess}
                     disabled={guessValue === ''}
                     className="flex-[1.6] h-11 sm:h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm"
                   >
-                    {guessValue === '' ? '请选择数字' : `确认猜测 [${guessValue}]`}
+                    {guessValue === ''
+                      ? isEn
+                        ? 'Select a Value'
+                        : '请选择数字'
+                      : isEn
+                        ? `Confirm [${guessValue}]`
+                        : `确认猜测 [${guessValue}]`}
                   </Button>
                 </div>
               </motion.div>
@@ -2232,10 +2399,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/70">
                   <h3 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
                     <Trophy className="w-5 h-5 text-brass" />
-                    本局击杀榜
+                    {isEn ? 'Match Guess Leaderboard' : '本局击杀榜'}
                   </h3>
                   <button
-                    aria-label="关闭击杀榜"
+                    aria-label={isEn ? 'Close leaderboard' : '关闭击杀榜'}
                     onClick={() => setKillBoardOpen(false)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle"
                   >
@@ -2269,13 +2436,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                             {username}
                           </span>
                           <span className="text-[12.5px] shrink-0">
-                            <b className="text-jade">猜中 {stat.correct}</b>
+                            <b className="text-jade">{isEn ? `Hit ${stat.correct}` : `猜中 ${stat.correct}`}</b>
                             <span className="text-muted-foreground/50 mx-1.5">·</span>
-                            <b className="text-destructive">猜错 {stat.wrong}</b>
+                            <b className="text-destructive">{isEn ? `Miss ${stat.wrong}` : `猜错 ${stat.wrong}`}</b>
                             {accuracy !== null && (
                               <>
                                 <span className="text-muted-foreground/50 mx-1.5">·</span>
-                                <b className="text-brass">命中 {accuracy}%</b>
+                                <b className="text-brass">{isEn ? `${accuracy}%` : `命中 ${accuracy}%`}</b>
                               </>
                             )}
                           </span>
@@ -2307,10 +2474,10 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <div className="flex items-center justify-between pb-3 border-b border-border/70">
                   <h3 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-jade" />
-                    达芬奇密码规则速查
+                    {isEn ? 'Da Vinci Code Quick Rules' : '达芬奇密码规则速查'}
                   </h3>
                   <button
-                    aria-label="关闭规则"
+                    aria-label={isEn ? 'Close rules' : '关闭规则'}
                     onClick={() => setRulesOpen(false)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-subtle"
                   >
@@ -2318,22 +2485,46 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </button>
                 </div>
                 <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-                  <p>
-                    <strong className="text-foreground">1. 排列顺序：</strong>
-                    所有手牌按数值从小到大（0-11）由左至右排列；同数字时，<strong className="text-foreground">黑牌一定在白牌左侧</strong>。
-                  </p>
-                  <p>
-                    <strong className="text-foreground">2. 百搭牌（-）：</strong>
-                    黑白各 1 张，可插在手牌任意位置，不遵守升序规则。
-                  </p>
-                  <p>
-                    <strong className="text-foreground">3. 回合流程：</strong>
-                    先摸 1 张黑牌或白牌，再点击对手暗牌猜数。猜中可继续猜或收手结束回合；猜错必须公开本轮刚摸的牌。
-                  </p>
-                  <p>
-                    <strong className="text-foreground">4. 胜负判定：</strong>
-                    手牌全部被公开者出局，最后保有暗牌的玩家获胜。
-                  </p>
+                  {isEn ? (
+                    <>
+                      <p>
+                        <strong className="text-foreground">1. Sorting Order: </strong>
+                        Tiles 0–11 sort strictly ascending left to right. On ties,{' '}
+                        <strong className="text-foreground">Black always sits left of White</strong>.
+                      </p>
+                      <p>
+                        <strong className="text-foreground">2. Wildcards (-): </strong>
+                        One Black and one White wildcard can be inserted into any gap, breaking normal order.
+                      </p>
+                      <p>
+                        <strong className="text-foreground">3. Turn Flow: </strong>
+                        Draw 1 Black or White tile, then tap an opponent’s hidden tile to guess. Hit to chain or pass; miss and your newly drawn tile is revealed.
+                      </p>
+                      <p>
+                        <strong className="text-foreground">4. Victory: </strong>
+                        Revealing all tiles eliminates a player. The last survivor holding a hidden tile wins.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        <strong className="text-foreground">1. 排列顺序：</strong>
+                        所有手牌按数值从小到大（0-11）由左至右排列；同数字时，<strong className="text-foreground">黑牌一定在白牌左侧</strong>。
+                      </p>
+                      <p>
+                        <strong className="text-foreground">2. 百搭牌（-）：</strong>
+                        黑白各 1 张，可插在手牌任意位置，不遵守升序规则。
+                      </p>
+                      <p>
+                        <strong className="text-foreground">3. 回合流程：</strong>
+                        先摸 1 张黑牌或白牌，再点击对手暗牌猜数。猜中可继续猜或收手结束回合；猜错必须公开本轮刚摸的牌。
+                      </p>
+                      <p>
+                        <strong className="text-foreground">4. 胜负判定：</strong>
+                        手牌全部被公开者出局，最后保有暗牌的玩家获胜。
+                      </p>
+                    </>
+                  )}
                 </div>
               </motion.div>
             </div>
@@ -2358,10 +2549,14 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1" />
                 <div className="flex items-center gap-2.5 text-brass">
                   <Flag className="w-5 h-5 shrink-0" strokeWidth={2.2} />
-                  <h3 className="font-display text-lg font-bold text-foreground">确认认输？</h3>
+                  <h3 className="font-display text-lg font-bold text-foreground">
+                    {isEn ? 'Confirm Surrender?' : '确认认输？'}
+                  </h3>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  认输后您的所有手牌将被立即公开并判定本局出局，您仍可留在牌桌观战至结束。
+                  {isEn
+                    ? 'All of your tiles will be revealed immediately and you will be eliminated from this match. You may still stay to spectate.'
+                    : '认输后您的所有手牌将被立即公开并判定本局出局，您仍可留在牌桌观战至结束。'}
                 </p>
                 <div className="flex gap-3 pt-1">
                   <Button
@@ -2369,13 +2564,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     variant="outline"
                     className="flex-1 h-11 rounded-xl"
                   >
-                    取消
+                    {isEn ? 'Cancel' : '取消'}
                   </Button>
                   <Button
                     onClick={handleSurrender}
                     className="flex-1 h-11 bg-brass hover:bg-brass/90 text-brass-foreground font-bold rounded-xl"
                   >
-                    确认认输
+                    {isEn ? 'Surrender' : '确认认输'}
                   </Button>
                 </div>
               </motion.div>
@@ -2412,19 +2607,29 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
                 <div className="relative z-10">
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-                    {gameState.winner === playerName ? '恭喜您获得最终胜利！' : '对局已结束'}
+                    {isEn
+                      ? gameState.winner === playerName
+                        ? 'Victory! You Cracked the Code!'
+                        : 'Match Over'
+                      : gameState.winner === playerName
+                        ? '恭喜您获得最终胜利！'
+                        : '对局已结束'}
                   </h3>
                   <p className="text-muted-foreground text-sm mt-1">
-                    {gameState.winner === playerName
-                      ? '您成功守住暗牌并击败所有对手，独占鳌头'
-                      : `本局获胜者：${gameState.winner || '未知'}`}
+                    {isEn
+                      ? gameState.winner === playerName
+                        ? 'You outlasted every opponent and kept your hidden tiles intact.'
+                        : `Winner: ${gameState.winner || 'Unknown'}`
+                      : gameState.winner === playerName
+                        ? '您成功守住暗牌并击败所有对手，独占鳌头'
+                        : `本局获胜者：${gameState.winner || '未知'}`}
                   </p>
                 </div>
 
                 {/* All Players Final Hands (staggered 3D flip reveal) */}
                 <div className="relative z-10 baize-felt p-3.5 rounded-2xl text-[13px] text-left space-y-2.5">
                   <div className="font-bold text-foreground border-b border-border/60 pb-2">
-                    全员底牌揭晓
+                    {isEn ? 'All Final Hands Revealed' : '全员底牌揭晓'}
                   </div>
                   <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
                     {Object.entries(gameState.hands).map(([uname, hand]) => {
@@ -2437,7 +2642,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                           <div className="font-bold text-foreground flex items-center justify-between">
                             <span>{uname}</span>
                             {isWinnerPlayer && (
-                              <span className="text-brass font-bold text-xs">获胜</span>
+                              <span className="text-brass font-bold text-xs">
+                                {isEn ? 'Winner' : '获胜'}
+                              </span>
                             )}
                           </div>
                           <div className="flex flex-wrap gap-1.5">
@@ -2462,7 +2669,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
                 {/* Final Kill Statistics with Hit Rate % */}
                 <div className="relative z-10 bg-brass-soft/45 p-3.5 rounded-2xl border border-brass/30 text-[13px] text-left space-y-2 tabular-nums">
-                  <div className="font-bold text-brass border-b border-brass/25 pb-2">本局击杀统计</div>
+                  <div className="font-bold text-brass border-b border-brass/25 pb-2">
+                    {isEn ? 'Match Guess Stats' : '本局击杀统计'}
+                  </div>
                   <div className="space-y-1.5">
                     {Object.entries(
                       gameState.killStats ||
@@ -2484,9 +2693,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                               {index + 1}. {uname}
                             </span>
                             <span className="text-[12.5px] shrink-0">
-                              <b className="text-jade">猜中 {stat.correct}</b>
+                              <b className="text-jade">{isEn ? `Hit ${stat.correct}` : `猜中 ${stat.correct}`}</b>
                               <span className="text-muted-foreground/50 mx-1.5">·</span>
-                              <b className="text-destructive">猜错 {stat.wrong}</b>
+                              <b className="text-destructive">{isEn ? `Miss ${stat.wrong}` : `猜错 ${stat.wrong}`}</b>
                               {accuracy !== null && (
                                 <>
                                   <span className="text-muted-foreground/50 mx-1.5">·</span>
@@ -2507,7 +2716,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   }}
                   className="relative z-10 w-full h-12 bg-brass hover:bg-brass/90 text-brass-foreground font-bold text-sm sm:text-base rounded-xl shadow-sm"
                 >
-                  返回房间准备下一局
+                  {isEn ? 'Return to Waiting Room' : '返回房间准备下一局'}
                 </Button>
               </motion.div>
             </div>
@@ -2535,22 +2744,22 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               onClick={handleLeaveRoom}
               variant="outline"
               size="icon"
-              aria-label="返回大厅并离开房间"
+              aria-label={isEn ? 'Leave room and return to lobby' : '返回大厅并离开房间'}
               className="h-9 w-9 sm:w-auto sm:px-3 rounded-xl shrink-0"
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" strokeWidth={2} />
-              <span className="hidden sm:inline text-[13px]">离开</span>
+              <span className="hidden sm:inline text-[13px]">{isEn ? 'Leave' : '离开'}</span>
             </Button>
 
             <div className="min-w-0 flex items-center gap-2">
               <h1 className="font-display text-base sm:text-xl font-bold text-foreground truncate tracking-tight">
-                {room?.name || '对局房间'}
+                {room?.name || (isEn ? 'Game Room' : '对局房间')}
               </h1>
               <button
                 type="button"
                 onClick={handleCopyRoomId}
                 className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 bg-surface-subtle hover:bg-accent text-muted-foreground hover:text-foreground text-[13px] rounded-lg font-display font-semibold tabular-nums border border-border transition-colors shrink-0"
-                title="点击复制房间号"
+                title={isEn ? 'Copy room code' : '点击复制房间号'}
               >
                 <span>#{roomId}</span>
                 {copiedRoomId ? (
@@ -2565,7 +2774,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums mr-1">
               <Users className="w-4 h-4" />
               <strong className="text-foreground">{players.length}</strong>/{room?.maxPlayers || 4}
@@ -2573,10 +2782,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
             {userStats && (
               <div className="hidden md:flex items-center gap-1.5 bg-surface-subtle border border-border px-3 py-1 rounded-xl text-[13px] tabular-nums">
-                <span className="text-foreground/85 font-semibold">{userStats.totalGames}场</span>
+                <span className="text-foreground/85 font-semibold">
+                  {isEn ? `${userStats.totalGames}G` : `${userStats.totalGames}场`}
+                </span>
                 <span className="text-muted-foreground/50">·</span>
                 <span className="text-brass font-bold">
-                  胜率{' '}
+                  {isEn ? 'WR ' : '胜率 '}
                   {userStats.totalGames > 0
                     ? Math.round((userStats.totalWins / userStats.totalGames) * 100)
                     : 0}
@@ -2585,13 +2796,15 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               </div>
             )}
 
+            <LanguageToggleButton compact />
+
             <Button
               onClick={handleToggleSound}
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl"
-              title={soundMuted ? '开启音效' : '静音音效'}
-              aria-label={soundMuted ? '开启音效' : '静音音效'}
+              title={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '静音音效'}
+              aria-label={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '静音音效'}
               aria-pressed={soundMuted}
             >
               {soundMuted ? (
@@ -2606,8 +2819,8 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl"
-              title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
-              aria-label="切换明暗主题"
+              title={isEn ? (theme === 'light' ? 'Dark Mode' : 'Light Mode') : theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+              aria-label={isEn ? 'Toggle theme' : '切换明暗主题'}
             >
               {theme === 'light' ? (
                 <Moon className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
@@ -2622,7 +2835,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 className="hidden sm:inline-flex bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-[13px] h-9 px-4 rounded-xl shadow-sm"
               >
                 <Play className="w-3.5 h-3.5 mr-1.5 fill-current" />
-                开始对局
+                {isEn ? 'Start Match' : '开始对局'}
               </Button>
             )}
           </div>
@@ -2646,7 +2859,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </span>
                 </div>
                 <p className="text-[11.5px] text-muted-foreground mt-0.5">
-                  满 2 人后房主即可开赛
+                  {isEn ? 'Host can start with 2+ players' : '满 2 人后房主即可开赛'}
                 </p>
               </div>
               <Button
@@ -2661,12 +2874,12 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 {copiedRoomId ? (
                   <>
                     <Check className="w-4 h-4 mr-1" />
-                    已复制
+                    {isEn ? 'Copied' : '已复制'}
                   </>
                 ) : (
                   <>
                     <Copy className="w-4 h-4 mr-1" />
-                    复制房号
+                    {isEn ? 'Copy Code' : '复制房号'}
                   </>
                 )}
               </Button>
@@ -2675,10 +2888,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             <div className="hidden sm:flex flex-row items-end justify-between gap-3">
               <div>
                 <h2 className="font-display text-3xl font-bold text-foreground tracking-tight">
-                  等待玩家入座
+                  {isEn ? 'Waiting for Players' : '等待玩家入座'}
                 </h2>
                 <p className="text-muted-foreground text-sm mt-1">
-                  分享房间号 <strong className="font-display text-foreground">#{roomId}</strong>，满 2 人后房主即可开赛（当前 {players.length}/{room?.maxPlayers || 4} 人）
+                  {isEn ? (
+                    <>
+                      Share room code <strong className="font-display text-foreground">#{roomId}</strong> — host can start once 2+ players join ({players.length}/{room?.maxPlayers || 4})
+                    </>
+                  ) : (
+                    <>
+                      分享房间号 <strong className="font-display text-foreground">#{roomId}</strong>，满 2 人后房主即可开赛（当前 {players.length}/{room?.maxPlayers || 4} 人）
+                    </>
+                  )}
                 </p>
               </div>
               <Button
@@ -2691,19 +2912,19 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 {copiedRoomId ? (
                   <>
                     <Check className="w-3.5 h-3.5 mr-1.5 text-jade" />
-                    已复制房间号
+                    {isEn ? 'Code Copied' : '已复制房间号'}
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 mr-1.5" />
-                    复制房间号
+                    {isEn ? 'Copy Code' : '复制房间号'}
                   </>
                 )}
               </Button>
             </div>
 
             <h2 className="sm:hidden font-display text-lg font-bold text-foreground tracking-tight -mb-1.5">
-              等待玩家入座
+              {isEn ? 'Waiting for Players' : '等待玩家入座'}
             </h2>
 
             {/* Last Game Result Banner */}
@@ -2715,13 +2936,15 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </div>
                   <div>
                     <div className="text-sm font-bold text-foreground">
-                      上一局胜者：
+                      {isEn ? 'Last Match Winner:' : '上一局胜者：'}
                       <span className="text-brass font-display font-bold text-base ml-1">
                         {gameState.winner}
                       </span>
                     </div>
                     <p className="text-[13px] text-muted-foreground mt-0.5">
-                      战绩已自动记录，全员就位即可开启下一局
+                      {isEn
+                        ? 'Stats recorded — ready for the next round anytime.'
+                        : '战绩已自动记录，全员就位即可开启下一局'}
                     </p>
                   </div>
                 </div>
@@ -2769,7 +2992,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     {player?.isHost && (
                       <span
                         className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-brass-soft text-brass p-1 sm:p-1.5 rounded-lg border border-brass/40 shadow-[0_0_14px_-2px_hsl(var(--brass)/0.55)]"
-                        title="房主"
+                        title={isEn ? 'Host' : '房主'}
                       >
                         <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
                       </span>
@@ -2786,11 +3009,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                     </div>
 
                     <span className="font-bold text-[13px] sm:text-sm truncate max-w-full block">
-                      {isEmpty ? '空位等待中' : player.username}
+                      {isEmpty ? (isEn ? 'Open Seat' : '空位等待中') : player.username}
                     </span>
 
                     {!isEmpty && (
-                      <span className="text-[11px] sm:text-[12px] text-jade mt-0.5 font-semibold">已入座</span>
+                      <span className="text-[11px] sm:text-[12px] text-jade mt-0.5 font-semibold">
+                        {isEn ? 'Seated' : '已入座'}
+                      </span>
                     )}
                   </motion.div>
                 );
@@ -2805,22 +3030,22 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 text-[11px] font-display font-bold text-brass uppercase tracking-wide mb-0.5">
-                  <span>开局小贴士</span>
+                  <span>{isEn ? 'Table Tip' : '开局小贴士'}</span>
                   <span className="text-muted-foreground font-normal tabular-nums">
-                    {activeTipIndex + 1}/{LOBBY_TIPS.length}
+                    {activeTipIndex + 1}/{lobbyTips.length}
                   </span>
                 </div>
                 <div className="min-h-[2.25rem] sm:min-h-[1.35rem] flex items-center overflow-hidden">
                   <AnimatePresence mode="wait">
                     <motion.p
-                      key={activeTipIndex}
+                      key={`${lang}-${activeTipIndex}`}
                       initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
                       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                       className="text-[12.5px] sm:text-[13px] text-foreground/85 leading-snug"
                     >
-                      {LOBBY_TIPS[activeTipIndex]}
+                      {lobbyTips[activeTipIndex]}
                     </motion.p>
                   </AnimatePresence>
                 </div>
@@ -2830,18 +3055,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                 <button
                   type="button"
                   onClick={() =>
-                    setActiveTipIndex((prev) => (prev - 1 + LOBBY_TIPS.length) % LOBBY_TIPS.length)
+                    setActiveTipIndex((prev) => (prev - 1 + lobbyTips.length) % lobbyTips.length)
                   }
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/70 transition-colors"
-                  aria-label="上一条小贴士"
+                  aria-label={isEn ? 'Previous tip' : '上一条小贴士'}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTipIndex((prev) => (prev + 1) % LOBBY_TIPS.length)}
+                  onClick={() => setActiveTipIndex((prev) => (prev + 1) % lobbyTips.length)}
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/70 transition-colors"
-                  aria-label="下一条小贴士"
+                  aria-label={isEn ? 'Next tip' : '下一条小贴士'}
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -2851,7 +3076,9 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             {/* Recent Room Logs */}
             {gameState?.logs && gameState.logs.length > 0 && (
               <div className="bg-surface-subtle/75 border border-border rounded-2xl p-4 text-left">
-                <div className="text-[13px] font-bold text-foreground mb-2">房间动态</div>
+                <div className="text-[13px] font-bold text-foreground mb-2">
+                  {isEn ? 'Room Activity' : '房间动态'}
+                </div>
                 <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 scrollbar-thin">
                   {gameState.logs.slice(-4).map((log, i) => (
                     <LogEntryCard key={i} log={log} />
@@ -2863,7 +3090,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             {/* Waiting Room Chat */}
             <div className="bg-surface-subtle/75 border border-border rounded-2xl p-3 sm:p-4 text-left">
               <div className="text-[13px] font-bold text-foreground mb-2 pb-2 border-b border-border/70">
-                房间聊天
+                {isEn ? 'Room Chat' : '房间聊天'}
               </div>
               <div
                 ref={waitingChatRef}
@@ -2872,7 +3099,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               >
                 {(gameState?.chat || []).length === 0 ? (
                   <p className="text-center text-[13px] text-muted-foreground py-10">
-                    还没有消息，先和同桌打个招呼吧
+                    {isEn ? 'No messages yet — say hello to the table!' : '还没有消息，先和同桌打个招呼吧'}
                   </p>
                 ) : (
                   (gameState?.chat || []).map((chat, idx) => (
@@ -2901,17 +3128,17 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
               <form onSubmit={sendChatMessage} className="flex gap-2 mt-3">
                 <Input
                   type="text"
-                  placeholder="发送消息..."
+                  placeholder={isEn ? 'Type a message...' : '发送消息...'}
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   maxLength={500}
-                  aria-label="房间聊天消息"
+                  aria-label={isEn ? 'Room chat message' : '房间聊天消息'}
                   className="bg-surface h-10 rounded-xl"
                 />
                 <Button
                   type="submit"
                   size="icon"
-                  aria-label="发送消息"
+                  aria-label={isEn ? 'Send message' : '发送消息'}
                   className="bg-jade hover:bg-jade/90 text-jade-foreground rounded-xl h-10 w-10 shrink-0"
                 >
                   <Send className="w-4 h-4" strokeWidth={2.2} />
@@ -2931,7 +3158,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             className="w-full h-12 bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-base rounded-xl shadow-sm"
           >
             <Play className="w-4 h-4 mr-1.5 fill-current" />
-            {players.length >= 2 ? `开始对局（${players.length} 人）` : '等待至少 2 名玩家入座'}
+            {isEn
+              ? players.length >= 2
+                ? `Start Match (${players.length} Players)`
+                : 'Waiting for 2+ Players'
+              : players.length >= 2
+                ? `开始对局（${players.length} 人）`
+                : '等待至少 2 名玩家入座'}
           </Button>
         </div>
       )}

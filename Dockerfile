@@ -3,11 +3,15 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG NEXT_PUBLIC_SITE_URL=https://davinci.brandonng.cc
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 RUN npm run build
 
 FROM node:22.23.4-bookworm AS runner
+ARG NEXT_PUBLIC_SITE_URL=https://davinci.brandonng.cc
 ENV NODE_ENV=production
 ENV PORT=60824
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 WORKDIR /app
 
 COPY package*.json ./

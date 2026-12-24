@@ -25,7 +25,7 @@ test('管理员可以读取监控并打开管理台', async ({ page }) => {
   await page.context().addCookies([{ name: 'davinci_session', value: token!, domain: '127.0.0.1', path: '/', httpOnly: true }]);
   await page.addInitScript((user) => sessionStorage.setItem('davinci_user', JSON.stringify(user)), body.user);
   await page.goto('/admin');
-  await expect(page.getByText('系统监控')).toBeVisible();
+  await expect(page.getByText(/System Monitoring|系统监控/)).toBeVisible();
   const monitoring = await api.get('/api/admin/monitoring', { headers: { Cookie: `davinci_session=${token}` } });
   expect([200, 503]).toContain(monitoring.status());
 });

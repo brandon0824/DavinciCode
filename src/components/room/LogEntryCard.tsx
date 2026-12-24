@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { CheckCircle2, XCircle, Trophy, Sparkles, Layers, Info, type LucideIcon } from 'lucide-react';
+import { translateServerLog, useLanguage } from '@/lib/i18n';
 
 type LogKind = 'hit' | 'miss' | 'victory' | 'joker' | 'draw' | 'system';
 
@@ -13,12 +14,14 @@ interface LogMeta {
   Icon: LucideIcon;
 }
 
-function classifyLog(text: string): LogMeta {
+function classifyLog(rawText: string): LogMeta {
   if (
-    text.includes('胜利') ||
-    text.includes('获胜') ||
-    text.includes('结算') ||
-    text.includes('击败了所有对手')
+    rawText.includes('胜利') ||
+    rawText.includes('获胜') ||
+    rawText.includes('结算') ||
+    rawText.includes('击败了所有对手') ||
+    rawText.includes('wins the match') ||
+    rawText.includes('winning the match')
   ) {
     return {
       kind: 'victory',
@@ -28,7 +31,7 @@ function classifyLog(text: string): LogMeta {
       Icon: Trophy,
     };
   }
-  if (text.includes('猜对') || text.includes('猜中')) {
+  if (rawText.includes('猜对') || rawText.includes('猜中') || rawText.includes('correctly')) {
     return {
       kind: 'hit',
       borderClass: 'border-l-jade',
@@ -38,10 +41,13 @@ function classifyLog(text: string): LogMeta {
     };
   }
   if (
-    text.includes('猜错') ||
-    text.includes('必须公开') ||
-    text.includes('认输') ||
-    text.includes('出局')
+    rawText.includes('猜错') ||
+    rawText.includes('必须公开') ||
+    rawText.includes('认输') ||
+    rawText.includes('出局') ||
+    rawText.includes('missed') ||
+    rawText.includes('surrendered') ||
+    rawText.includes('must reveal')
   ) {
     return {
       kind: 'miss',
@@ -51,7 +57,13 @@ function classifyLog(text: string): LogMeta {
       Icon: XCircle,
     };
   }
-  if (text.includes('百搭') || text.includes('任意') || text.includes('【-】') || text.includes('[-]')) {
+  if (
+    rawText.includes('百搭') ||
+    rawText.includes('任意') ||
+    rawText.includes('【-】') ||
+    rawText.includes('[-]') ||
+    rawText.includes('Wildcard')
+  ) {
     return {
       kind: 'joker',
       borderClass: 'border-l-brass',
@@ -60,7 +72,7 @@ function classifyLog(text: string): LogMeta {
       Icon: Sparkles,
     };
   }
-  if (text.includes('摸了')) {
+  if (rawText.includes('摸了') || rawText.includes('drew a')) {
     return {
       kind: 'draw',
       borderClass: 'border-l-muted-foreground/50',
@@ -79,14 +91,20 @@ function classifyLog(text: string): LogMeta {
 }
 
 const TOKEN_REGEX =
-  /(【-】|\[-\]|任意百搭牌|百搭牌|黑色牌|白色牌|黑色|白色|黑\s*(?:1[01]|[0-9]|-)|白\s*(?:1[01]|[0-9]|-)|\[(?:1[01]|[0-9])\])/g;
+  /(Wildcard \[-\]|【-】|\[-\]|任意百搭牌|百搭牌|黑色牌|白色牌|黑色|白色|Black tile|White tile|Black|White|黑\s*(?:1[01]|[0-9]|-)|白\s*(?:1[01]|[0-9]|-)|\[(?:1[01]|[0-9])\])/g;
 
 function renderHighlightedText(text: string): React.ReactNode[] {
   const parts = text.split(TOKEN_REGEX);
   return parts.map((part, idx) => {
     if (!part) return null;
 
-    if (part === '【-】' || part === '[-]' || part === '任意百搭牌' || part === '百搭牌') {
+    if (
+      part === '【-】' ||
+      part === '[-]' ||
+      part === '任意百搭牌' ||
+      part === '百搭牌' ||
+      part === 'Wildcard [-]'
+    ) {
       return (
         <span
           key={idx}
@@ -97,26 +115,38 @@ function renderHighlightedText(text: string): React.ReactNode[] {
       );
     }
 
-    if (part === '黑色牌' || part === '黑色' || /^黑\s*(?:1[01]|[0-9]|-)$/.test(part)) {
+    if (
+      part === '黑色牌' ||
+      part === '黑色' ||
+      part === 'Black tile' ||
+      part === 'Black' ||
+      /^黑\s*(?:1[01]|[0-9]|-)$/.test(part)
+    ) {
       return (
         <span
           key={idx}
           className="inline-flex items-center gap-0.5 px-1.5 py-px mx-0.5 rounded-md text-[12px] font-display font-bold bg-[#1c252f] text-[#f4f4ee] border border-[#445464]/70 align-baseline leading-snug tabular-nums"
         >
           <span aria-hidden="true" className="text-[9px] opacity-80">◆</span>
-          <span>{part.replace(/\s+/g, '')}</span>
+          <span>{part.startsWith('黑') ? part.replace(/\s+/g, '') : part}</span>
         </span>
       );
     }
 
-    if (part === '白色牌' || part === '白色' || /^白\s*(?:1[01]|[0-9]|-)$/.test(part)) {
+    if (
+      part === '白色牌' ||
+      part === '白色' ||
+      part === 'White tile' ||
+      part === 'White' ||
+      /^白\s*(?:1[01]|[0-9]|-)$/.test(part)
+    ) {
       return (
         <span
           key={idx}
           className="inline-flex items-center gap-0.5 px-1.5 py-px mx-0.5 rounded-md text-[12px] font-display font-bold bg-[#f6f4ed] text-[#17212b] border border-[#bfb8a8] align-baseline leading-snug tabular-nums"
         >
           <span aria-hidden="true" className="text-[9px] opacity-75">◇</span>
-          <span>{part.replace(/\s+/g, '')}</span>
+          <span>{part.startsWith('白') ? part.replace(/\s+/g, '') : part}</span>
         </span>
       );
     }
@@ -141,10 +171,12 @@ export interface LogEntryCardProps {
 }
 
 /**
- * Structured micro-card for rendering game chronicle entries with color + icon dual coding
- * and inline highlighted tile tokens.
+ * Structured micro-card for rendering game chronicle entries with color + icon dual coding,
+ * bilingual live log translation, and inline highlighted tile tokens.
  */
 export function LogEntryCard({ log }: LogEntryCardProps) {
+  const { lang } = useLanguage();
+  const displayLog = translateServerLog(log, lang);
   const { borderClass, bgClass, iconClass, Icon } = classifyLog(log);
 
   return (
@@ -152,7 +184,7 @@ export function LogEntryCard({ log }: LogEntryCardProps) {
       className={`flex items-start gap-2.5 text-[13px] leading-relaxed text-foreground/90 border-l-[3px] ${borderClass} ${bgClass} px-3 py-2 rounded-r-xl tabular-nums`}
     >
       <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconClass}`} strokeWidth={2.2} />
-      <p className="min-w-0 break-words flex-1">{renderHighlightedText(log)}</p>
+      <p className="min-w-0 break-words flex-1">{renderHighlightedText(displayLog)}</p>
     </div>
   );
 }
