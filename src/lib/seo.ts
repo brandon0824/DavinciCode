@@ -206,7 +206,9 @@ export function buildHomeJsonLd() {
       url: `${siteUrl}/`,
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/icon.svg`,
+        url: `${siteUrl}/icon-512x512.png`,
+        width: 512,
+        height: 512,
       },
     },
     {
