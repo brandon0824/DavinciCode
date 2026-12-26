@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { getCardDisplayValue } from '@/lib/gameLogic';
-import { useLanguage } from '@/lib/i18n';
+import { type Locale, useLanguage } from '@/lib/i18n';
 
 export interface GameTileProps {
   color: 'black' | 'white';
@@ -32,6 +32,8 @@ export interface GameTileProps {
   feedbackState?: 'hit' | 'miss' | null;
   /** Enable Framer Motion layout position transitions. */
   enableLayout?: boolean;
+  /** Optional locale override for statically localized pages (e.g. /zh/*). */
+  forcedLocale?: Locale;
 }
 
 const SIZE_CLASSES: Record<
@@ -104,10 +106,12 @@ export function GameTile({
   revealDelay = 0,
   feedbackState = null,
   enableLayout = false,
+  forcedLocale,
 }: GameTileProps) {
   const styles = SIZE_CLASSES[size];
   const shouldReduceMotion = useReducedMotion();
-  const { isEn } = useLanguage();
+  const { isEn: contextIsEn } = useLanguage();
+  const isEn = forcedLocale ? forcedLocale === 'en' : contextIsEn;
   const isFaceVisible = isOwn || revealed;
   const isJoker = value === -1;
   const displayValue = typeof value === 'number' ? getCardDisplayValue(value) : '';

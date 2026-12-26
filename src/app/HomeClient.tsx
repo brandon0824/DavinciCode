@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { validateUsername, validateRoomName } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
 import { isSoundMuted, toggleSoundMuted, playTileTap } from '@/lib/soundEffects';
@@ -67,6 +67,7 @@ export default function HomePage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const { lang, isEn } = useLanguage();
+  const guidePrefix = isEn ? '' : '/zh';
   const faqItems = isEn ? CORE_FAQ_ITEMS_EN : CORE_FAQ_ITEMS;
   const [soundMuted, setSoundMuted] = useState(false);
 
@@ -655,20 +656,52 @@ export default function HomePage() {
       {/* Compact Single-Row Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-            <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
-              {isEn ? (
-                'Da Vinci Code'
-              ) : (
-                <>
-                  达芬奇密码{' '}
-                  <span className="hidden sm:inline font-medium text-muted-foreground text-base">
-                    Da Vinci Code
-                  </span>
-                </>
-              )}
-            </span>
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+              <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
+                {isEn ? (
+                  'Da Vinci Code'
+                ) : (
+                  <>
+                    达芬奇密码{' '}
+                    <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+                      Da Vinci Code
+                    </span>
+                  </>
+                )}
+              </span>
+            </Link>
+
+            <nav
+              aria-label={isEn ? 'Primary navigation' : '主导航'}
+              className="hidden lg:flex items-center gap-1"
+            >
+              <Link
+                href={`${guidePrefix}/rules`}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+              >
+                {isEn ? 'Rules' : '规则'}
+              </Link>
+              <Link
+                href={`${guidePrefix}/strategy`}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+              >
+                {isEn ? 'Strategy' : '攻略'}
+              </Link>
+              <Link
+                href={`${guidePrefix}/puzzles`}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+              >
+                {isEn ? 'Puzzles' : '题库'}
+              </Link>
+              <Link
+                href={`${guidePrefix}/coda-vs-algo`}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+              >
+                {isEn ? 'Coda vs Algo' : '版本对比'}
+              </Link>
+            </nav>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -711,16 +744,14 @@ export default function HomePage() {
                   </Button>
                 )}
 
-                <Button
-                  onClick={() => router.push('/stats')}
-                  variant="outline"
-                  size="sm"
-                  className="hidden md:inline-flex h-9 px-3 text-[13px] font-semibold rounded-xl"
+                <Link
+                  href="/stats"
+                  className="hidden md:inline-flex items-center justify-center h-9 px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
                   title={isEn ? 'View Stats & Global Leaderboard' : '查看战绩明细与胜率排行榜'}
                 >
                   <Trophy className="w-4 h-4 mr-1.5 text-brass" />
                   <span>{isEn ? 'Leaderboard' : '战绩榜'}</span>
-                </Button>
+                </Link>
 
                 <Button
                   onClick={handleLogout}
@@ -772,17 +803,17 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-3.5 sm:px-6 py-4 sm:py-9 space-y-4 sm:space-y-7">
+      <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-3.5 sm:px-6 py-4 sm:py-9 space-y-4 sm:space-y-7">
         {/* Theatrical Salon Masthead with Interactive 3D Tile Showcase */}
         <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-10 pb-4 sm:pb-8 border-b border-border/70">
           <div className="lg:col-span-7 space-y-1.5 sm:space-y-3.5 max-w-2xl">
             <h1 className="font-display text-2xl sm:text-[2.75rem] lg:text-[3.1rem] font-bold tracking-tight text-foreground leading-[1.12] sm:leading-[1.08]">
-              {isEn ? 'Crack the Hidden Code' : '黑白数字密码对决'}
+              {isEn ? 'Da Vinci Code Online' : '《达芬奇密码》在线对战'}
             </h1>
             <p className="text-[13px] sm:text-base text-muted-foreground leading-snug sm:leading-relaxed max-w-xl">
               {isEn
-                ? 'Tiles sort strictly ascending from left to right with Black left of White on ties. Deduce every opponent’s hidden code.'
-                : '手牌由左至右严格升序排列，同号黑牌居白牌左侧，推理并揭开所有对手的暗牌。'}
+                ? 'Free 2–4 player deduction board game (Coda / Algo). Tiles sort strictly ascending with Black left of White on ties — crack every opponent’s hidden code.'
+                : '免费 2–4 人实时在线黑白数字推理桌游（Coda / Algo）。手牌严格升序且同号黑左白右，含双百搭（-），推理揭开所有对手的暗牌。'}
             </p>
           </div>
 
@@ -901,7 +932,7 @@ export default function HomePage() {
               <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
                 <CardHeader className="p-5 sm:p-7 pb-5 border-b border-border/60">
                   <div className="space-y-1">
-                    <CardTitle className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    <h2 className="font-display text-xl sm:text-2xl font-bold leading-none tracking-tight text-foreground">
                       {isEn
                         ? authTab === 'login'
                           ? 'Player Sign In'
@@ -909,7 +940,7 @@ export default function HomePage() {
                         : authTab === 'login'
                           ? '玩家登录'
                           : '创建玩家账号'}
-                    </CardTitle>
+                    </h2>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       {isEn
                         ? authTab === 'login'
@@ -977,10 +1008,11 @@ export default function HomePage() {
                 <CardContent className="p-5 sm:p-7 pt-5">
                   <form onSubmit={handleAuthSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                      <label htmlFor="auth-username" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                         {isEn ? 'Username' : '用户名'}
                       </label>
                       <Input
+                        id="auth-username"
                         type="text"
                         placeholder={isEn ? '1–20 characters (letters, numbers, underscore)' : '1-20个字符（中文、英文、数字、下划线）'}
                         value={authUsername}
@@ -989,11 +1021,12 @@ export default function HomePage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                      <label htmlFor="auth-password" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                         {isEn ? 'Password' : '密码'}
                       </label>
                       <div className="relative">
                         <Input
+                          id="auth-password"
                           type={showAuthPassword ? 'text' : 'password'}
                           placeholder={isEn ? 'At least 7 characters' : '至少7个字符'}
                           value={authPassword}
@@ -1047,7 +1080,7 @@ export default function HomePage() {
                 <CardHeader className="p-5 sm:p-7 pb-5 border-b border-border/60">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <CardTitle className="font-display text-xl font-bold tracking-tight text-foreground">
+                      <h2 className="font-display text-xl font-bold leading-none tracking-tight text-foreground">
                         {isEn
                           ? lobbyActionTab === 'create'
                             ? 'Create a Game Room'
@@ -1055,7 +1088,7 @@ export default function HomePage() {
                           : lobbyActionTab === 'create'
                             ? '创建对局房间'
                             : '输入房间号加入'}
-                      </CardTitle>
+                      </h2>
                       <p className="text-muted-foreground text-sm">
                         {isEn
                           ? lobbyActionTab === 'create'
@@ -1121,10 +1154,11 @@ export default function HomePage() {
                   {lobbyActionTab === 'create' ? (
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                        <label htmlFor="create-room-name" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                           {isEn ? 'Room Name' : '房间名称'}
                         </label>
                         <Input
+                          id="create-room-name"
                           type="text"
                           placeholder={isEn ? 'Name your table, e.g. Midnight Deduction' : '给牌桌起个名字，例如：午夜推理局'}
                           value={roomName}
@@ -1224,10 +1258,11 @@ export default function HomePage() {
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                          <label htmlFor="join-room-code" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                             {isEn ? 'Room Code' : '房间号'}
                           </label>
                           <Input
+                            id="join-room-code"
                             type="text"
                             placeholder={isEn ? 'At least 4 characters' : '输入至少4位房间号'}
                             value={roomId}
@@ -1236,10 +1271,11 @@ export default function HomePage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
+                          <label htmlFor="join-room-password" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
                             {isEn ? 'Password (if private)' : '密码（如有）'}
                           </label>
                           <Input
+                            id="join-room-password"
                             type="password"
                             placeholder={isEn ? 'Leave blank if public' : '公开房间可留空'}
                             value={joinPassword}
@@ -1282,9 +1318,9 @@ export default function HomePage() {
             {!currentUser ? (
               <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
                 <CardHeader className="p-5 sm:p-6 pb-4 border-b border-border/60">
-                  <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground">
+                  <h2 className="font-display text-lg font-bold leading-none tracking-tight text-foreground">
                     {isEn ? 'Core Deduction Rules' : '核心推理规则'}
-                  </CardTitle>
+                  </h2>
                   <p className="text-muted-foreground text-sm">
                     {isEn ? 'Learn classic Da Vinci Code in 3 minutes' : '三分钟上手经典桌游《达芬奇密码》'}
                   </p>
@@ -1372,9 +1408,9 @@ export default function HomePage() {
                 <CardHeader className="p-5 sm:p-6 pb-4 border-b border-border/60">
                   <div className="flex items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <CardTitle className="font-display text-xl font-bold tracking-tight text-foreground">
+                      <h2 className="font-display text-xl font-bold leading-none tracking-tight text-foreground">
                         {isEn ? 'Open Tables' : '大厅牌桌'}
-                      </CardTitle>
+                      </h2>
                       <p className="text-muted-foreground text-sm">
                         {isEn ? 'Waiting rooms you can join right now' : '当前等待中、可直接入座的房间'}
                       </p>
@@ -1420,9 +1456,9 @@ export default function HomePage() {
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
                                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                                 </span>
-                                <h4 className="font-bold text-foreground text-sm truncate">
+                                <h3 className="font-bold text-foreground text-sm truncate">
                                   {roomItem.name}
-                                </h4>
+                                </h3>
                                 {roomItem.isPasswordProtected && (
                                   <span className="text-brass shrink-0" title={isEn ? 'Password protected' : '加密房间'}>
                                     <Lock className="w-3.5 h-3.5" strokeWidth={2.3} />
@@ -1521,25 +1557,39 @@ export default function HomePage() {
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 self-start sm:self-auto">
               <Link
-                href="/rules"
+                href={`${guidePrefix}/rules`}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4"
               >
                 <span>{isEn ? 'Full Illustrated Rules' : '完整图解规则'}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/strategy"
+                href={`${guidePrefix}/strategy`}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-brass hover:underline underline-offset-4"
               >
                 <span>{isEn ? 'Strategy & Tile Odds' : '进阶策略与概率'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href={`${guidePrefix}/puzzles`}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4"
+              >
+                <span>{isEn ? 'Deduction Puzzles' : '推理练习题'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href={`${guidePrefix}/coda-vs-algo`}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
+              >
+                <span>{isEn ? 'Coda vs Algo' : '版本对比'}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
           <div className="salon-panel rounded-2xl divide-y divide-border/70 overflow-hidden">
-            {faqItems.map((item) => (
-              <details key={item.question} className="group px-4 py-3.5 sm:px-5 sm:py-4">
+            {faqItems.map((item, idx) => (
+              <details key={item.question} open={idx < 2} className="group px-4 py-3.5 sm:px-5 sm:py-4">
                 <summary className="cursor-pointer list-none font-semibold text-sm text-foreground flex items-center justify-between gap-3 select-none">
                   <span>{item.question}</span>
                   <span

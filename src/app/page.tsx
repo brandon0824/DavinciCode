@@ -3,22 +3,24 @@ import HomeClient from './HomeClient';
 import { JsonLd } from '@/components/JsonLd';
 import {
   buildHomeJsonLd,
+  buildPageMetadata,
   SITE_DEFAULT_DESCRIPTION,
   SITE_NAME,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} · Free Multiplayer Deduction Board Game (Coda / 达芬奇密码)`,
+export const metadata: Metadata = buildPageMetadata({
+  title: {
+    absolute: `${SITE_NAME} · Free Coda Board Game (达芬奇密码)`,
+  },
   description: SITE_DEFAULT_DESCRIPTION,
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
-    description: SITE_DEFAULT_DESCRIPTION,
-    url: '/',
-  },
-};
+  path: '/',
+  enPath: '/',
+  zhPath: '/zh',
+  locale: 'en',
+  ogType: 'website',
+  ogTitle: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
+  ogDescription: SITE_DEFAULT_DESCRIPTION,
+});
 
 export default function HomePage() {
   return (

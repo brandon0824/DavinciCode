@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import { trackEvent } from './analytics';
 export { CORE_FAQ_ITEMS_EN } from './seo';
 
@@ -42,13 +43,30 @@ function readStoredLocale(): Locale {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [lang, setLangState] = React.useState<Locale>(DEFAULT_LOCALE);
 
   React.useEffect(() => {
     const initial = readStoredLocale();
     setLangState(initial);
-    document.documentElement.lang = initial === 'en' ? 'en' : 'zh-CN';
   }, []);
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const isZhPath = pathname === '/zh' || Boolean(pathname?.startsWith('/zh/'));
+    const isEnStaticGuidePath =
+      pathname === '/rules' ||
+      pathname === '/strategy' ||
+      pathname === '/coda-vs-algo' ||
+      pathname === '/puzzles';
+    document.documentElement.lang = isZhPath
+      ? 'zh-CN'
+      : isEnStaticGuidePath
+        ? 'en'
+        : lang === 'en'
+          ? 'en'
+          : 'zh-CN';
+  }, [pathname, lang]);
 
   const setLang = React.useCallback((next: Locale) => {
     setLangState(next);

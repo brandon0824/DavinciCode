@@ -1,29 +1,29 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
-import { buildRulesJsonLd } from '@/lib/seo';
+import { buildPageMetadata, buildRulesJsonLd } from '@/lib/seo';
 import RulesClient from './RulesClient';
 
-export const metadata: Metadata = {
-  title: 'Rules & FAQ — How to Play Da Vinci Code (Coda) Online',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Rules & How to Play (Coda / Algo)',
   description:
-    'Learn Da Vinci Code (Coda) in 3 minutes: 26 Black & White 0–11 tiles, dual wildcards (-), Black-left-of-White ordering, private setup, turn flow, and FAQ. 达芬奇密码完整规则与常见问题。',
-  alternates: {
-    canonical: '/rules',
-  },
-  openGraph: {
-    title: 'Da Vinci Code Rules & FAQ | 达芬奇密码完整游戏规则',
-    description:
-      'Learn Da Vinci Code (Coda) in 3 minutes: 26 Black & White 0–11 tiles, dual wildcards (-), Black-left-of-White ordering, private setup, and full turn flow.',
-    url: '/rules',
-    type: 'article',
-  },
-};
+    'Learn Da Vinci Code (Coda / Algo) rules in 3 minutes: 26 Black & White 0–11 tiles, dual wildcards (-), Black-left-of-White ordering, 2–4P setup, and FAQ.',
+  path: '/rules',
+  enPath: '/rules',
+  zhPath: '/zh/rules',
+  locale: 'en',
+  ogType: 'article',
+  ogTitle: 'Da Vinci Code Rules & FAQ — Official 26-Tile Guide',
+  ogDescription:
+    'Official 2–4 player Da Vinci Code (Coda / Algo) rules: 26 Black & White 0–11 tiles, dual wildcards (-), Black-left-of-White ordering, 5-step turn flow, and FAQ.',
+  articleSection: 'Board Game Rules',
+  articleTags: ['Da Vinci Code rules', 'Coda rules', 'Algo rules', 'wildcard tile rules'],
+});
 
 export default function RulesPage() {
   return (
     <>
       <JsonLd data={buildRulesJsonLd()} />
-      <RulesClient />
+      <RulesClient forcedLocale="en" />
     </>
   );
 }

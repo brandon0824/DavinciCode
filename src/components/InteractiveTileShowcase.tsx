@@ -4,35 +4,41 @@ import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GameTile } from '@/components/GameTile';
 import { playTileTap } from '@/lib/soundEffects';
-import { useLanguage } from '@/lib/i18n';
+import { type Locale, useLanguage } from '@/lib/i18n';
 import { trackEvent } from '@/lib/analytics';
 
 export interface InteractiveTileShowcaseProps {
   className?: string;
+  forcedLocale?: Locale;
 }
 
 const STANDING_TILES: Array<{
   id: string;
   color: 'black' | 'white';
   value: number;
-  label: string;
+  labelEn: string;
+  labelZh: string;
 }> = [
-  { id: 'demo-b2', color: 'black', value: 2, label: '黑 2' },
-  { id: 'demo-w2', color: 'white', value: 2, label: '白 2' },
-  { id: 'demo-bj', color: 'black', value: -1, label: '黑百搭' },
-  { id: 'demo-w7', color: 'white', value: 7, label: '白 7' },
+  { id: 'demo-b2', color: 'black', value: 2, labelEn: 'Black 2', labelZh: '黑 2' },
+  { id: 'demo-w2', color: 'white', value: 2, labelEn: 'White 2', labelZh: '白 2' },
+  { id: 'demo-bj', color: 'black', value: -1, labelEn: 'Black Wildcard', labelZh: '黑百搭' },
+  { id: 'demo-w7', color: 'white', value: 7, labelEn: 'White 7', labelZh: '白 7' },
 ];
 
 /**
  * Interactive 3D cipher rack showcase for the home lobby Hero/Masthead.
  * Demonstrates real Da Vinci Code ordering rules (ascending, black left of white on tie,
- * wildcard placed anywhere) plus a flippable hidden tile (`黑 10`).
+ * wildcard placed anywhere) plus a flippable hidden tile (`Black 10`).
  */
-export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowcaseProps) {
+export function InteractiveTileShowcase({
+  className = '',
+  forcedLocale,
+}: InteractiveTileShowcaseProps) {
   const [isHiddenRevealed, setIsHiddenRevealed] = React.useState(false);
   const hasTrackedFlipRef = React.useRef(false);
   const shouldReduceMotion = useReducedMotion();
-  const { isEn } = useLanguage();
+  const { isEn: contextIsEn } = useLanguage();
+  const isEn = forcedLocale ? forcedLocale === 'en' : contextIsEn;
 
   const toggleFlip = React.useCallback(() => {
     playTileTap();
@@ -58,7 +64,11 @@ export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowc
       <div className="baize-felt rounded-2xl px-2.5 pt-4 pb-3.5 sm:px-6 sm:pt-6 sm:pb-5">
         <div className="tile-rack-rail flex items-end justify-center gap-1.5 sm:gap-3 pb-3 sm:pb-3.5">
           {STANDING_TILES.map((tile) => (
-            <div key={tile.id} className="shrink-0" aria-label={tile.label}>
+            <div
+              key={tile.id}
+              className="shrink-0"
+              aria-label={isEn ? tile.labelEn : tile.labelZh}
+            >
               <GameTile
                 color={tile.color}
                 value={tile.value}
@@ -66,6 +76,7 @@ export function InteractiveTileShowcase({ className = '' }: InteractiveTileShowc
                 size="sm"
                 showCornerSuit
                 interactiveTilt
+                forcedLocale={forcedLocale}
                 className="max-sm:w-[2.65rem] max-sm:h-[3.45rem] sm:w-[3.4rem] sm:h-[4.75rem] sm:rounded-xl [&_span.text-lg]:max-sm:text-base [&_span.text-lg]:sm:text-[1.45rem]"
               />
             </div>

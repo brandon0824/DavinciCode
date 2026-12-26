@@ -3,15 +3,24 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Users } from 'lucide-react';
-import { useLanguage } from '@/lib/i18n';
+import { type Locale, useLanguage } from '@/lib/i18n';
 
 interface FooterProps {
   initialCount?: number;
   compact?: boolean;
+  forcedLocale?: Locale;
+  alternateHref?: string;
 }
 
-export default function Footer({ initialCount, compact = false }: FooterProps) {
-  const { isEn } = useLanguage();
+export default function Footer({
+  initialCount,
+  compact = false,
+  forcedLocale,
+  alternateHref,
+}: FooterProps) {
+  const { isEn: contextIsEn, setLang } = useLanguage();
+  const isEn = forcedLocale ? forcedLocale === 'en' : contextIsEn;
+  const isZhRoute = forcedLocale === 'zh';
   const [onlineCount, setOnlineCount] = useState<number>(initialCount ?? 0);
 
   const fetchOnlineCount = async () => {
@@ -44,13 +53,29 @@ export default function Footer({ initialCount, compact = false }: FooterProps) {
   useEffect(() => {
     fetchOnlineCount();
     let interval: ReturnType<typeof setInterval> | undefined;
-    const start = () => { if (!document.hidden && !interval) interval = setInterval(fetchOnlineCount, 4000); };
-    const stop = () => { if (interval) { clearInterval(interval); interval = undefined; } };
-    const onVisibility = () => document.hidden ? stop() : (fetchOnlineCount(), start());
+    const start = () => {
+      if (!document.hidden && !interval) interval = setInterval(fetchOnlineCount, 4000);
+    };
+    const stop = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = undefined;
+      }
+    };
+    const onVisibility = () => (document.hidden ? stop() : (fetchOnlineCount(), start()));
     document.addEventListener('visibilitychange', onVisibility);
     start();
-    return () => { stop(); document.removeEventListener('visibilitychange', onVisibility); };
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
+
+  const prefix = isEn ? '' : '/zh';
+  const langAltHref = alternateHref || (isZhRoute ? '/' : '/zh');
+  const langAltCode = isZhRoute ? 'en' : 'zh-Hans';
+  const langAltLabel = isZhRoute ? 'English' : isEn ? '中文版' : '中文专题页';
+  const targetAltLocale: Locale = isZhRoute ? 'en' : 'zh';
 
   return (
     <footer
@@ -77,24 +102,47 @@ export default function Footer({ initialCount, compact = false }: FooterProps) {
             )}
           </span>
         </div>
-        <nav aria-label={isEn ? 'Footer navigation' : '页脚导航'} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <nav
+          aria-label={isEn ? 'Footer navigation' : '页脚导航'}
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
+        >
           <Link
-            href="/rules"
+            href={`${prefix}/rules`}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {isEn ? 'Rules & FAQ' : '规则与 FAQ'}
           </Link>
           <Link
-            href="/strategy"
+            href={`${prefix}/strategy`}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {isEn ? 'Strategy Guide' : '策略攻略'}
+          </Link>
+          <Link
+            href={`${prefix}/puzzles`}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEn ? 'Puzzles' : '推理题库'}
+          </Link>
+          <Link
+            href={`${prefix}/coda-vs-algo`}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEn ? 'Coda vs Algo' : '版本对比'}
           </Link>
           <Link
             href="/stats"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {isEn ? 'Leaderboard' : '全服胜率榜'}
+          </Link>
+          <Link
+            href={langAltHref}
+            hrefLang={langAltCode}
+            onClick={() => setLang(targetAltLocale)}
+            className="text-jade hover:underline underline-offset-4 transition-colors font-semibold"
+          >
+            {langAltLabel}
           </Link>
           <span className="font-display tracking-wide text-muted-foreground">
             {isEn ? 'Da Vinci Code Online' : '达芬奇密码 · Da Vinci Code'}

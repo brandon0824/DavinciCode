@@ -1,7 +1,8 @@
 # Da Vinci Code Online (Coda / Algo / 达芬奇密码) — Full Reference for AI Search & Answer Engines
 
-> Canonical site: https://davinci.brandonng.cc/
-> Da Vinci Code Online is a free, browser-based real-time multiplayer adaptation of the classic 2–4 player black-and-white tile deduction board game (published internationally as **Da Vinci Code**, **Coda**, **Alga Coda**, **Algo**, and in Chinese as **《达芬奇密码》**). No app install or plugins required; default interface is English with instant one-click switching to Chinese.
+> Canonical English site: https://davinci.brandonng.cc/
+> Canonical Chinese hub: https://davinci.brandonng.cc/zh
+> Da Vinci Code Online is a free, browser-based real-time multiplayer adaptation of the classic 2–4 player black-and-white tile deduction board game (published internationally as **Da Vinci Code**, **Coda**, **Alga Coda**, **Algo**, and in Chinese as **《达芬奇密码》**). No app install or plugins required; `/` opens in English by default with instant one-click switching to Chinese, alongside dedicated indexable Chinese pages under `/zh`.
 
 ---
 
@@ -11,11 +12,12 @@
 - **Play Mode**: 2 to 4 real players in live online rooms (public lobby tables or password-protected private rooms; room hosts rejoin their own encrypted rooms without re-entering the password)
 - **Real-Time Sync**: Server-Sent Events (SSE) push live turn updates, battle logs, room presence, and table chat across desktop and mobile browsers
 - **Strict Fair Play**:
-  - Pure manual deduction — the guess keypad never highlights candidate numbers or leaks hidden probabilities
+  - Pure manual deduction — the `0–11` and `-` guess keypad never highlights candidate numbers or leaks hidden probabilities
   - **Private Opening Setup** — at match start, opponents receive zero hand data until every player confirms readiness, preventing anyone from deducing who drew an opening wildcard based on confirmation delay
 - **Accessibility & Craft**:
   - Light & dark salon tabletop themes, 3D physical standing tiles, color-blind corner suit markers (`◆` Black / `◇` White), bottom orientation bar distinguishing `6` and `9`, golden wildcard sheen, and zero-dependency Web Audio synthesized sound effects (mutable)
   - Full mobile portrait layout (`360px+`) with thumb-friendly hand dock and bottom-sheet drawers
+- **Global Leaderboard & Match History**: Signed-in players track permanent wins, losses, win rate, recent 8-match form, and a 2–1–3 championship podium at `/stats` (authentication required; excluded from search index).
 
 ---
 
@@ -26,14 +28,18 @@
 - **White Number Tiles**: `0` through `11` (12 tiles)
 - **Wildcard Joker Tiles (`-`)**: 1 Black `-` tile and 1 White `-` tile (2 tiles)
 
-### Starting Hand Size
-- **2-player or 3-player match**: 4 tiles per player
-- **4-player match**: 3 tiles per player
+### Starting Hand & Deck Breakdown by Player Count
+
+| Format | Starting Hand | Remaining Draw Deck | Table-Wide Chance ≥1 Wildcard Dealt |
+| --- | --- | --- | --- |
+| 2 Players | 4 tiles each (8 dealt) | 18 tiles | 52.9% (`1 - C(24,8)/C(26,8)`) |
+| 3 Players | 4 tiles each (12 dealt) | 14 tiles | 72.0% (`1 - C(24,12)/C(26,12)`) |
+| 4 Players | 3 tiles each (12 dealt) | 14 tiles | 72.0% (`1 - C(24,12)/C(26,12)`) |
 
 ### Sorting & Tie-Breaker Rules
 1. Standard numbered tiles always sort in **strict ascending order from left to right (`0 → 11`)**.
 2. When two tiles share the **same number**, **Black always sits to the left of White** (example: `Black 2 < White 2`).
-3. **Wildcard (`-`) tiles ignore numerical order** and may be placed at the far left, between any two tiles, or at the far right of your hand. Unrevealed wildcards can also be repositioned during play.
+3. **Wildcard (`-`) tiles ignore numerical order** and may be placed at the far left, between any two tiles, or at the far right of your hand. Unrevealed wildcards can also be repositioned during play; revealed wildcards stay locked in place.
 
 ### Turn Flow (5 Steps)
 1. **Private Opening Setup**: Each player privately reviews their opening tiles, positions any wildcards (`-`), and clicks confirm.
@@ -41,40 +47,65 @@
 3. **Guess**: Select any opponent’s unrevealed tile and call out its value (`0–11` or Wildcard `-`).
 4. **Resolve**:
    - **Correct Guess**: That opponent’s tile flips face-up. You may either **keep guessing** another hidden tile or **pass** to end your turn safely while keeping your newly drawn tile hidden.
-   - **Wrong Guess**: As a penalty, **the tile you drew this turn is forcibly revealed** and your turn ends immediately.
+   - **Wrong Guess**: If you miss your **first guess** of the turn, **the tile you drew this turn is forcibly revealed** and your turn ends immediately. If you miss a **chained follow-up guess** after an earlier hit (or miss when both draw decks are empty), **your leftmost remaining hidden tile** is forcibly revealed and your turn ends.
 5. **Elimination & Victory**: A player whose tiles are all revealed (or who surrenders) is eliminated. The last player retaining at least 1 hidden tile wins; the end-of-match screen reveals every hand and player guess accuracy.
 
 ---
 
-## 3. Strategy Benchmarks & Tile Probabilities
+## 3. Exact Hypergeometric Probabilities & Strategy Benchmarks
 
-| Metric | Value | Practical Takeaway |
-| --- | --- | --- |
-| Total deck | 26 tiles (13 Black, 13 White) | Holding many tiles of one color removes candidates and sharpens deduction against opponents' tiles of that color |
-| Opening wildcard probability (2–3 players, 4 tiles) | ~29.2% per player | Roughly 1 in 3 opening hands contains a Wildcard (`-`) |
-| Opening wildcard probability (4 players, 3 tiles) | ~22.2% per player | 14 tiles remain in the draw piles on turn 1 |
-| High-risk middle anchors | `4, 5, 6, 7` | Revealing a middle number bisects your entire hand; pass after 1 hit when holding a newly drawn middle tile |
-| Low-risk extreme numbers | `0, 1, 10, 11` | Lower information loss if revealed on a missed chain guess |
+| Metric | Exact Value | Formula / Basis | Practical Takeaway |
+| --- | --- | --- | --- |
+| Total deck | 26 tiles | 13 Black + 13 White | Concentrating one color removes candidates and sharpens deduction against opponents' tiles of that color |
+| Opening wildcard odds (2–3P, 4 tiles) | 28.9% / player | `1 - C(24,4)/C(26,4)` | Exact hypergeometric value (`1.85%` chance to start with both wildcards) |
+| Opening wildcard odds (4P, 3 tiles) | 22.2% / player | `1 - C(24,3)/C(26,3)` | Exact hypergeometric value (`0.92%` chance to start with both wildcards) |
+| Table-wide opening wildcard (2P) | 52.9% of games | `1 - C(24,8)/C(26,8)` | Over half of 2-player matches begin with at least one wildcard already dealt |
+| Table-wide opening wildcard (3–4P) | 72.0% of games | `1 - C(24,12)/C(26,12)` | Nearly 3 in 4 three- or four-player games start with a wildcard in play |
+| High-risk central anchors | `4, 5, 6, 7` | Mid-deck pivots | Revealing a middle number bisects your hand; aim conservatively when one is at risk (newly drawn on Guess #1, or leftmost hidden tile on a chained guess) |
+| Low-risk extreme numbers | `0, 1, 10, 11` | Edge bounds | Lower structural information loss if exposed — especially when `0` or `1` sits as your leftmost hidden tile during a chain |
 
-### Worked Wildcard Detection Example
-If an opponent has a hidden **Black tile** sitting between revealed **White 5** and revealed **Black 6**, no standard Black number can occupy that slot (because Black sits left of White on ties, a standard Black tile right of White 5 must be `≥ 6`, while left of Black 6 requires `< 6`). Therefore, that hidden tile is **100% guaranteed to be the Black Wildcard (`-`)**.
-
----
-
-## 4. Public URL Map
-
-| URL | Title | Purpose |
-| --- | --- | --- |
-| `https://davinci.brandonng.cc/` | Home Lobby | Play free online, create/join 2–4 player rooms, interactive 3D tile showcase, core FAQ |
-| `https://davinci.brandonng.cc/rules` | Complete Rules & FAQ | Quick reference table, visual ordering & wildcard diagram, 5-step guide, full FAQ |
-| `https://davinci.brandonng.cc/strategy` | Strategy Guide & Tile Odds | Probability table, 5 winning tactics, worked wildcard puzzle, strategy FAQ |
-| `https://davinci.brandonng.cc/stats` | Global Leaderboard & Stats | Championship podium, global real-player win-rate rankings, personal match history |
-
-> Private routes (`/room/*`, `/admin`, `/api/*`) are disallowed in `robots.txt` and carry `X-Robots-Tag: noindex, nofollow`.
+### Key Deduction Glossary
+- **Half-Step Tiebreaker**: Because Black ranks strictly lower than White on equal numbers, a standard Black tile right of White 5 must be `≥ 6`, whereas a standard White tile right of Black 5 can still be `5`.
+- **Bracket Squeeze**: Narrowing a hidden tile using nearest revealed left/right neighbors and subtracting same-color numbers visible in your own hand and on the board.
+- **Negative Deduction**: Extracting information from an opponent's missed guess (rational players rarely guess a same-color number they already hold hidden).
+- **Wildcard Trap**: Hiding a Wildcard (`-`) inside a plausible 1-number gap (e.g., between 3 and 5) to bait rivals into wasting a turn on 4.
 
 ---
 
-## 5. Frequently Asked Questions (English)
+## 4. Edition Comparison: Da Vinci Code vs. Coda vs. Algo
+
+- **Algo (Original Japanese)**: Original 24-tile edition (Black 0–11, White 0–11, Black left of White).
+- **Coda (Alga / Winning Moves)**: European / international tabletop release with the same core ascending Black-left-of-White rules (24-tile base or 26-tile wildcard editions).
+- **The Da Vinci Code Game / 《达芬奇密码》**: Worldwide & Chinese name featuring the 26-tile deck (adding 1 Black `-` and 1 White `-` wildcard).
+- **Da Vinci Code Online (`davinci.brandonng.cc`)**: Plays the full 26-tile wildcard ruleset with Private Opening Setup, strict automatic sorting, and a strictly neutral manual guessing keypad.
+
+---
+
+## 5. Worked Deduction Puzzles Summary (`/puzzles`)
+
+1. **The Vanishing Black 4**: Hidden Black tile between `Black 3` and `White 4` while you hold `Black 4` → **100% Black Wildcard (`-`)**.
+2. **Impossible Bracket**: Hidden Black tile between `White 5` and `Black 6` → requires `≥ 6` and `≤ 5` simultaneously → **100% Black Wildcard (`-`)**.
+3. **Cross-Hand Lock**: Hidden White tile between `Black 7` and `White 9` while you hold `White 7` and both wildcards are revealed → **100% White 8**.
+4. **Expected Value Decision**: After 1 hit, facing a 50/50 guess between `White 3` and `White 4` (with `White Wildcard (-)` already revealed) while your leftmost remaining hidden tile is central pivot `Black 6` → **Pass immediately** to avoid exposing `Black 6` on a missed chain guess.
+5. **Negative Deduction**: Opponent missed guessing `Black 2` on your hand while holding a hidden Black tile between `Black 1` and `Black 4` (both wildcards revealed, 2 Black tiles left in deck) → rational opponents do not guess numbers they hold → strongly favors **`Black 3`**.
+
+---
+
+## 6. Complete Public URL Map (Bilingual `hreflang`)
+
+| English URL (`en` / `x-default`) | Chinese URL (`zh-Hans` / `zh-CN`) | Purpose |
+| --- | --- | --- |
+| `https://davinci.brandonng.cc/` | `https://davinci.brandonng.cc/zh` | Home Lobby (EN) & Chinese Overview Hub (ZH) |
+| `https://davinci.brandonng.cc/rules` | `https://davinci.brandonng.cc/zh/rules` | Complete 26-tile rules, 2P/3P/4P table, 5-step HowTo, edge-case rulings & FAQ |
+| `https://davinci.brandonng.cc/strategy` | `https://davinci.brandonng.cc/zh/strategy` | Exact hypergeometric odds (`28.9%` / `22.2%` / `52.9%` / `72.0%`), 5 tactics & glossary |
+| `https://davinci.brandonng.cc/coda-vs-algo` | `https://davinci.brandonng.cc/zh/coda-vs-algo` | Edition comparison: Da Vinci Code vs Coda vs Algo (24 vs 26 tiles & online fair play) |
+| `https://davinci.brandonng.cc/puzzles` | `https://davinci.brandonng.cc/zh/puzzles` | 5 mathematically verified deduction puzzles with step-by-step proofs |
+
+> Private/auth-gated routes (`/stats`, `/room/*`, `/admin`, `/api/*`) carry `noindex` headers; `/room/*`, `/admin`, and `/api/*` are also disallowed in `robots.txt`.
+
+---
+
+## 7. Frequently Asked Questions (English)
 
 **Q: How many players can play Da Vinci Code Online, and do I need to install an app?**
 A: Matches support 2 to 4 players in real time directly in any desktop or mobile web browser — no downloads or plugins required. Sign up or log in to create or join a table immediately.
@@ -85,20 +116,17 @@ A: There are 26 tiles total: Black 0–11 (12 tiles), White 0–11 (12 tiles), p
 **Q: How do Wildcard Joker (-) tiles work? Can I reposition them?**
 A: Wildcard (-) tiles ignore normal numerical order. During private opening setup or whenever you draw a wildcard, you can insert it into any gap in your hand (far left, between any two tiles, or far right) to disguise your code, and unrevealed wildcards can be moved anytime.
 
-**Q: What happens when a guess is right or wrong?**
-A: If your guess is correct, that opponent’s tile is revealed and you may either keep guessing another hidden tile or pass to end your turn safely. If your guess is wrong, your newly drawn tile is forcibly revealed as a penalty and your turn ends immediately.
-
 **Q: Is Da Vinci Code the same game as Coda and Algo?**
 A: Yes. Originally published in Japan as Algo and released internationally as Coda (by Alga / Winning Moves) and The Da Vinci Code Game, all three share the same core black-and-white ascending tile deduction rules implemented here.
 
-**Q: When should you keep guessing versus pass your turn?**
-A: Keep guessing only when the target tile is mathematically forced or when your newly drawn tile is a low-risk extreme number (0, 1, 10, 11). Pass immediately when your newly drawn tile is a central anchor (4–7) whose reveal would split your own hand open.
+**Q: What are the exact odds of starting with a Wildcard (-) tile?**
+A: Using exact hypergeometric math on the 26-tile deck: each player has a 28.9% chance in 2–3 player matches (4 tiles) and a 22.2% chance in 4-player matches (3 tiles). Across the whole table, at least one player starts with a wildcard in 52.9% of 2-player games and 72.0% of 3–4 player games.
 
 ---
 
-## 6. 中文速览（《达芬奇密码》在线多人桌游）
+## 8. 中文速览（《达芬奇密码》在线多人桌游）
 
-- **官网**：`https://davinci.brandonng.cc/`（默认英文界面，右上角一键切换中文，也支持 `?lang=zh` 直达中文）
-- **定位**：免费、免下载的 2–4 人实时在线《达芬奇密码》（又名 Coda / Algo）黑白数字暗牌推理桌游
-- **完整规则**：26 张牌（黑 0–11、白 0–11、黑白百搭 `-` 各 1 张），严格升序且同数字黑在白左，百搭牌可自由插槽；猜中可连猜或收手，猜错强制公开本轮新摸牌；最后保留暗牌者获胜
-- **公开页面**：首页大厅（`/`）、完整图解规则与问答（`/rules`）、进阶策略与概率攻略（`/strategy`）、全服胜率排行榜与战绩（`/stats`）
+- **英文默认主站**：`https://davinci.brandonng.cc/`（首次访问默认英文，右上角一键切换中文）
+- **中文内容中心**：`https://davinci.brandonng.cc/zh`（含 `/zh/rules`、`/zh/strategy`、`/zh/coda-vs-algo`、`/zh/puzzles`）
+- **核心规则**：26 张牌（黑 0–11、白 0–11、黑白百搭 `-` 各 1 张），严格升序且同数字黑在白左，百搭牌可自由插槽；开局私密整牌防泄密；猜中可连猜或收手，首猜失手公开本轮新摸牌，连猜失手或牌堆耗尽猜错公开自己最左侧剩余暗牌；最后保留暗牌者获胜
+- **精确概率**：2–3 人局单人起手含百搭 28.9%（4 人局 22.2%）；2 人局全场开局即发百搭 52.9%，3–4 人局高达 72.0%

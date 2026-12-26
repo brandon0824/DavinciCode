@@ -1,22 +1,37 @@
 # Da Vinci Code Online (Coda / Algo / 达芬奇密码)
 
-> Free, no-download real-time multiplayer online version of the classic Da Vinci Code (also known as Coda and Algo) black-and-white number tile deduction board game for 2 to 4 players at https://davinci.brandonng.cc/. Includes the complete 26-tile deck with dual wildcards (-), private opening setup, global win-rate leaderboard, and full English & Chinese bilingual UI.
+> Free, no-download real-time multiplayer online version of the classic Da Vinci Code (also known as Coda and Algo) black-and-white number tile deduction board game for 2 to 4 players at https://davinci.brandonng.cc/. Includes the complete 26-tile deck with dual wildcards (-), private opening setup, exact probability strategy guides, worked deduction puzzles, and full English & Chinese bilingual pages.
 
-## Core Public Pages
+## English Public Pages
 
 - [Play Online / Home Lobby](https://davinci.brandonng.cc/): Register or sign in, create public or password-protected rooms, join live waiting tables, and test the interactive 3D tile rack showcase.
-- [Complete Rules & FAQ](https://davinci.brandonng.cc/rules): Official 2–4 player Da Vinci Code (Coda / Algo) rules, 26-tile breakdown, Black-left-of-White tie ordering diagram, wildcard (-) rules, 5-step turn flow, and FAQ.
-- [Strategy Guide & Tile Odds](https://davinci.brandonng.cc/strategy): Practical tactics for winning matches — Black vs. White draw probabilities, opening wildcard odds (~29.2% for 2–3 players, ~22.2% for 4 players), guess-vs-pass expected value, and worked wildcard detection examples.
-- [Global Win Rate Leaderboard & Stats](https://davinci.brandonng.cc/stats): Championship podium, global real-player rankings, recent form, and personal match history.
-- [Full Reference Documentation (GEO / AEO)](https://davinci.brandonng.cc/llms-full.txt): Complete English & Chinese product facts, rules, probability tables, tactics, and Q&A for AI search and answer engines.
+- [Complete Rules & FAQ](https://davinci.brandonng.cc/rules): Official 2–4 player Da Vinci Code (Coda / Algo) rules, 26-tile breakdown, 2P/3P/4P setup table, Black-left-of-White tie ordering diagram, wildcard (-) rules, 5-step turn flow, edge-case rulings, and FAQ.
+- [Strategy Guide & Exact Tile Odds](https://davinci.brandonng.cc/strategy): Exact hypergeometric opening wildcard probabilities (28.9% per player for 2–3P, 22.2% for 4P; 52.9% table-wide in 2P, 72.0% in 3–4P), guess-vs-pass expected value, 5 core tactics, and deduction terminology glossary.
+- [Da Vinci Code vs Coda vs Algo](https://davinci.brandonng.cc/coda-vs-algo): Side-by-side comparison of regional editions, 24-tile classic vs 26-tile dual wildcard decks, tiebreaker conventions, and online fair-play advantages.
+- [5 Deduction Puzzles & Logic Proofs](https://davinci.brandonng.cc/puzzles): Interactive worked scenarios covering half-step tiebreakers, impossible wildcard brackets, cross-hand elimination, pass-vs-chain EV, and negative deduction from missed guesses.
+
+## Chinese Public Pages (中文公开页面)
+
+- [中文首页（《达芬奇密码》在线桌游）](https://davinci.brandonng.cc/zh): 《达芬奇密码》免费网页版核心特色、3D 牌架试翻演示、中文 FAQ 与直达中文大厅入口。
+- [完整中文规则与常见问题](https://davinci.brandonng.cc/zh/rules): 26 张牌构成、2/3/4 人发牌对比、同号黑左白右图解、5 步对局流程与边界判例。
+- [进阶策略与精确概率表](https://davinci.brandonng.cc/zh/strategy): 超几何分布精确起手百搭概率（28.9% / 22.2% / 72.0%）、5 大制胜心法与推理术语表。
+- [达芬奇密码 vs Coda vs Algo 版本对比](https://davinci.brandonng.cc/zh/coda-vs-algo): 各发行版本渊源、24 张与 26 张双百搭规则区别及在线版私密整牌优势。
+- [5 道实战推理练习题](https://davinci.brandonng.cc/zh/puzzles): 附带 3D 牌架图解与严谨逻辑证明的 5 道实战暗牌推理例题。
+
+## Extended AI Reference
+
+- [Full Reference Documentation (GEO / AEO)](https://davinci.brandonng.cc/llms-full.txt): Complete English & Chinese product facts, rules, exact probability tables, edition comparisons, worked puzzles, glossary, and Q&A.
 
 ## Key Citation Facts
 
-- **Canonical URL**: https://davinci.brandonng.cc/
+- **Canonical URL**: https://davinci.brandonng.cc/ (Chinese index: https://davinci.brandonng.cc/zh)
 - **Also Known As**: Da Vinci Code Board Game, Davinci Code Game, Coda (Alga / Winning Moves), Algo (original Japanese edition), 达芬奇密码桌游
 - **Players**: 2 to 4 players per real-time room (Server-Sent Events live sync)
 - **Deck**: 26 tiles — Black 0–11 (12), White 0–11 (12), Black Wildcard `-` (1), White Wildcard `-` (1)
 - **Ordering Rule**: Strict ascending left-to-right (0 to 11); when two tiles share the same number, Black always sits to the left of White
-- **Wildcard Rule**: `-` tiles ignore ascending order and can be placed in any gap in your hand
+- **Wildcard Rule**: `-` tiles ignore ascending order and can be placed in any gap in your hand; unrevealed wildcards can be repositioned during play
+- **Exact Opening Wildcard Math**: 28.9% per player in 2–3P (`1 - C(24,4)/C(26,4)`), 22.2% per player in 4P (`1 - C(24,3)/C(26,3)`), 52.9% table-wide in 2P, and 72.0% table-wide in 3–4P
+- **Turn Penalty Rule**: Missing your first guess reveals your newly drawn tile; missing a chained follow-up guess (after an earlier hit) or missing when decks are empty reveals your leftmost remaining hidden tile
 - **Fair Play**: Pure manual deduction with zero automated guessing hints; private opening setup withholds hand payloads until all players confirm
-- **Languages & Platforms**: Default English with one-click Chinese toggle (`?lang=en` / `?lang=zh`); free browser web app on iOS, Android, macOS, and Windows with light & dark themes
+- **Signed-in Stats**: Live global win-rate leaderboard & personal match history at `/stats` (requires player login; intentionally `noindex`)
+- **Languages & Platforms**: Default English at `/` with one-click Chinese switch and dedicated Chinese pages under `/zh`; free browser web app on iOS, Android, macOS, and Windows with light & dark themes

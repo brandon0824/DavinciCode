@@ -33,18 +33,52 @@ const umamiScriptUrl =
 const umamiWebsiteId =
   process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "1460873e-4336-4bf6-a36e-daf4fa1cadad";
 
+function buildOptionalVerification(): Metadata["verification"] | undefined {
+  const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  const yandex = process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION?.trim();
+  const bing = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+  const baidu = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim();
+
+  const other: Record<string, string> = {};
+  if (bing) other["msvalidate.01"] = bing;
+  if (baidu) other["baidu-site-verification"] = baidu;
+
+  if (!google && !yandex && Object.keys(other).length === 0) {
+    return undefined;
+  }
+
+  return {
+    ...(google ? { google } : {}),
+    ...(yandex ? { yandex } : {}),
+    ...(Object.keys(other).length > 0 ? { other } : {}),
+  };
+}
+
+const verification = buildOptionalVerification();
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: SITE_SHORT_NAME,
+  authors: [{ name: SITE_NAME, url: `${siteUrl}/` }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  referrer: "strict-origin-when-cross-origin",
   title: {
-    default: `${SITE_NAME} · Free Multiplayer Deduction Board Game (Coda / 达芬奇密码)`,
+    default: `${SITE_NAME} · Free Coda Board Game (达芬奇密码)`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DEFAULT_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   category: "games",
   alternates: {
-    canonical: "/",
+    types: {
+      "text/plain": [
+        {
+          url: "/llms.txt",
+          title: "LLMs.txt — AI Search & Answer Engine Reference",
+        },
+      ],
+    },
   },
   openGraph: {
     type: "website",
@@ -53,24 +87,18 @@ export const metadata: Metadata = {
     siteName: SITE_BILINGUAL_NAME,
     title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,
-    url: "/",
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-snippet": -1,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
-    },
+  appleWebApp: {
+    capable: true,
+    title: SITE_SHORT_NAME,
+    statusBarStyle: "black-translucent",
   },
+  ...(verification ? { verification } : {}),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Trophy, Sun, Moon, Clock, User, CheckCircle2, XCircle, Crown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Compass, Lock, Trophy, Sun, Moon, Clock, User, CheckCircle2, XCircle, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/lib/useTheme';
@@ -31,15 +31,16 @@ interface LeaderboardItem {
 }
 
 export default function StatsPage() {
-  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const { lang, isEn } = useLanguage();
+  const guidePrefix = isEn ? '' : '/zh';
 
   const [currentUsername, setCurrentUsername] = useState<string>('');
   const [history, setHistory] = useState<MatchHistoryItem[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'history'>('leaderboard');
   const [isLoading, setIsLoading] = useState(true);
+  const [requiresAuth, setRequiresAuth] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -63,12 +64,15 @@ export default function StatsPage() {
   const fetchStatsData = async (uname: string) => {
     setIsLoading(true);
     setError('');
+    setRequiresAuth(false);
     try {
       const response = await fetch(`/api/stats?username=${encodeURIComponent(uname)}`);
       if (response.ok) {
         const data = await response.json();
         setHistory(data.history || []);
         setLeaderboard(data.leaderboard || []);
+      } else if (response.status === 401) {
+        setRequiresAuth(true);
       } else {
         setError('获取战绩与排行榜失败');
       }
@@ -112,23 +116,35 @@ export default function StatsPage() {
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <Button
-              onClick={() => router.push('/')}
-              variant="outline"
-              size="sm"
-              className="rounded-xl text-[13px] h-10 w-10 sm:h-9 sm:w-auto px-0 sm:px-3 shrink-0"
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground text-[13px] font-semibold h-10 w-10 sm:h-9 sm:w-auto px-0 sm:px-3 shrink-0 transition-colors"
               aria-label={isEn ? 'Back to Lobby' : '返回大厅'}
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" />
               <span className="hidden sm:inline">{isEn ? 'Lobby' : '返回大厅'}</span>
-            </Button>
+            </Link>
 
-            <h1 className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
+            <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
               {isEn ? 'Stats & Leaderboard' : '战绩与胜率排行'}
-            </h1>
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link
+              href={`${guidePrefix}/rules`}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
+            >
+              <BookOpen className="w-4 h-4 text-jade" />
+              <span>{isEn ? 'Rules' : '规则'}</span>
+            </Link>
+            <Link
+              href={`${guidePrefix}/strategy`}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
+            >
+              <Compass className="w-4 h-4 text-brass" />
+              <span>{isEn ? 'Strategy' : '攻略'}</span>
+            </Link>
             <LanguageToggleButton compact className="h-10 sm:h-9" />
             <Button
               onClick={toggleTheme}
@@ -156,12 +172,17 @@ export default function StatsPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-7">
-        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          {isEn
-            ? 'Live win-rate rankings, championship podium, and personal match records across real 2–4 player Da Vinci Code (Coda) online matches.'
-            : '统计真实 2–4 人在线《达芬奇密码》（Coda）对局的全服胜率排行、三阶冠军领奖台与个人历史战绩。'}
-        </p>
+      <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-7">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            {isEn ? 'Global Win Rate Leaderboard & Match History' : '全服胜率排行榜与个人历史战绩'}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            {isEn
+              ? 'Live win-rate rankings, 2–1–3 championship podium, recent 8-match form, and personal match records across real 2–4 player Da Vinci Code (Coda) online matches.'
+              : '统计真实 2–4 人在线《达芬奇密码》（Coda）对局的全服胜率排行、三阶冠军领奖台、近 8 场走势与个人历史战绩。'}
+          </p>
+        </div>
         {error && !isLoading && (
           <div
             role="alert"
@@ -316,6 +337,7 @@ export default function StatsPage() {
         )}
 
         {/* Mobile Segmented Tab Switcher (Desktop shows both cards stacked cleanly) */}
+        {!requiresAuth && (
         <div className="md:hidden grid grid-cols-2 bg-surface-subtle p-1 rounded-xl border border-border/70">
           <button
             type="button"
@@ -342,6 +364,7 @@ export default function StatsPage() {
             <span>{isEn ? 'My History' : '我的历史'}</span>
           </button>
         </div>
+        )}
 
         {isLoading ? (
           <div className="text-center py-20 salon-panel rounded-2xl">
@@ -350,6 +373,45 @@ export default function StatsPage() {
               {isEn ? 'Loading stats and global leaderboard...' : '正在载入战绩与全服排行榜...'}
             </p>
           </div>
+        ) : requiresAuth ? (
+          <section className="salon-panel rounded-2xl p-6 sm:p-10 text-center space-y-5 max-w-2xl mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-brass-soft border border-brass/30 text-brass flex items-center justify-center mx-auto">
+              <Lock className="w-5 h-5" strokeWidth={2.2} />
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                {isEn ? 'Sign In to View Live Rankings' : '登录后查看全服实时胜率榜'}
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
+                {isEn
+                  ? 'Live player win rates, the championship podium, and personal match history are available to signed-in players. Create a free account in seconds to start playing and climbing the ranks.'
+                  : '全服真实玩家胜率排名、冠军领奖台与个人历史战绩面向登录玩家开放。免费注册账号后即可开局对战并自动记录战绩。'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm shadow-sm transition-colors"
+              >
+                <span>{isEn ? 'Sign In / Register in Lobby' : '前往大厅登录 / 注册'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href={`${guidePrefix}/rules`}
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-jade" />
+                <span>{isEn ? 'Read Rules & FAQ' : '查看完整规则'}</span>
+              </Link>
+              <Link
+                href={`${guidePrefix}/strategy`}
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
+              >
+                <Compass className="w-4 h-4 text-brass" />
+                <span>{isEn ? 'Strategy Guide' : '进阶策略攻略'}</span>
+              </Link>
+            </div>
+          </section>
         ) : (
           <div className="space-y-6">
             {/* Global Leaderboard */}

@@ -14,7 +14,8 @@
     "db:backup": "bash scripts/backup-pg.sh",
     "db:restore": "bash scripts/restore-pg.sh",
     "test:pressure": "node scripts/pressure-test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seo:indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.0.5",
