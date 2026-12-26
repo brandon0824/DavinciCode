@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Users } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
+import { SITE_CONTACT_EMAIL } from '@/lib/seo';
 import {
   getLocalizedGuidePath,
   LOCALE_HREFLANG,
@@ -45,7 +47,9 @@ export default function Footer({
             if (parsed?.username) {
               usernameQuery = `?username=${encodeURIComponent(parsed.username)}`;
             }
-          } catch (e) {}
+          } catch {
+            // ignore malformed sessionStorage
+          }
         }
       }
 
@@ -56,7 +60,7 @@ export default function Footer({
           setOnlineCount(data.onlineCount);
         }
       }
-    } catch (e) {
+    } catch {
       // silent fallback
     }
   };
@@ -84,84 +88,144 @@ export default function Footer({
 
   const labels = pickLocale(activeLocale, {
     en: {
-      navAria: 'Footer navigation',
+      navAria: 'Guide & language navigation',
+      legalAria: 'Support and legal navigation',
       rules: 'Rules & FAQ',
       strategy: 'Strategy Guide',
       puzzles: 'Puzzles',
       compare: 'Coda vs Algo',
       stats: 'Leaderboard',
-      brand: 'Da Vinci Code Online',
+      brand: 'Da Vinci Code',
+      copyrightLine: '© 2026 Da Vinci Code Online',
+      support: 'Support',
+      privacy: 'Privacy Policy',
+      terms: 'Terms of Use',
+      copyright: 'Copyright',
     },
     zh: {
-      navAria: '页脚导航',
+      navAria: '指南与语言导航',
+      legalAria: '支持与条款导航',
       rules: '规则与 FAQ',
       strategy: '策略攻略',
       puzzles: '推理题库',
       compare: '版本对比',
       stats: '全服胜率榜',
-      brand: '达芬奇密码 · Da Vinci Code',
+      brand: '达芬奇密码',
+      copyrightLine: '© 2026 达芬奇密码在线版 · Da Vinci Code Online',
+      support: '帮助与支持',
+      privacy: '隐私政策',
+      terms: '使用条款',
+      copyright: '版权声明',
     },
     ko: {
-      navAria: '하단 내비게이션',
+      navAria: '가이드 및 언어 탐색',
+      legalAria: '지원 및 법적 고지',
       rules: '규칙 & FAQ',
       strategy: '전략 & 확률',
       puzzles: '추리 퍼즐',
       compare: '버전 비교',
       stats: '랭킹 & 전적',
-      brand: '다빈치 코드 온라인',
+      brand: '다빈치 코드',
+      copyrightLine: '© 2026 다빈치 코드 온라인 · Da Vinci Code Online',
+      support: '지원',
+      privacy: '개인정보 처리방침',
+      terms: '이용약관',
+      copyright: '저작권 안내',
     },
     ja: {
-      navAria: 'フッターナビゲーション',
+      navAria: 'ガイド・言語ナビゲーション',
+      legalAria: 'サポート・規約ナビゲーション',
       rules: 'ルール & FAQ',
       strategy: '攻略 & 確率',
       puzzles: '推理パズル',
       compare: 'バージョン比較',
       stats: 'ランキング',
-      brand: 'アルゴ / ダ・ヴィンチ・コード',
+      brand: 'アルゴ',
+      copyrightLine: '© 2026 アルゴ オンライン · Da Vinci Code Online',
+      support: 'サポート',
+      privacy: 'プライバシーポリシー',
+      terms: '利用規約',
+      copyright: '著作権について',
     },
   });
 
   const alternateLocales = SUPPORTED_LOCALES.filter((loc) => loc !== activeLocale);
+  const homeHref = getLocalizedGuidePath('', activeLocale);
 
   return (
     <footer
       className={`w-full ${
-        compact ? 'py-2.5' : 'py-3.5'
-      } text-[13px] text-muted-foreground font-medium border-t border-border/75 mt-auto bg-surface/80 backdrop-blur-md shrink-0`}
+        compact ? 'py-4 sm:py-5' : 'py-6 sm:py-8'
+      } text-[13px] text-muted-foreground font-medium border-t border-border/75 mt-auto bg-surface/85 backdrop-blur-md shrink-0`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-foreground/85 shrink-0">
-          <span
-            aria-hidden="true"
-            className="w-2 h-2 rounded-full bg-jade shadow-[0_0_0_3px_hsl(var(--jade)/0.18)] shrink-0"
-          />
-          <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-          <span className="tabular-nums">
-            {activeLocale === 'en' && (
-              <>
-                Online: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>
-              </>
-            )}
-            {activeLocale === 'zh' && (
-              <>
-                当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
-              </>
-            )}
-            {activeLocale === 'ko' && (
-              <>
-                현재 접속: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>명
-              </>
-            )}
-            {activeLocale === 'ja' && (
-              <>
-                オンライン：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>人
-              </>
-            )}
-          </span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Upper Tier: Brand Wordmark + Live Online Indicator + Contact Email */}
+        <div
+          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+            compact ? 'pb-3' : 'pb-4'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 min-w-0">
+            <Link
+              href={homeHref}
+              className="inline-flex items-center gap-2 text-foreground hover:opacity-90 transition-opacity shrink-0"
+            >
+              <BrandMark className="w-6 h-6 shrink-0" />
+              <span className="font-display text-lg font-bold tracking-tight leading-none">
+                {labels.brand}
+                <span className="text-jade">.</span>
+              </span>
+            </Link>
+
+            <span aria-hidden="true" className="text-border/80 hidden sm:inline">
+              |
+            </span>
+
+            <div className="inline-flex items-center gap-1.5 text-xs text-foreground/80 shrink-0">
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-jade shadow-[0_0_0_3px_hsl(var(--jade)/0.18)] shrink-0"
+              />
+              <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+              <span className="tabular-nums">
+                {activeLocale === 'en' && (
+                  <>
+                    Online: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>
+                  </>
+                )}
+                {activeLocale === 'zh' && (
+                  <>
+                    当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
+                  </>
+                )}
+                {activeLocale === 'ko' && (
+                  <>
+                    현재 접속: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>명
+                  </>
+                )}
+                {activeLocale === 'ja' && (
+                  <>
+                    オンライン：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>人
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+
+          <a
+            href={`mailto:${SITE_CONTACT_EMAIL}`}
+            className="text-[13px] sm:text-sm font-medium text-foreground/85 hover:text-jade transition-colors tracking-[-0.01em] w-fit break-all"
+          >
+            {SITE_CONTACT_EMAIL}
+          </a>
         </div>
+
+        {/* Guide & Language Links */}
         <nav
           aria-label={labels.navAria}
-          className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1"
+          className={`flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs ${
+            compact ? 'pb-3' : 'pb-4'
+          }`}
         >
           <Link
             href={getLocalizedGuidePath('/rules', activeLocale)}
@@ -193,7 +257,7 @@ export default function Footer({
           >
             {labels.stats}
           </Link>
-          <span aria-hidden="true" className="text-border/80 hidden sm:inline">
+          <span aria-hidden="true" className="text-border/80">
             ·
           </span>
           {alternateLocales.map((loc) => (
@@ -207,10 +271,45 @@ export default function Footer({
               {LOCALE_LABELS[loc].short}
             </Link>
           ))}
-          <span className="font-display tracking-wide text-muted-foreground hidden md:inline">
-            {labels.brand}
-          </span>
         </nav>
+
+        {/* Lower Tier (Hairline-separated): Copyright + Support / Privacy / Terms / Copyright */}
+        <div
+          className={`border-t border-border/70 ${
+            compact ? 'pt-3' : 'pt-4'
+          } flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs`}
+        >
+          <p className="text-muted-foreground">{labels.copyrightLine}</p>
+          <nav
+            aria-label={labels.legalAria}
+            className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5"
+          >
+            <Link
+              href="/support"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {labels.support}
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {labels.privacy}
+            </Link>
+            <Link
+              href="/terms"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {labels.terms}
+            </Link>
+            <Link
+              href="/copyright"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {labels.copyright}
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

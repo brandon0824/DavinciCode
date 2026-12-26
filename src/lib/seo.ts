@@ -3,6 +3,8 @@ import type { Metadata, MetadataRoute } from 'next';
 export const SITE_NAME = 'Da Vinci Code Online';
 export const SITE_BILINGUAL_NAME = 'Da Vinci Code Online · 达芬奇密码';
 export const SITE_SHORT_NAME = 'Da Vinci Code';
+export const SITE_CONTACT_EMAIL = 'brandonng0824@gmail.com';
+export const SITE_OPERATOR_NAME = 'Brandon Ng';
 export const SITE_PUBLISHED_DATE = '2026-12-24T00:00:00.000Z';
 export const SITE_LAST_MODIFIED = '2026-12-26T09:00:00.000Z';
 export const SITE_UPDATED_ISO_DATE = '2026-12-26';
@@ -732,6 +734,14 @@ export function buildOrganizationEntity(siteUrl = getSiteUrl()) {
     name: SITE_NAME,
     alternateName: SITE_BILINGUAL_NAME,
     url: `${siteUrl}/`,
+    email: SITE_CONTACT_EMAIL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE_CONTACT_EMAIL,
+      url: `${siteUrl}/support`,
+      availableLanguage: ['English', 'Chinese', 'Korean', 'Japanese'],
+    },
     logo: {
       '@type': 'ImageObject',
       url: `${siteUrl}/icon-512x512.png`,
@@ -2496,6 +2506,10 @@ export function buildSitemapEntries(siteUrl = getSiteUrl()): MetadataRoute.Sitem
 export function buildRobotsConfig(siteUrl = getSiteUrl()): MetadataRoute.Robots {
   const publicPaths = [
     ...PUBLIC_INDEXABLE_ROUTE_PAIRS.flatMap((p) => [p.enPath, p.zhPath, p.koPath, p.jaPath]),
+    '/support',
+    '/privacy',
+    '/terms',
+    '/copyright',
     '/llms.txt',
     '/llms-full.txt',
   ];

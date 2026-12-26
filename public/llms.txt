@@ -50,4 +50,5 @@
 - **Turn Penalty Rule**: Missing your first guess reveals your newly drawn tile; missing a chained follow-up guess (after an earlier hit) or missing when decks are empty reveals your leftmost remaining hidden tile
 - **Fair Play**: Pure manual deduction with zero automated guessing hints; private opening setup withholds hand payloads until all players confirm
 - **Signed-in Stats**: Live global win-rate leaderboard & personal match history at `/stats` (requires player login; intentionally `noindex`)
+- **Support, Legal & Contact**: Contact `brandonng0824@gmail.com` or visit `/support`, `/privacy`, `/terms`, and `/copyright`
 - **Languages & Platforms**: Default English at `/` with instant switcher for English, 简体中文, 한국어, and 日本語, plus dedicated indexable hubs under `/zh`, `/ko`, and `/ja`; free browser web app on iOS, Android, macOS, and Windows with light & dark themes

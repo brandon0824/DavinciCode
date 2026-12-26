@@ -28,6 +28,7 @@ import {
   getAbsoluteUrl,
   getSiteUrl,
   SITE_BILINGUAL_NAME,
+  SITE_CONTACT_EMAIL,
   SITE_DEFAULT_DESCRIPTION,
   SITE_JA_DESCRIPTION,
   SITE_KO_DESCRIPTION,
@@ -87,6 +88,14 @@ describe('SEO / GEO / AEO helpers', () => {
     expect(website.inLanguage).toEqual(['en', 'zh-CN', 'ko', 'ja']);
     expect(website.alternateName).toContain('다빈치 코드');
     expect(website.alternateName).toContain('アルゴ');
+
+    const org = schemas[1] as {
+      email?: string;
+      contactPoint?: { email?: string; url?: string };
+    };
+    expect(org.email).toBe(SITE_CONTACT_EMAIL);
+    expect(org.contactPoint?.email).toBe('brandonng0824@gmail.com');
+    expect(org.contactPoint?.url).toBe('https://davinci.brandonng.cc/support');
 
     const faq = schemas.find((item) => item['@type'] === 'FAQPage') as {
       inLanguage: string;
@@ -369,6 +378,10 @@ describe('SEO / GEO / AEO helpers', () => {
       expect(rule.allow).toContain('/ja/rules');
       expect(rule.allow).toContain('/puzzles');
       expect(rule.allow).toContain('/coda-vs-algo');
+      expect(rule.allow).toContain('/support');
+      expect(rule.allow).toContain('/privacy');
+      expect(rule.allow).toContain('/terms');
+      expect(rule.allow).toContain('/copyright');
     }
     const namedBots = rules[1].userAgent as string[];
     expect(namedBots).toContain('Yeti');
