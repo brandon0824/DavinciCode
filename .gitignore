@@ -40,6 +40,7 @@ ehthumbs.db
 Thumbs.db
 *.pem
 *.ico
+!public/favicon.ico
 
 # TypeScript
 *.tsbuildinfo
