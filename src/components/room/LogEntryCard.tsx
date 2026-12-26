@@ -21,7 +21,9 @@ function classifyLog(rawText: string): LogMeta {
     rawText.includes('结算') ||
     rawText.includes('击败了所有对手') ||
     rawText.includes('wins the match') ||
-    rawText.includes('winning the match')
+    rawText.includes('winning the match') ||
+    rawText.includes('승리') ||
+    rawText.includes('勝利')
   ) {
     return {
       kind: 'victory',
@@ -31,7 +33,13 @@ function classifyLog(rawText: string): LogMeta {
       Icon: Trophy,
     };
   }
-  if (rawText.includes('猜对') || rawText.includes('猜中') || rawText.includes('correctly')) {
+  if (
+    rawText.includes('猜对') ||
+    rawText.includes('猜中') ||
+    rawText.includes('correctly') ||
+    rawText.includes('맞혔습니다') ||
+    rawText.includes('的中')
+  ) {
     return {
       kind: 'hit',
       borderClass: 'border-l-jade',
@@ -47,7 +55,11 @@ function classifyLog(rawText: string): LogMeta {
     rawText.includes('出局') ||
     rawText.includes('missed') ||
     rawText.includes('surrendered') ||
-    rawText.includes('must reveal')
+    rawText.includes('must reveal') ||
+    rawText.includes('틀렸습니다') ||
+    rawText.includes('기권') ||
+    rawText.includes('外れました') ||
+    rawText.includes('降参')
   ) {
     return {
       kind: 'miss',
@@ -62,7 +74,9 @@ function classifyLog(rawText: string): LogMeta {
     rawText.includes('任意') ||
     rawText.includes('【-】') ||
     rawText.includes('[-]') ||
-    rawText.includes('Wildcard')
+    rawText.includes('Wildcard') ||
+    rawText.includes('조커') ||
+    rawText.includes('ジョーカー')
   ) {
     return {
       kind: 'joker',
@@ -72,7 +86,12 @@ function classifyLog(rawText: string): LogMeta {
       Icon: Sparkles,
     };
   }
-  if (rawText.includes('摸了') || rawText.includes('drew a')) {
+  if (
+    rawText.includes('摸了') ||
+    rawText.includes('drew a') ||
+    rawText.includes('뽑았습니다') ||
+    rawText.includes('引きました')
+  ) {
     return {
       kind: 'draw',
       borderClass: 'border-l-muted-foreground/50',
@@ -91,7 +110,7 @@ function classifyLog(rawText: string): LogMeta {
 }
 
 const TOKEN_REGEX =
-  /(Wildcard \[-\]|【-】|\[-\]|任意百搭牌|百搭牌|黑色牌|白色牌|黑色|白色|Black tile|White tile|Black|White|黑\s*(?:1[01]|[0-9]|-)|白\s*(?:1[01]|[0-9]|-)|\[(?:1[01]|[0-9])\])/g;
+  /(Wildcard \[-\]|조커 \[-\]|ジョーカー\[-\]|ジョーカー【-】|【-】|\[-\]|任意百搭牌|百搭牌|黑色牌|白色牌|黑色|白色|Black tile|White tile|Black|White|검은색 타일|흰색 타일|黒カード|白カード|黑\s*(?:1[01]|[0-9]|-)|白\s*(?:1[01]|[0-9]|-)|\[(?:1[01]|[0-9])\])/g;
 
 function renderHighlightedText(text: string): React.ReactNode[] {
   const parts = text.split(TOKEN_REGEX);
@@ -103,7 +122,10 @@ function renderHighlightedText(text: string): React.ReactNode[] {
       part === '[-]' ||
       part === '任意百搭牌' ||
       part === '百搭牌' ||
-      part === 'Wildcard [-]'
+      part === 'Wildcard [-]' ||
+      part === '조커 [-]' ||
+      part === 'ジョーカー[-]' ||
+      part === 'ジョーカー【-】'
     ) {
       return (
         <span
@@ -120,6 +142,8 @@ function renderHighlightedText(text: string): React.ReactNode[] {
       part === '黑色' ||
       part === 'Black tile' ||
       part === 'Black' ||
+      part === '검은색 타일' ||
+      part === '黒カード' ||
       /^黑\s*(?:1[01]|[0-9]|-)$/.test(part)
     ) {
       return (
@@ -138,6 +162,8 @@ function renderHighlightedText(text: string): React.ReactNode[] {
       part === '白色' ||
       part === 'White tile' ||
       part === 'White' ||
+      part === '흰색 타일' ||
+      part === '白カード' ||
       /^白\s*(?:1[01]|[0-9]|-)$/.test(part)
     ) {
       return (
@@ -172,7 +198,7 @@ export interface LogEntryCardProps {
 
 /**
  * Structured micro-card for rendering game chronicle entries with color + icon dual coding,
- * bilingual live log translation, and inline highlighted tile tokens.
+ * 4-language live log translation, and inline highlighted tile tokens.
  */
 export function LogEntryCard({ log }: LogEntryCardProps) {
   const { lang } = useLanguage();

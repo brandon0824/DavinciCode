@@ -38,10 +38,12 @@ function buildOptionalVerification(): Metadata["verification"] | undefined {
   const yandex = process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION?.trim();
   const bing = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
   const baidu = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim();
+  const naver = process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION?.trim();
 
   const other: Record<string, string> = {};
   if (bing) other["msvalidate.01"] = bing;
   if (baidu) other["baidu-site-verification"] = baidu;
+  if (naver) other["naver-site-verification"] = naver;
 
   if (!google && !yandex && Object.keys(other).length === 0) {
     return undefined;
@@ -83,7 +85,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    alternateLocale: ["zh_CN"],
+    alternateLocale: ["zh_CN", "ko_KR", "ja_JP"],
     siteName: SITE_BILINGUAL_NAME,
     title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
     description: SITE_DEFAULT_DESCRIPTION,

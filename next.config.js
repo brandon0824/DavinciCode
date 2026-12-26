@@ -28,6 +28,22 @@ const nextConfig = {
       { key: 'Content-Language', value: 'zh-CN' },
     ];
 
+    const koPublicHeaders = [
+      {
+        key: 'Link',
+        value: '</llms.txt>; rel="alternate"; type="text/plain"; title="LLMs.txt"',
+      },
+      { key: 'Content-Language', value: 'ko' },
+    ];
+
+    const jaPublicHeaders = [
+      {
+        key: 'Link',
+        value: '</llms.txt>; rel="alternate"; type="text/plain"; title="LLMs.txt"',
+      },
+      { key: 'Content-Language', value: 'ja' },
+    ];
+
     const staticAssetCacheHeaders = [
       {
         key: 'Cache-Control',
@@ -67,6 +83,22 @@ const nextConfig = {
       {
         source: '/zh/:path*',
         headers: zhPublicHeaders,
+      },
+      {
+        source: '/ko',
+        headers: koPublicHeaders,
+      },
+      {
+        source: '/ko/:path*',
+        headers: koPublicHeaders,
+      },
+      {
+        source: '/ja',
+        headers: jaPublicHeaders,
+      },
+      {
+        source: '/ja/:path*',
+        headers: jaPublicHeaders,
       },
       {
         source: '/llms.txt',

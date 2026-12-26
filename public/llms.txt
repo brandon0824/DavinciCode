@@ -1,6 +1,6 @@
-# Da Vinci Code Online (Coda / Algo / 达芬奇密码)
+# Da Vinci Code Online (Coda / Algo / 达芬奇密码 / 다빈치 코드 / アルゴ)
 
-> Free, no-download real-time multiplayer online version of the classic Da Vinci Code (also known as Coda and Algo) black-and-white number tile deduction board game for 2 to 4 players at https://davinci.brandonng.cc/. Includes the complete 26-tile deck with dual wildcards (-), private opening setup, exact probability strategy guides, worked deduction puzzles, and full English & Chinese bilingual pages.
+> Free, no-download real-time multiplayer online version of the classic Da Vinci Code (also known as Coda, Algo, 达芬奇密码, 다빈치 코드, and アルゴ) black-and-white number tile deduction board game for 2 to 4 players at https://davinci.brandonng.cc/. Includes the complete 26-tile deck with dual wildcards (-), private opening setup, exact probability strategy guides, worked deduction puzzles, and full 4-language support across English, Chinese, Korean, and Japanese.
 
 ## English Public Pages
 
@@ -18,14 +18,30 @@
 - [达芬奇密码 vs Coda vs Algo 版本对比](https://davinci.brandonng.cc/zh/coda-vs-algo): 各发行版本渊源、24 张与 26 张双百搭规则区别及在线版私密整牌优势。
 - [5 道实战推理练习题](https://davinci.brandonng.cc/zh/puzzles): 附带 3D 牌架图解与严谨逻辑证明的 5 道实战暗牌推理例题。
 
+## Korean Public Pages (한국어 공개 페이지 · 다빈치 코드 온라인)
+
+- [다빈치 코드 온라인 한국어 홈](https://davinci.brandonng.cc/ko): 무료 2~4인 실시간 웹 보드게임 핵심 특징, 3D 타일 체험, 한국어 FAQ 및 한국어 로비 바로가기.
+- [다빈치 코드 공식 규칙 & FAQ](https://davinci.brandonng.cc/ko/rules): 26타일 구성, 2·3·4인 초기 패 비교, 동수 흑좌·백우 정렬 도해, 5단계 턴 흐름과 예외 규정.
+- [다빈치 코드 필승 전략 & 초기 확률표](https://davinci.brandonng.cc/ko/strategy): 초기 조커 확률(28.9% / 22.2% / 72.0%), 흑백 드로우 선택, 연속 추리 vs 패스 기대값과 추리 용어 사전.
+- [다빈치 코드 vs 코다(Coda) vs 알고(Algo) 비교](https://davinci.brandonng.cc/ko/coda-vs-algo): 에디션 계보, 24타일 vs 26타일 조커 규칙 차이 및 온라인 비공개 초기 배치 장점.
+- [다빈치 코드 실전 추리 문제 5선](https://davinci.brandonng.cc/ko/puzzles): 반 칸 경계 소거, 불가능 구간 조커 확정, 단일 후보 소거, 패스 기대값과 역추론 증명.
+
+## Japanese Public Pages (日本語公開ページ · アルゴ / ダ・ヴィンチ・コード)
+
+- [アルゴ（ダ・ヴィンチ・コード）日本語トップ](https://davinci.brandonng.cc/ja): 日本発の名作推理ゲーム「アルゴ（Algo）」無料2〜4人オンライン対戦、3Dカード体験、日本語FAQと対戦ロビー入口。
+- [アルゴ公式ルール＆ジョーカー26枚図解](https://davinci.brandonng.cc/ja/rules): 全26枚構成、2〜4人初期手札、同数字の黒左・白右ルール、5ステップ手番とFAQ。
+- [アルゴ必勝戦略・厳密確率表と用語集](https://davinci.brandonng.cc/ja/strategy): 初期ジョーカー確率（28.9% / 22.2% / 72.0%）、黒白ドロー選択、連続アタックvsステイ期待値と推理用語辞典。
+- [アルゴ（Algo）vs Coda vs ダ・ヴィンチ・コード比較](https://davinci.brandonng.cc/ja/coda-vs-algo): 日本原版アルゴと海外版Coda・ダ・ヴィンチ・コードの比較、24枚/26枚版の違いとオンライン版の利点。
+- [アルゴ実戦推理パズル5問と論理証明](https://davinci.brandonng.cc/ja/puzzles): 半ステップ絞り込み、矛盾区間のジョーカー確定、既出消去、ステイ期待値と逆推論の実戦演習。
+
 ## Extended AI Reference
 
-- [Full Reference Documentation (GEO / AEO)](https://davinci.brandonng.cc/llms-full.txt): Complete English & Chinese product facts, rules, exact probability tables, edition comparisons, worked puzzles, glossary, and Q&A.
+- [Full Reference Documentation (GEO / AEO)](https://davinci.brandonng.cc/llms-full.txt): Complete English, Chinese, Korean & Japanese product facts, rules, exact probability tables, edition comparisons, worked puzzles, glossary, and Q&A.
 
 ## Key Citation Facts
 
-- **Canonical URL**: https://davinci.brandonng.cc/ (Chinese index: https://davinci.brandonng.cc/zh)
-- **Also Known As**: Da Vinci Code Board Game, Davinci Code Game, Coda (Alga / Winning Moves), Algo (original Japanese edition), 达芬奇密码桌游
+- **Canonical URLs**: EN `https://davinci.brandonng.cc/`, ZH `https://davinci.brandonng.cc/zh`, KO `https://davinci.brandonng.cc/ko`, JA `https://davinci.brandonng.cc/ja`
+- **Also Known As**: Da Vinci Code Board Game, Davinci Code Game, Coda (Alga / Winning Moves), Algo (original Japanese edition), 达芬奇密码桌游, 다빈치 코드 보드게임, アルゴ ボードゲーム, ダ・ヴィンチ・コード
 - **Players**: 2 to 4 players per real-time room (Server-Sent Events live sync)
 - **Deck**: 26 tiles — Black 0–11 (12), White 0–11 (12), Black Wildcard `-` (1), White Wildcard `-` (1)
 - **Ordering Rule**: Strict ascending left-to-right (0 to 11); when two tiles share the same number, Black always sits to the left of White
@@ -34,4 +50,4 @@
 - **Turn Penalty Rule**: Missing your first guess reveals your newly drawn tile; missing a chained follow-up guess (after an earlier hit) or missing when decks are empty reveals your leftmost remaining hidden tile
 - **Fair Play**: Pure manual deduction with zero automated guessing hints; private opening setup withholds hand payloads until all players confirm
 - **Signed-in Stats**: Live global win-rate leaderboard & personal match history at `/stats` (requires player login; intentionally `noindex`)
-- **Languages & Platforms**: Default English at `/` with one-click Chinese switch and dedicated Chinese pages under `/zh`; free browser web app on iOS, Android, macOS, and Windows with light & dark themes
+- **Languages & Platforms**: Default English at `/` with instant switcher for English, 简体中文, 한국어, and 日本語, plus dedicated indexable hubs under `/zh`, `/ko`, and `/ja`; free browser web app on iOS, Android, macOS, and Windows with light & dark themes

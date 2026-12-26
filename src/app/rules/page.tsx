@@ -10,6 +10,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/rules',
   enPath: '/rules',
   zhPath: '/zh/rules',
+  koPath: '/ko/rules',
+  jaPath: '/ja/rules',
   locale: 'en',
   ogType: 'article',
   ogTitle: 'Da Vinci Code Rules & FAQ — Official 26-Tile Guide',

@@ -16,6 +16,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/',
   enPath: '/',
   zhPath: '/zh',
+  koPath: '/ko',
+  jaPath: '/ja',
   locale: 'en',
   ogType: 'website',
   ogTitle: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,

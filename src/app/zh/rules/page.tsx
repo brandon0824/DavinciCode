@@ -12,6 +12,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/zh/rules',
   enPath: '/rules',
   zhPath: '/zh/rules',
+  koPath: '/ko/rules',
+  jaPath: '/ja/rules',
   locale: 'zh',
   ogType: 'article',
   ogTitle: '《达芬奇密码》完整规则与 FAQ（26 张牌双百搭版）',

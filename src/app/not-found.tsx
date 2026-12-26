@@ -20,13 +20,29 @@ export default function NotFound() {
               Da Vinci Code Online
             </span>
           </Link>
-          <Link
-            href="/zh"
-            hrefLang="zh-Hans"
-            className="text-xs sm:text-[13px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            中文首页
-          </Link>
+          <div className="flex items-center gap-3 text-xs sm:text-[13px] font-semibold">
+            <Link
+              href="/zh"
+              hrefLang="zh-Hans"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              中文
+            </Link>
+            <Link
+              href="/ko"
+              hrefLang="ko"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              한국어
+            </Link>
+            <Link
+              href="/ja"
+              hrefLang="ja"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              日本語
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -42,7 +58,7 @@ export default function NotFound() {
           lobby to start a live 2–4 player match, or explore our official guides below.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <Link
             href="/"
             className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm shadow-sm transition-colors"
@@ -56,7 +72,21 @@ export default function NotFound() {
             hrefLang="zh-Hans"
             className="inline-flex items-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
           >
-            <span>返回中文首页</span>
+            <span>中文首页</span>
+          </Link>
+          <Link
+            href="/ko"
+            hrefLang="ko"
+            className="inline-flex items-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
+          >
+            <span>한국어 홈</span>
+          </Link>
+          <Link
+            href="/ja"
+            hrefLang="ja"
+            className="inline-flex items-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
+          >
+            <span>日本語トップ</span>
           </Link>
         </div>
 

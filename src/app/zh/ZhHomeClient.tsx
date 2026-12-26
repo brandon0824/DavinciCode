@@ -19,7 +19,9 @@ import { LanguageToggleButton } from '@/components/LanguageToggleButton';
 import { ThemeToggleButton } from '@/components/ThemeToggleButton';
 import Footer from '@/components/Footer';
 import { CORE_FAQ_ITEMS } from '@/lib/seo';
-import { useLanguage } from '@/lib/i18n';
+import { buildLocaleRouteMap, useLanguage } from '@/lib/i18n';
+
+const HOME_ROUTE_MAP = buildLocaleRouteMap('');
 
 const HIGHLIGHTS = [
   {
@@ -105,7 +107,7 @@ export default function ZhHomeClient() {
               <span>进入对战大厅</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <LanguageToggleButton compact forcedLocale="zh" switchHref="/" />
+            <LanguageToggleButton compact forcedLocale="zh" routeMap={HOME_ROUTE_MAP} />
             <ThemeToggleButton />
           </div>
         </div>
@@ -257,7 +259,7 @@ export default function ZhHomeClient() {
         </section>
       </main>
 
-      <Footer forcedLocale="zh" alternateHref="/" />
+      <Footer forcedLocale="zh" currentGuideRoute="" />
     </div>
   );
 }

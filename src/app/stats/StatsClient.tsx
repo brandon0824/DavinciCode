@@ -7,7 +7,13 @@ import { ArrowLeft, ArrowRight, BookOpen, Compass, Lock, Trophy, Sun, Moon, Cloc
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/lib/useTheme';
-import { translateServerError, useLanguage } from '@/lib/i18n';
+import {
+  LOCALE_DATE_TAG,
+  getLocalizedGuidePath,
+  pickLocale,
+  translateServerError,
+  useLanguage,
+} from '@/lib/i18n';
 import { LanguageToggleButton } from '@/components/LanguageToggleButton';
 import Footer from '@/components/Footer';
 
@@ -32,8 +38,10 @@ interface LeaderboardItem {
 
 export default function StatsPage() {
   const { theme, toggleTheme } = useTheme();
-  const { lang, isEn } = useLanguage();
-  const guidePrefix = isEn ? '' : '/zh';
+  const { lang } = useLanguage();
+  const t = <T,>(en: T, zh: T, ko: T, ja: T): T => pickLocale(lang, { en, zh, ko, ja });
+  const rulesHref = getLocalizedGuidePath('/rules', lang);
+  const strategyHref = getLocalizedGuidePath('/strategy', lang);
 
   const [currentUsername, setCurrentUsername] = useState<string>('');
   const [history, setHistory] = useState<MatchHistoryItem[]>([]);
@@ -87,7 +95,7 @@ export default function StatsPage() {
   const formatDate = (dateStr: string) => {
     try {
       const d = new Date(dateStr);
-      return d.toLocaleString(isEn ? 'en-US' : 'zh-CN', {
+      return d.toLocaleString(LOCALE_DATE_TAG[lang], {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
@@ -119,31 +127,31 @@ export default function StatsPage() {
             <Link
               href="/"
               className="inline-flex items-center justify-center rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground text-[13px] font-semibold h-10 w-10 sm:h-9 sm:w-auto px-0 sm:px-3 shrink-0 transition-colors"
-              aria-label={isEn ? 'Back to Lobby' : '返回大厅'}
+              aria-label={t('Back to Lobby', '返回大厅', '로비로 돌아가기', 'ロビーに戻る')}
             >
               <ArrowLeft className="w-4 h-4 sm:mr-1.5" />
-              <span className="hidden sm:inline">{isEn ? 'Lobby' : '返回大厅'}</span>
+              <span className="hidden sm:inline">{t('Lobby', '返回大厅', '로비', 'ロビー')}</span>
             </Link>
 
             <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
-              {isEn ? 'Stats & Leaderboard' : '战绩与胜率排行'}
+              {t('Stats & Leaderboard', '战绩与胜率排行', '전적 및 승률 랭킹', '戦績・勝率ランキング')}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
-              href={`${guidePrefix}/rules`}
+              href={rulesHref}
               className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
             >
               <BookOpen className="w-4 h-4 text-jade" />
-              <span>{isEn ? 'Rules' : '规则'}</span>
+              <span>{t('Rules', '规则', '규칙', 'ルール')}</span>
             </Link>
             <Link
-              href={`${guidePrefix}/strategy`}
+              href={strategyHref}
               className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-[13px] font-semibold text-foreground transition-colors"
             >
               <Compass className="w-4 h-4 text-brass" />
-              <span>{isEn ? 'Strategy' : '攻略'}</span>
+              <span>{t('Strategy', '攻略', '공략', '戦略')}</span>
             </Link>
             <LanguageToggleButton compact className="h-10 sm:h-9" />
             <Button
@@ -153,14 +161,10 @@ export default function StatsPage() {
               className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl shrink-0"
               title={
                 theme === 'light'
-                  ? isEn
-                    ? 'Switch to dark mode'
-                    : '切换深色模式'
-                  : isEn
-                    ? 'Switch to light mode'
-                    : '切换浅色模式'
+                  ? t('Switch to dark mode', '切换深色模式', '다크 모드로 전환', 'ダークモードに切替')
+                  : t('Switch to light mode', '切换浅色模式', '라이트 모드로 전환', 'ライトモードに切替')
               }
-              aria-label={isEn ? 'Toggle theme' : '切换明暗主题'}
+              aria-label={t('Toggle theme', '切换明暗主题', '테마 전환', 'テーマ切替')}
             >
               {theme === 'light' ? (
                 <Moon className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
@@ -175,12 +179,20 @@ export default function StatsPage() {
       <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-7">
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {isEn ? 'Global Win Rate Leaderboard & Match History' : '全服胜率排行榜与个人历史战绩'}
+            {t(
+              'Global Win Rate Leaderboard & Match History',
+              '全服胜率排行榜与个人历史战绩',
+              '전체 승률 랭킹 & 개인 대국 전적',
+              '全体勝率ランキング＆個人対戦履歴'
+            )}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            {isEn
-              ? 'Live win-rate rankings, 2–1–3 championship podium, recent 8-match form, and personal match records across real 2–4 player Da Vinci Code (Coda) online matches.'
-              : '统计真实 2–4 人在线《达芬奇密码》（Coda）对局的全服胜率排行、三阶冠军领奖台、近 8 场走势与个人历史战绩。'}
+            {t(
+              'Live win-rate rankings, 2–1–3 championship podium, recent 8-match form, and personal match records across real 2–4 player Da Vinci Code (Coda) online matches.',
+              '统计真实 2–4 人在线《达芬奇密码》（Coda）对局的全服胜率排行、三阶冠军领奖台、近 8 场走势与个人历史战绩。',
+              '실제 2~4인 온라인 다빈치 코드(Coda) 대국의 실시간 전체 승률 랭킹, 2–1–3 챔피언 포디움, 최근 8경기 흐름과 개인 전적을 확인하세요.',
+              '2〜4人オンラインのアルゴ（ダ・ヴィンチ・コード）実戦に基づく全体勝率ランキング、表彰台、直近8戦の調子、個人対戦履歴を確認できます。'
+            )}
           </p>
         </div>
         {error && !isLoading && (
@@ -196,7 +208,7 @@ export default function StatsPage() {
               onClick={() => fetchStatsData(currentUsername)}
               className="shrink-0"
             >
-              {isEn ? 'Retry' : '重试'}
+              {t('Retry', '重试', '다시 시도', '再試行')}
             </Button>
           </div>
         )}
@@ -219,38 +231,60 @@ export default function StatsPage() {
                 </div>
                 <div className="text-[13px] text-muted-foreground tabular-nums flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <span>
-                    {isEn ? (
-                      <>
-                        Global Rank{' '}
-                        <strong className="text-brass font-bold">#{myLeaderboardEntry.rank}</strong>
-                      </>
-                    ) : (
-                      <>
-                        全服排名第{' '}
-                        <strong className="text-brass font-bold">{myLeaderboardEntry.rank}</strong> 位
-                      </>
-                    )}
+                    {pickLocale(lang, {
+                      en: (
+                        <>
+                          Global Rank{' '}
+                          <strong className="text-brass font-bold">#{myLeaderboardEntry.rank}</strong>
+                        </>
+                      ),
+                      zh: (
+                        <>
+                          全服排名第{' '}
+                          <strong className="text-brass font-bold">{myLeaderboardEntry.rank}</strong> 位
+                        </>
+                      ),
+                      ko: (
+                        <>
+                          전체 <strong className="text-brass font-bold">{myLeaderboardEntry.rank}위</strong>
+                        </>
+                      ),
+                      ja: (
+                        <>
+                          全体 <strong className="text-brass font-bold">{myLeaderboardEntry.rank}位</strong>
+                        </>
+                      ),
+                    })}
                   </span>
                   {recentForm.length > 0 && (
                     <span className="inline-flex items-center gap-1.5">
                       <span className="text-border">|</span>
-                      <span>{isEn ? `Last ${recentForm.length}` : `近 ${recentForm.length} 场`}</span>
+                      <span>
+                        {t(
+                          `Last ${recentForm.length}`,
+                          `近 ${recentForm.length} 场`,
+                          `최근 ${recentForm.length}경기`,
+                          `直近${recentForm.length}戦`
+                        )}
+                      </span>
                       <span
                         className="inline-flex items-center gap-1"
-                        aria-label={
-                          isEn
-                            ? `Recent form: ${recentForm.map((m) => (m.isWinner ? 'Win' : 'Loss')).join(', ')}`
-                            : `近期战绩：${recentForm.map((m) => (m.isWinner ? '胜' : '负')).join('、')}`
-                        }
+                        aria-label={t(
+                          `Recent form: ${recentForm.map((m) => (m.isWinner ? 'Win' : 'Loss')).join(', ')}`,
+                          `近期战绩：${recentForm.map((m) => (m.isWinner ? '胜' : '负')).join('、')}`,
+                          `최근 전적: ${recentForm.map((m) => (m.isWinner ? '승' : '패')).join(', ')}`,
+                          `直近成績：${recentForm.map((m) => (m.isWinner ? '勝' : '敗')).join('・')}`
+                        )}
                       >
                         {recentForm.map((match) => (
                           <span
                             key={match.id}
-                            title={
-                              isEn
-                                ? `Match #${match.matchNumber}: ${match.isWinner ? 'Win' : 'Loss'}`
-                                : `第 ${match.matchNumber} 场：${match.isWinner ? '胜利' : '失败'}`
-                            }
+                            title={t(
+                              `Match #${match.matchNumber}: ${match.isWinner ? 'Win' : 'Loss'}`,
+                              `第 ${match.matchNumber} 场：${match.isWinner ? '胜利' : '失败'}`,
+                              `${match.matchNumber}번째 대국: ${match.isWinner ? '승리' : '패배'}`,
+                              `第${match.matchNumber}戦：${match.isWinner ? '勝利' : '敗北'}`
+                            )}
                             className={`w-2.5 h-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/15 ${
                               match.isWinner ? 'bg-emerald-500' : 'bg-rose-500'
                             }`}
@@ -296,12 +330,15 @@ export default function StatsPage() {
                 </div>
                 <div className="hidden sm:block text-[12px] text-muted-foreground leading-tight">
                   <div className="font-semibold text-foreground/90">
-                    {isEn ? 'Win Rate' : '综合胜率'}
+                    {t('Win Rate', '综合胜率', '종합 승률', '総合勝率')}
                   </div>
                   <div className="mt-0.5">
-                    {isEn
-                      ? `${myLeaderboardEntry.totalWins}W / ${myLeaderboardEntry.totalLosses}L`
-                      : `${myLeaderboardEntry.totalWins}胜 / ${myLeaderboardEntry.totalLosses}负`}
+                    {t(
+                      `${myLeaderboardEntry.totalWins}W / ${myLeaderboardEntry.totalLosses}L`,
+                      `${myLeaderboardEntry.totalWins}胜 / ${myLeaderboardEntry.totalLosses}负`,
+                      `${myLeaderboardEntry.totalWins}승 / ${myLeaderboardEntry.totalLosses}패`,
+                      `${myLeaderboardEntry.totalWins}勝 / ${myLeaderboardEntry.totalLosses}敗`
+                    )}
                   </div>
                 </div>
               </div>
@@ -309,7 +346,7 @@ export default function StatsPage() {
               <div className="flex-1 sm:flex-none grid grid-cols-3 gap-2 sm:gap-6 text-center min-w-0">
                 <div>
                   <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">
-                    {isEn ? 'Wins' : '胜场'}
+                    {t('Wins', '胜场', '승리', '勝利')}
                   </div>
                   <div className="font-display text-lg sm:text-xl font-bold text-jade mt-0.5">
                     {myLeaderboardEntry.totalWins}
@@ -317,7 +354,7 @@ export default function StatsPage() {
                 </div>
                 <div>
                   <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">
-                    {isEn ? 'Losses' : '负场'}
+                    {t('Losses', '负场', '패배', '敗北')}
                   </div>
                   <div className="font-display text-lg sm:text-xl font-bold text-destructive mt-0.5">
                     {myLeaderboardEntry.totalLosses}
@@ -325,7 +362,7 @@ export default function StatsPage() {
                 </div>
                 <div>
                   <div className="text-[11.5px] sm:text-[12px] text-muted-foreground">
-                    {isEn ? 'Games' : '总对局'}
+                    {t('Games', '总对局', '총 대국', '総対局')}
                   </div>
                   <div className="font-display text-lg sm:text-xl font-bold text-foreground mt-0.5">
                     {myLeaderboardEntry.totalGames}
@@ -349,7 +386,7 @@ export default function StatsPage() {
             }`}
           >
             <Trophy className="w-4 h-4 text-brass" />
-            <span>{isEn ? 'Leaderboard' : '全服排行'}</span>
+            <span>{t('Leaderboard', '全服排行', '전체 랭킹', 'ランキング')}</span>
           </button>
           <button
             type="button"
@@ -361,7 +398,7 @@ export default function StatsPage() {
             }`}
           >
             <Clock className="w-4 h-4 text-jade" />
-            <span>{isEn ? 'My History' : '我的历史'}</span>
+            <span>{t('My History', '我的历史', '내 전적', '対戦履歴')}</span>
           </button>
         </div>
         )}
@@ -370,7 +407,12 @@ export default function StatsPage() {
           <div className="text-center py-20 salon-panel rounded-2xl">
             <div className="w-9 h-9 border-[3px] border-jade border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-muted-foreground text-sm">
-              {isEn ? 'Loading stats and global leaderboard...' : '正在载入战绩与全服排行榜...'}
+              {t(
+                'Loading stats and global leaderboard...',
+                '正在载入战绩与全服排行榜...',
+                '전적 및 전체 랭킹 불러오는 중...',
+                '戦績と全体ランキングを読み込み中...'
+              )}
             </p>
           </div>
         ) : requiresAuth ? (
@@ -380,12 +422,20 @@ export default function StatsPage() {
             </div>
             <div className="space-y-2">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                {isEn ? 'Sign In to View Live Rankings' : '登录后查看全服实时胜率榜'}
+                {t(
+                  'Sign In to View Live Rankings',
+                  '登录后查看全服实时胜率榜',
+                  '로그인 후 실시간 랭킹 확인',
+                  'ログインしてリアルタイムランキングを表示'
+                )}
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-                {isEn
-                  ? 'Live player win rates, the championship podium, and personal match history are available to signed-in players. Create a free account in seconds to start playing and climbing the ranks.'
-                  : '全服真实玩家胜率排名、冠军领奖台与个人历史战绩面向登录玩家开放。免费注册账号后即可开局对战并自动记录战绩。'}
+                {t(
+                  'Live player win rates, the championship podium, and personal match history are available to signed-in players. Create a free account in seconds to start playing and climbing the ranks.',
+                  '全服真实玩家胜率排名、冠军领奖台与个人历史战绩面向登录玩家开放。免费注册账号后即可开局对战并自动记录战绩。',
+                  '실시간 승률 랭킹, 챔피언 포디움, 개인 대국 기록은 로그인한 플레이어에게 공개됩니다. 무료 계정을 만들고 바로 대국을 시작해 보세요.',
+                  'プレイヤー勝率ランキング、表彰台、個人対戦履歴はログイン会員向け機能です。無料アカウントを作成して今すぐ対戦を始めましょう。'
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -393,22 +443,29 @@ export default function StatsPage() {
                 href="/"
                 className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm shadow-sm transition-colors"
               >
-                <span>{isEn ? 'Sign In / Register in Lobby' : '前往大厅登录 / 注册'}</span>
+                <span>
+                  {t(
+                    'Sign In / Register in Lobby',
+                    '前往大厅登录 / 注册',
+                    '로비에서 로그인 / 회원가입',
+                    'ロビーでログイン / 新規登録'
+                  )}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href={`${guidePrefix}/rules`}
+                href={rulesHref}
                 className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
               >
                 <BookOpen className="w-4 h-4 text-jade" />
-                <span>{isEn ? 'Read Rules & FAQ' : '查看完整规则'}</span>
+                <span>{t('Read Rules & FAQ', '查看完整规则', '전체 규칙 보기', 'ルールを見る')}</span>
               </Link>
               <Link
-                href={`${guidePrefix}/strategy`}
+                href={strategyHref}
                 className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
               >
                 <Compass className="w-4 h-4 text-brass" />
-                <span>{isEn ? 'Strategy Guide' : '进阶策略攻略'}</span>
+                <span>{t('Strategy Guide', '进阶策略攻略', '전략 공략 보기', '戦略ガイド')}</span>
               </Link>
             </div>
           </section>
@@ -423,18 +480,26 @@ export default function StatsPage() {
               <CardHeader className="border-b border-border/70 p-5 sm:p-6">
                 <CardTitle className="font-display text-lg sm:text-xl font-bold text-foreground flex items-center gap-2.5 tracking-tight">
                   <Trophy className="w-5 h-5 text-brass shrink-0" strokeWidth={2.2} />
-                  <span>{isEn ? 'Global Win Rate Leaderboard' : '全服胜率排行榜'}</span>
+                  <span>{t('Global Win Rate Leaderboard', '全服胜率排行榜', '전체 승률 랭킹', '全体勝率ランキング')}</span>
                 </CardTitle>
                 <p className="text-muted-foreground text-sm mt-1">
-                  {isEn ? 'Ranked from highest to lowest win rate' : '按历史对战胜率由高到低排列'}
+                  {t(
+                    'Ranked from highest to lowest win rate',
+                    '按历史对战胜率由高到低排列',
+                    '역대 대국 승률 내림차순 정렬',
+                    '通算勝率の高い順に表示'
+                  )}
                 </p>
               </CardHeader>
               <CardContent className="p-0">
                 {leaderboard.length === 0 ? (
                   <div className="text-center py-12 px-4 text-muted-foreground text-sm">
-                    {isEn
-                      ? 'No player records yet. Complete your first match to join the leaderboard.'
-                      : '暂无玩家数据，完成首场对局即可上榜。'}
+                    {t(
+                      'No player records yet. Complete your first match to join the leaderboard.',
+                      '暂无玩家数据，完成首场对局即可上榜。',
+                      '아직 등록된 전적이 없습니다. 첫 대국을 완료하고 랭킹에 올라 보세요.',
+                      'まだ記録がありません。最初の対局を終えるとランキングに掲載されます。'
+                    )}
                   </div>
                 ) : (
                   <>
@@ -529,7 +594,7 @@ export default function StatsPage() {
                                   </span>
                                   {isSelf && (
                                     <span className="shrink-0 bg-jade text-jade-foreground text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full leading-none">
-                                      {isEn ? 'You' : '我'}
+                                      {t('You', '我', '나', '自分')}
                                     </span>
                                   )}
                                 </div>
@@ -543,14 +608,20 @@ export default function StatsPage() {
                                 </div>
                                 <div className="text-[10.5px] sm:text-xs text-muted-foreground mt-1.5 tabular-nums leading-tight">
                                   <span className="sm:hidden">
-                                    {isEn
-                                      ? `${entry.totalWins}W/${entry.totalGames}G`
-                                      : `${entry.totalWins}胜/${entry.totalGames}局`}
+                                    {t(
+                                      `${entry.totalWins}W/${entry.totalGames}G`,
+                                      `${entry.totalWins}胜/${entry.totalGames}局`,
+                                      `${entry.totalWins}승/${entry.totalGames}판`,
+                                      `${entry.totalWins}勝/${entry.totalGames}戦`
+                                    )}
                                   </span>
                                   <span className="hidden sm:inline">
-                                    {isEn
-                                      ? `${entry.totalWins}W · ${entry.totalGames}G`
-                                      : `${entry.totalWins} 胜 · ${entry.totalGames} 场`}
+                                    {t(
+                                      `${entry.totalWins}W · ${entry.totalGames}G`,
+                                      `${entry.totalWins} 胜 · ${entry.totalGames} 场`,
+                                      `${entry.totalWins}승 · ${entry.totalGames}판`,
+                                      `${entry.totalWins}勝 · ${entry.totalGames}戦`
+                                    )}
                                   </span>
                                 </div>
                               </motion.div>
@@ -565,11 +636,11 @@ export default function StatsPage() {
                       <table className="w-full text-left text-sm">
                         <thead className="bg-surface-subtle/75 text-muted-foreground text-[13px] border-b border-border/70">
                           <tr>
-                            <th className="py-3.5 px-6 font-semibold w-24">{isEn ? 'Rank' : '排名'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Player' : '玩家'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Wins' : '胜场'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Games' : '总场次'}</th>
-                            <th className="py-3.5 px-6 font-semibold w-52">{isEn ? 'Win Rate' : '胜率'}</th>
+                            <th className="py-3.5 px-6 font-semibold w-24">{t('Rank', '排名', '순위', '順位')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Player', '玩家', '플레이어', 'プレイヤー')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Wins', '胜场', '승리', '勝利')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Games', '总场次', '총 대국', '対局数')}</th>
+                            <th className="py-3.5 px-6 font-semibold w-52">{t('Win Rate', '胜率', '승률', '勝率')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60 tabular-nums">
@@ -615,16 +686,16 @@ export default function StatsPage() {
                                     <span className="font-bold">{item.username}</span>
                                     {isSelf && (
                                       <span className="text-[12px] text-jade font-semibold">
-                                        {isEn ? '(You)' : '（我）'}
+                                        {t('(You)', '（我）', '(나)', '（自分）')}
                                       </span>
                                     )}
                                   </span>
                                 </td>
                                 <td className="py-3.5 px-6 font-display font-bold text-jade">
-                                  {isEn ? `${item.totalWins} W` : `${item.totalWins} 胜`}
+                                  {t(`${item.totalWins} W`, `${item.totalWins} 胜`, `${item.totalWins}승`, `${item.totalWins}勝`)}
                                 </td>
                                 <td className="py-3.5 px-6 font-display font-semibold text-muted-foreground">
-                                  {isEn ? `${item.totalGames} G` : `${item.totalGames} 场`}
+                                  {t(`${item.totalGames} G`, `${item.totalGames} 场`, `${item.totalGames}판`, `${item.totalGames}戦`)}
                                 </td>
                                 <td className="py-3.5 px-6">
                                   <div className="flex items-center gap-3">
@@ -691,14 +762,17 @@ export default function StatsPage() {
                                     )}
                                     {isSelf && (
                                       <span className="shrink-0 text-[11px] font-semibold text-jade">
-                                        {isEn ? '(You)' : '（我）'}
+                                        {t('(You)', '（我）', '(나)', '（自分）')}
                                       </span>
                                     )}
                                   </div>
                                   <div className="text-[12.5px] text-muted-foreground">
-                                    {isEn
-                                      ? `${item.totalWins}W / ${item.totalGames}G`
-                                      : `${item.totalWins} 胜 / ${item.totalGames} 场`}
+                                    {t(
+                                      `${item.totalWins}W / ${item.totalGames}G`,
+                                      `${item.totalWins} 胜 / ${item.totalGames} 场`,
+                                      `${item.totalWins}승 / ${item.totalGames}판`,
+                                      `${item.totalWins}勝 / ${item.totalGames}戦`
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -707,7 +781,7 @@ export default function StatsPage() {
                                   {item.winRate}%
                                 </div>
                                 <div className="text-[11px] text-muted-foreground">
-                                  {isEn ? 'Win Rate' : '胜率'}
+                                  {t('Win Rate', '胜率', '승률', '勝率')}
                                 </div>
                               </div>
                             </div>
@@ -743,11 +817,11 @@ export default function StatsPage() {
                 <CardTitle className="font-display text-lg sm:text-xl font-bold text-foreground flex flex-wrap items-center justify-between gap-3 tracking-tight">
                   <div className="flex items-center gap-2.5">
                     <Clock className="w-5 h-5 text-jade shrink-0" strokeWidth={2.2} />
-                    <span>{isEn ? 'Personal Match History' : '个人对战历史'}</span>
+                    <span>{t('Personal Match History', '个人对战历史', '개인 대국 기록', '個人対戦履歴')}</span>
                   </div>
                   {currentUsername && (
                     <span className="text-[13px] font-medium text-muted-foreground">
-                      {isEn ? 'Player: ' : '玩家：'}
+                      {t('Player: ', '玩家：', '플레이어: ', 'プレイヤー：')}
                       <strong className="text-foreground font-bold">{currentUsername}</strong>
                     </span>
                   )}
@@ -756,15 +830,21 @@ export default function StatsPage() {
               <CardContent className="p-0">
                 {!currentUsername ? (
                   <div className="text-center py-12 px-4 text-muted-foreground text-sm">
-                    {isEn
-                      ? 'Sign in to automatically track and view your personal match history.'
-                      : '登录后即可自动记录并查看个人历史对局。'}
+                    {t(
+                      'Sign in to automatically track and view your personal match history.',
+                      '登录后即可自动记录并查看个人历史对局。',
+                      '로그인하면 개인 대국 기록이 자동으로 저장·표시됩니다.',
+                      'ログインすると個人対戦履歴が自動記録され閲覧できます。'
+                    )}
                   </div>
                 ) : history.length === 0 ? (
                   <div className="text-center py-12 px-4 text-muted-foreground text-sm">
-                    {isEn
-                      ? 'No completed matches yet. Head to the lobby to play your first game.'
-                      : '暂无已完成的对局记录，快去大厅开启第一局吧。'}
+                    {t(
+                      'No completed matches yet. Head to the lobby to play your first game.',
+                      '暂无已完成的对局记录，快去大厅开启第一局吧。',
+                      '완료된 대국 기록이 아직 없습니다. 로비에서 첫 게임을 시작해 보세요.',
+                      '完了した対局記録はまだありません。ロビーから最初の対局を始めましょう。'
+                    )}
                   </div>
                 ) : (
                   <>
@@ -773,10 +853,10 @@ export default function StatsPage() {
                       <table className="w-full text-left text-sm">
                         <thead className="bg-surface-subtle/75 text-muted-foreground text-[13px] border-b border-border/70">
                           <tr>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Match' : '场次'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Result' : '胜负'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Win Rate Then' : '当时胜率'}</th>
-                            <th className="py-3.5 px-6 font-semibold">{isEn ? 'Started At' : '开赛时间'}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Match', '场次', '회차', '試合')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Result', '胜负', '결과', '勝敗')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Win Rate Then', '当时胜率', '당시 승률', '当時勝率')}</th>
+                            <th className="py-3.5 px-6 font-semibold">{t('Started At', '开赛时间', '시작 시각', '開始時刻')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60 text-foreground/90 tabular-nums">
@@ -790,18 +870,23 @@ export default function StatsPage() {
                               }`}
                             >
                               <td className="py-3.5 px-6 font-display font-bold text-foreground">
-                                {isEn ? `Match #${item.matchNumber}` : `第 ${item.matchNumber} 场`}
+                                {t(
+                                  `Match #${item.matchNumber}`,
+                                  `第 ${item.matchNumber} 场`,
+                                  `${item.matchNumber}회차`,
+                                  `第${item.matchNumber}戦`
+                                )}
                               </td>
                               <td className="py-3.5 px-6">
                                 {item.isWinner ? (
                                   <span className="inline-flex items-center gap-1 text-jade font-bold">
                                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                                    {isEn ? 'Win' : '胜利'}
+                                    {t('Win', '胜利', '승리', '勝利')}
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 text-destructive font-semibold">
                                     <XCircle className="w-4 h-4 shrink-0" />
-                                    {isEn ? 'Loss' : '失败'}
+                                    {t('Loss', '失败', '패배', '敗北')}
                                   </span>
                                 )}
                               </td>
@@ -831,17 +916,22 @@ export default function StatsPage() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="font-display font-bold text-sm text-foreground">
-                                {isEn ? `Match #${item.matchNumber}` : `第 ${item.matchNumber} 场`}
+                                {t(
+                                  `Match #${item.matchNumber}`,
+                                  `第 ${item.matchNumber} 场`,
+                                  `${item.matchNumber}회차`,
+                                  `第${item.matchNumber}戦`
+                                )}
                               </span>
                               {item.isWinner ? (
                                 <span className="inline-flex items-center gap-1 text-xs font-bold text-jade">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  {isEn ? 'Win' : '胜利'}
+                                  {t('Win', '胜利', '승리', '勝利')}
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive">
                                   <XCircle className="w-3.5 h-3.5" />
-                                  {isEn ? 'Loss' : '失败'}
+                                  {t('Loss', '失败', '패배', '敗北')}
                                 </span>
                               )}
                             </div>
@@ -854,7 +944,7 @@ export default function StatsPage() {
                               {item.winRateAtTime}%
                             </div>
                             <div className="text-[11px] text-muted-foreground">
-                              {isEn ? 'Win Rate Then' : '当时胜率'}
+                              {t('Win Rate Then', '当时胜率', '당시 승률', '当時勝率')}
                             </div>
                           </div>
                         </div>

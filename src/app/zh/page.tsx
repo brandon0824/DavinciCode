@@ -15,6 +15,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/zh',
   enPath: '/',
   zhPath: '/zh',
+  koPath: '/ko',
+  jaPath: '/ja',
   locale: 'zh',
   ogType: 'website',
   ogTitle: '《达芬奇密码》在线多人推理桌游（Coda / Algo）',

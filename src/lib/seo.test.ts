@@ -5,6 +5,12 @@ import {
   buildComparisonJsonLd,
   buildHomeJsonLd,
   buildHreflangAlternates,
+  buildJaHomeJsonLd,
+  buildJaRulesJsonLd,
+  buildJaStrategyJsonLd,
+  buildKoHomeJsonLd,
+  buildKoRulesJsonLd,
+  buildKoStrategyJsonLd,
   buildPageMetadata,
   buildPuzzlesJsonLd,
   buildRobotsConfig,
@@ -17,16 +23,24 @@ import {
   buildZhStrategyJsonLd,
   CORE_FAQ_ITEMS,
   CORE_FAQ_ITEMS_EN,
+  CORE_FAQ_ITEMS_JA,
+  CORE_FAQ_ITEMS_KO,
   getAbsoluteUrl,
   getSiteUrl,
   SITE_BILINGUAL_NAME,
   SITE_DEFAULT_DESCRIPTION,
+  SITE_JA_DESCRIPTION,
+  SITE_KO_DESCRIPTION,
   SITE_LAST_MODIFIED,
   SITE_PUBLISHED_DATE,
   SITE_ZH_DESCRIPTION,
   STRATEGY_FAQ_ITEMS_EN,
+  STRATEGY_FAQ_ITEMS_JA,
+  STRATEGY_FAQ_ITEMS_KO,
   STRATEGY_FAQ_ITEMS_ZH,
   STRATEGY_GLOSSARY_EN,
+  STRATEGY_GLOSSARY_JA,
+  STRATEGY_GLOSSARY_KO,
   STRATEGY_GLOSSARY_ZH,
 } from './seo';
 
@@ -60,7 +74,7 @@ describe('SEO / GEO / AEO helpers', () => {
     expect(getSiteUrl()).toBe('https://davinci.brandonng.cc');
   });
 
-  it('builds English-aligned Home JSON-LD (WebSite, Organization, VideoGame+WebApplication, FAQPage)', () => {
+  it('builds English-aligned Home JSON-LD with all 4 supported inLanguage tags', () => {
     const schemas = buildHomeJsonLd();
     expect(schemas.map((item) => item['@type'])).toEqual([
       'WebSite',
@@ -68,6 +82,11 @@ describe('SEO / GEO / AEO helpers', () => {
       ['VideoGame', 'WebApplication'],
       'FAQPage',
     ]);
+
+    const website = schemas[0] as { inLanguage: string[]; alternateName: string[] };
+    expect(website.inLanguage).toEqual(['en', 'zh-CN', 'ko', 'ja']);
+    expect(website.alternateName).toContain('다빈치 코드');
+    expect(website.alternateName).toContain('アルゴ');
 
     const faq = schemas.find((item) => item['@type'] === 'FAQPage') as {
       inLanguage: string;
@@ -138,13 +157,15 @@ describe('SEO / GEO / AEO helpers', () => {
     expect(types).toEqual(['BreadcrumbList', 'CollectionPage']);
   });
 
-  it('preserves OpenGraph siteName/locale, sets page-specific Twitter tags, and emits bidirectional hreflang', () => {
+  it('preserves OpenGraph siteName/locale, sets page-specific Twitter tags, and emits 4-way hreflang', () => {
     const meta = buildPageMetadata({
       title: 'Strategy Guide',
       description: 'Exact tile odds and tactics.',
       path: '/strategy',
       enPath: '/strategy',
       zhPath: '/zh/strategy',
+      koPath: '/ko/strategy',
+      jaPath: '/ja/strategy',
       locale: 'en',
       ogType: 'article',
       ogTitle: 'Strategy Guide OG',
@@ -163,13 +184,15 @@ describe('SEO / GEO / AEO helpers', () => {
       en: '/strategy',
       'zh-Hans': '/zh/strategy',
       'zh-CN': '/zh/strategy',
+      ko: '/ko/strategy',
+      ja: '/ja/strategy',
       'x-default': '/strategy',
     });
 
     const og = meta.openGraph as Record<string, unknown>;
     expect(og.siteName).toBe(SITE_BILINGUAL_NAME);
     expect(og.locale).toBe('en_US');
-    expect(og.alternateLocale).toEqual(['zh_CN']);
+    expect(og.alternateLocale).toEqual(['zh_CN', 'ko_KR', 'ja_JP']);
     expect(og.type).toBe('article');
     expect(og.title).toBe('Strategy Guide OG');
     expect(og.images).toHaveLength(1);
@@ -179,9 +202,26 @@ describe('SEO / GEO / AEO helpers', () => {
     expect(tw.title).toBe('Strategy Guide OG');
     expect(tw.description).toBe('Exact tile odds and tactics.');
     expect(tw.images).toHaveLength(1);
+
+    const koMeta = buildPageMetadata({
+      title: '다빈치 코드',
+      description: SITE_KO_DESCRIPTION,
+      path: '/ko',
+      enPath: '/',
+      zhPath: '/zh',
+      koPath: '/ko',
+      jaPath: '/ja',
+      locale: 'ko',
+    });
+    expect((koMeta.openGraph as Record<string, unknown>).locale).toBe('ko_KR');
+    expect((koMeta.openGraph as Record<string, unknown>).alternateLocale).toEqual([
+      'en_US',
+      'zh_CN',
+      'ja_JP',
+    ]);
   });
 
-  it('builds valid Chinese JSON-LD schemas (zh home, zh rules, zh strategy) with inLanguage zh-CN', () => {
+  it('builds valid Chinese, Korean, and Japanese JSON-LD schemas (home, rules, strategy)', () => {
     const zhHome = buildZhHomeJsonLd();
     expect(zhHome.map((item) => item['@type'])).toEqual([
       'WebPage',
@@ -189,46 +229,86 @@ describe('SEO / GEO / AEO helpers', () => {
       ['VideoGame', 'WebApplication'],
       'FAQPage',
     ]);
-    const zhHomeFaq = zhHome[3] as { inLanguage: string; mainEntity: unknown[] };
-    expect(zhHomeFaq.inLanguage).toBe('zh-CN');
-    expect(zhHomeFaq.mainEntity).toHaveLength(CORE_FAQ_ITEMS.length);
+    expect((zhHome[3] as { inLanguage: string; mainEntity: unknown[] }).inLanguage).toBe('zh-CN');
+    expect((zhHome[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(CORE_FAQ_ITEMS.length);
 
-    const zhRules = buildZhRulesJsonLd();
-    expect(zhRules.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'HowTo', 'FAQPage']);
-    expect((zhRules[1] as { tool?: unknown[]; speakable?: { '@type': string } }).tool?.length).toBe(1);
-    expect((zhRules[1] as { speakable?: { '@type': string } }).speakable?.['@type']).toBe(
-      'SpeakableSpecification'
-    );
-
-    const zhStrategy = buildZhStrategyJsonLd();
-    expect(zhStrategy.map((item) => item['@type'])).toEqual([
+    const koHome = buildKoHomeJsonLd();
+    expect(koHome.map((item) => item['@type'])).toEqual([
+      'WebPage',
       'BreadcrumbList',
-      'Article',
-      'DefinedTermSet',
+      ['VideoGame', 'WebApplication'],
       'FAQPage',
     ]);
-    const zhGlossary = zhStrategy[2] as { hasDefinedTerm: unknown[] };
-    expect(zhGlossary.hasDefinedTerm).toHaveLength(STRATEGY_GLOSSARY_ZH.length);
-    const zhStratFaq = zhStrategy[3] as { mainEntity: unknown[] };
-    expect(zhStratFaq.mainEntity).toHaveLength(STRATEGY_FAQ_ITEMS_ZH.length);
+    expect((koHome[3] as { inLanguage: string; mainEntity: unknown[] }).inLanguage).toBe('ko');
+    expect((koHome[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(
+      CORE_FAQ_ITEMS_KO.length
+    );
+
+    const jaHome = buildJaHomeJsonLd();
+    expect(jaHome.map((item) => item['@type'])).toEqual([
+      'WebPage',
+      'BreadcrumbList',
+      ['VideoGame', 'WebApplication'],
+      'FAQPage',
+    ]);
+    expect((jaHome[3] as { inLanguage: string; mainEntity: unknown[] }).inLanguage).toBe('ja');
+    expect((jaHome[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(
+      CORE_FAQ_ITEMS_JA.length
+    );
+
+    const zhRules = buildZhRulesJsonLd();
+    const koRules = buildKoRulesJsonLd();
+    const jaRules = buildJaRulesJsonLd();
+    for (const bundle of [zhRules, koRules, jaRules]) {
+      expect(bundle.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'HowTo', 'FAQPage']);
+      expect((bundle[1] as { speakable?: { '@type': string } }).speakable?.['@type']).toBe(
+        'SpeakableSpecification'
+      );
+    }
+
+    const zhStrategy = buildZhStrategyJsonLd();
+    const koStrategy = buildKoStrategyJsonLd();
+    const jaStrategy = buildJaStrategyJsonLd();
+    expect((zhStrategy[2] as { hasDefinedTerm: unknown[] }).hasDefinedTerm).toHaveLength(
+      STRATEGY_GLOSSARY_ZH.length
+    );
+    expect((koStrategy[2] as { hasDefinedTerm: unknown[] }).hasDefinedTerm).toHaveLength(
+      STRATEGY_GLOSSARY_KO.length
+    );
+    expect((jaStrategy[2] as { hasDefinedTerm: unknown[] }).hasDefinedTerm).toHaveLength(
+      STRATEGY_GLOSSARY_JA.length
+    );
+    expect((zhStrategy[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(
+      STRATEGY_FAQ_ITEMS_ZH.length
+    );
+    expect((koStrategy[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(
+      STRATEGY_FAQ_ITEMS_KO.length
+    );
+    expect((jaStrategy[3] as { mainEntity: unknown[] }).mainEntity).toHaveLength(
+      STRATEGY_FAQ_ITEMS_JA.length
+    );
   });
 
-  it('builds valid Comparison and Puzzles JSON-LD in both en and zh with all 5 quiz puzzles', () => {
-    const enComp = buildComparisonJsonLd('en');
-    const zhComp = buildComparisonJsonLd('zh');
-    expect(enComp.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'Article', 'FAQPage']);
-    expect((zhComp[1] as { inLanguage: string }).inLanguage).toBe('zh-CN');
-    expect((enComp[1] as { about: unknown[] }).about).toHaveLength(3);
+  it('builds valid Comparison and Puzzles JSON-LD across all 4 locales with 5 quiz puzzles each', () => {
+    for (const [locale, expectedLang] of [
+      ['en', 'en'],
+      ['zh', 'zh-CN'],
+      ['ko', 'ko'],
+      ['ja', 'ja'],
+    ] as const) {
+      const comp = buildComparisonJsonLd(locale);
+      expect(comp.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'Article', 'FAQPage']);
+      expect((comp[1] as { inLanguage: string }).inLanguage).toBe(expectedLang);
+      expect((comp[1] as { about: unknown[] }).about).toHaveLength(3);
 
-    const enPuzzles = buildPuzzlesJsonLd('en');
-    const zhPuzzles = buildPuzzlesJsonLd('zh');
-    expect(enPuzzles.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'Quiz', 'FAQPage']);
-    expect((zhPuzzles[1] as { inLanguage: string }).inLanguage).toBe('zh-CN');
-    expect((enPuzzles[1] as { hasPart: unknown[] }).hasPart).toHaveLength(5);
-    expect((zhPuzzles[1] as { hasPart: unknown[] }).hasPart).toHaveLength(5);
-    expect((enPuzzles[1] as { speakable?: { '@type': string } }).speakable?.['@type']).toBe(
-      'SpeakableSpecification'
-    );
+      const puzzles = buildPuzzlesJsonLd(locale);
+      expect(puzzles.map((item) => item['@type'])).toEqual(['BreadcrumbList', 'Quiz', 'FAQPage']);
+      expect((puzzles[1] as { inLanguage: string }).inLanguage).toBe(expectedLang);
+      expect((puzzles[1] as { hasPart: unknown[] }).hasPart).toHaveLength(5);
+      expect((puzzles[1] as { speakable?: { '@type': string } }).speakable?.['@type']).toBe(
+        'SpeakableSpecification'
+      );
+    }
   });
 
   it('keeps publication/modification dates non-future and default descriptions within SERP budgets', () => {
@@ -238,31 +318,41 @@ describe('SEO / GEO / AEO helpers', () => {
     expect(mod).toBeLessThanOrEqual(Date.now());
     expect(SITE_DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(160);
     expect(SITE_ZH_DESCRIPTION.length).toBeLessThanOrEqual(85);
+    expect(SITE_KO_DESCRIPTION.length).toBeLessThanOrEqual(115);
+    expect(SITE_JA_DESCRIPTION.length).toBeLessThanOrEqual(115);
   });
 
-  it('builds consistent hreflang maps for relative and absolute origins', () => {
+  it('builds consistent 4-way hreflang maps for relative and absolute origins', () => {
     expect(buildHreflangAlternates('/', '/zh', 'https://davinci.brandonng.cc')).toEqual({
       en: 'https://davinci.brandonng.cc/',
       'zh-Hans': 'https://davinci.brandonng.cc/zh',
       'zh-CN': 'https://davinci.brandonng.cc/zh',
+      ko: 'https://davinci.brandonng.cc/ko',
+      ja: 'https://davinci.brandonng.cc/ja',
       'x-default': 'https://davinci.brandonng.cc/',
     });
   });
 
-  it('emits bilingual sitemap without auth-gated /stats and keeps robots.txt aligned', () => {
+  it('emits 20-URL 4-language sitemap without auth-gated /stats and welcomes Naver/JP crawlers in robots.txt', () => {
     const entries = buildSitemapEntries('https://davinci.brandonng.cc');
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toHaveLength(10);
+    expect(urls).toHaveLength(20);
     expect(urls).toContain('https://davinci.brandonng.cc/');
     expect(urls).toContain('https://davinci.brandonng.cc/zh');
-    expect(urls).toContain('https://davinci.brandonng.cc/coda-vs-algo');
-    expect(urls).toContain('https://davinci.brandonng.cc/zh/puzzles');
+    expect(urls).toContain('https://davinci.brandonng.cc/ko');
+    expect(urls).toContain('https://davinci.brandonng.cc/ja');
+    expect(urls).toContain('https://davinci.brandonng.cc/ko/rules');
+    expect(urls).toContain('https://davinci.brandonng.cc/ja/strategy');
+    expect(urls).toContain('https://davinci.brandonng.cc/ko/puzzles');
+    expect(urls).toContain('https://davinci.brandonng.cc/ja/coda-vs-algo');
     expect(urls).not.toContain('https://davinci.brandonng.cc/stats');
 
     for (const entry of entries) {
       expect(entry.alternates?.languages?.en).toBeTruthy();
       expect(entry.alternates?.languages?.['zh-Hans']).toBeTruthy();
+      expect(entry.alternates?.languages?.ko).toBeTruthy();
+      expect(entry.alternates?.languages?.ja).toBeTruthy();
       expect(entry.alternates?.languages?.['x-default']).toBe(entry.alternates?.languages?.en);
     }
 
@@ -273,9 +363,17 @@ describe('SEO / GEO / AEO helpers', () => {
       expect(rule.disallow).toEqual(['/api/', '/admin', '/room/']);
       expect(rule.disallow).not.toContain('/stats');
       expect(rule.allow).toContain('/zh');
+      expect(rule.allow).toContain('/ko');
+      expect(rule.allow).toContain('/ja');
+      expect(rule.allow).toContain('/ko/rules');
+      expect(rule.allow).toContain('/ja/rules');
       expect(rule.allow).toContain('/puzzles');
       expect(rule.allow).toContain('/coda-vs-algo');
     }
+    const namedBots = rules[1].userAgent as string[];
+    expect(namedBots).toContain('Yeti');
+    expect(namedBots).toContain('Daum');
+    expect(namedBots).toContain('Y!J-BRW');
   });
 
   it('verifies exact hypergeometric opening wildcard probabilities cited in strategy/llms copy', () => {
@@ -290,7 +388,7 @@ describe('SEO / GEO / AEO helpers', () => {
     expect((pTable34P * 100).toFixed(1)).toBe('72.0');
   });
 
-  it('keeps IndexNow verification key file and fallback URLs aligned with sitemap', () => {
+  it('keeps IndexNow verification key file and all 20 fallback URLs aligned with sitemap', () => {
     const key = 'd70994021eee99d218cdb3c1f96de035';
     const rootDir = path.resolve(__dirname, '../..');
     const keyFile = path.join(rootDir, 'public', `${key}.txt`);

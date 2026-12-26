@@ -39,8 +39,18 @@ import { BrandMark } from '@/components/BrandMark';
 import { GameTile } from '@/components/GameTile';
 import { InteractiveTileShowcase } from '@/components/InteractiveTileShowcase';
 import { LanguageToggleButton } from '@/components/LanguageToggleButton';
-import { CORE_FAQ_ITEMS } from '@/lib/seo';
-import { CORE_FAQ_ITEMS_EN, translateServerError, useLanguage } from '@/lib/i18n';
+import {
+  CORE_FAQ_ITEMS,
+  CORE_FAQ_ITEMS_EN,
+  CORE_FAQ_ITEMS_JA,
+  CORE_FAQ_ITEMS_KO,
+} from '@/lib/seo';
+import {
+  getLocalizedGuidePath,
+  pickLocale,
+  translateServerError,
+  useLanguage,
+} from '@/lib/i18n';
 import { trackEvent } from '@/lib/analytics';
 
 interface Room {
@@ -66,9 +76,18 @@ interface UserSession {
 export default function HomePage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
-  const { lang, isEn } = useLanguage();
-  const guidePrefix = isEn ? '' : '/zh';
-  const faqItems = isEn ? CORE_FAQ_ITEMS_EN : CORE_FAQ_ITEMS;
+  const { lang } = useLanguage();
+  const t = <T,>(en: T, zh: T, ko: T, ja: T): T => pickLocale(lang, { en, zh, ko, ja });
+  const rulesHref = getLocalizedGuidePath('/rules', lang);
+  const strategyHref = getLocalizedGuidePath('/strategy', lang);
+  const puzzlesHref = getLocalizedGuidePath('/puzzles', lang);
+  const comparisonHref = getLocalizedGuidePath('/coda-vs-algo', lang);
+  const faqItems = pickLocale(lang, {
+    en: CORE_FAQ_ITEMS_EN,
+    zh: CORE_FAQ_ITEMS,
+    ko: CORE_FAQ_ITEMS_KO,
+    ja: CORE_FAQ_ITEMS_JA,
+  });
   const [soundMuted, setSoundMuted] = useState(false);
 
   useEffect(() => {
@@ -211,11 +230,25 @@ export default function HomePage() {
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authUsername.trim() || !authPassword.trim()) {
-      setError(isEn ? 'Username and password are required.' : '用户名和密码不能为空');
+      setError(
+        t(
+          'Username and password are required.',
+          '用户名和密码不能为空',
+          '아이디와 비밀번호를 입력해 주세요.',
+          'ユーザー名とパスワードを入力してください。'
+        )
+      );
       return;
     }
     if (authPassword.trim().length < 7) {
-      setError(isEn ? 'Password must be at least 7 characters.' : '密码长度至少需要7个字符');
+      setError(
+        t(
+          'Password must be at least 7 characters.',
+          '密码长度至少需要7个字符',
+          '비밀번호는 최소 7자 이상이어야 합니다.',
+          'パスワードは7文字以上で入力してください。'
+        )
+      );
       return;
     }
 
@@ -258,22 +291,39 @@ export default function HomePage() {
           return;
         }
         setSuccess(
-          isEn
-            ? authTab === 'login'
-              ? `Welcome back, ${userSession.username}!`
-              : `Account created! Welcome, ${userSession.username}!`
-            : authTab === 'login'
-              ? `欢迎回来，${userSession.username}！`
-              : `注册成功！欢迎加入，${userSession.username}！`
+          authTab === 'login'
+            ? t(
+                `Welcome back, ${userSession.username}!`,
+                `欢迎回来，${userSession.username}！`,
+                `다시 오신 것을 환영합니다, ${userSession.username}님!`,
+                `おかえりなさい、${userSession.username}さん！`
+              )
+            : t(
+                `Account created! Welcome, ${userSession.username}!`,
+                `注册成功！欢迎加入，${userSession.username}！`,
+                `가입이 완료되었습니다! 환영합니다, ${userSession.username}님!`,
+                `アカウント作成完了！ようこそ、${userSession.username}さん！`
+              )
         );
         setAuthPassword('');
         if (data.user.mustChangePassword) setChangePasswordOpen(true);
       } else {
-        setError(translateServerError(data.error || (isEn ? 'Authentication failed.' : '认证失败'), lang));
+        setError(
+          data.error
+            ? translateServerError(data.error, lang)
+            : t('Authentication failed.', '认证失败', '인증에 실패했습니다.', '認証に失敗しました。')
+        );
       }
     } catch (err) {
       console.error('认证错误:', err);
-      setError(isEn ? 'Network error. Please try again.' : '网络通信错误，请稍后重试');
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络通信错误，请稍后重试',
+          '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+          '通信エラーが発生しました。しばらくしてから再試行してください。'
+        )
+      );
     } finally {
       setIsAuthSubmitting(false);
     }
@@ -297,7 +347,14 @@ export default function HomePage() {
       setChangePasswordOpen(false);
       setCurrentPassword('');
       setNewPassword('');
-      setSuccess(isEn ? 'Password updated. Please sign in with your new password.' : '密码已更新，请使用新密码重新登录');
+      setSuccess(
+        t(
+          'Password updated. Please sign in with your new password.',
+          '密码已更新，请使用新密码重新登录',
+          '비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.',
+          'パスワードを更新しました。新しいパスワードで再ログインしてください。'
+        )
+      );
     } catch (err) {
       setError(
         translateServerError(
@@ -315,7 +372,14 @@ export default function HomePage() {
     sessionStorage.removeItem('davinci_user');
     setCurrentUser(null);
     setName('');
-    setSuccess(isEn ? 'Signed out successfully.' : '已成功退出登录');
+    setSuccess(
+      t(
+        'Signed out successfully.',
+        '已成功退出登录',
+        '로그아웃되었습니다.',
+        'ログアウトしました。'
+      )
+    );
   };
 
   const fetchAvailableRooms = async (isSilent = false) => {
@@ -397,44 +461,85 @@ export default function HomePage() {
 
   const handleCreateRoom = async () => {
     if (!currentUser || !currentUser.username) {
-      setError(isEn ? 'Please sign in or register first to create a room.' : '请先在上方注册或登录账号，登录后方可创建房间！');
+      setError(
+        t(
+          'Please sign in or register first to create a room.',
+          '请先在上方注册或登录账号，登录后方可创建房间！',
+          '방을 만들려면 먼저 로그인하거나 회원가입해 주세요.',
+          'ルームを作成するには、先にログインまたは新規登録してください。'
+        )
+      );
       return;
     }
 
     if (currentUser.username === 'admin') {
       setError(
-        isEn
-          ? 'The admin account is reserved for server management and cannot create or join games.'
-          : '管理员账号 (admin) 专用于全服数据管理，无建房与切局对战权限！'
+        t(
+          'The admin account is reserved for server management and cannot create or join games.',
+          '管理员账号 (admin) 专用于全服数据管理，无建房与切局对战权限！',
+          '관리자(admin) 계정은 서버 관리 전용이며 방 생성 및 게임 참여가 불가합니다.',
+          '管理者アカウント(admin)は管理専用のため、ルーム作成や対局には参加できません。'
+        )
       );
       return;
     }
 
     if (!validateUsername(name)) {
       setError(
-        isEn
-          ? 'Invalid username (1–20 characters: letters, numbers, underscores, or Chinese).'
-          : '用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）'
+        t(
+          'Invalid username (1–20 characters: letters, numbers, underscores, or Chinese).',
+          '用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）',
+          '올바르지 않은 아이디입니다 (1~20자, 영문·숫자·밑줄·한중일 문자 지원).',
+          'ユーザー名の形式が不正です（1〜20文字、英数字・アンダースコア等）。'
+        )
       );
       return;
     }
     if (!validateRoomName(roomName)) {
-      setError(isEn ? 'Room name must be 1–50 characters.' : '房间名格式不正确（1-50个字符）');
+      setError(
+        t(
+          'Room name must be 1–50 characters.',
+          '房间名格式不正确（1-50个字符）',
+          '방 이름은 1~50자 이내여야 합니다.',
+          'ルーム名は1〜50文字で入力してください。'
+        )
+      );
       return;
     }
 
     if (useRoomPassword && !roomPassword.trim()) {
-      setError(isEn ? 'Enter a room password or uncheck password protection.' : '请输入房间密码或取消勾选密码设定');
+      setError(
+        t(
+          'Enter a room password or uncheck password protection.',
+          '请输入房间密码或取消勾选密码设定',
+          '방 비밀번호를 입력하거나 비밀번호 보호 체크를 해제해 주세요.',
+          'ルームパスワードを入力するか、パスワード保護のチェックを外してください。'
+        )
+      );
       return;
     }
 
     if (useCustomRoomId && customRoomId.trim()) {
       if (customRoomId.length < 4 || customRoomId.length > 10) {
-        setError(isEn ? 'Custom room code must be 4–10 characters.' : '自定义房间号长度应为4-10个字符');
+        setError(
+          t(
+            'Custom room code must be 4–10 characters.',
+            '自定义房间号长度应为4-10个字符',
+            '사용자 지정 방 코드는 4~10자여야 합니다.',
+            'カスタムルーム番号は4〜10文字で入力してください。'
+          )
+        );
         return;
       }
       if (!/^[a-zA-Z0-9]+$/.test(customRoomId)) {
-        setError(isEn ? 'Custom room code may contain only letters and numbers.' : '自定义房间号只能包含字母和数字');
+        setError(
+          t(
+            'Custom room code may contain only letters and numbers.',
+            '自定义房间号只能包含字母和数字',
+            '사용자 지정 방 코드는 영문자와 숫자만 사용할 수 있습니다.',
+            'カスタムルーム番号は半角英数字のみ使用できます。'
+          )
+        );
         return;
       }
     }
@@ -464,7 +569,14 @@ export default function HomePage() {
           isPrivate: Boolean(useRoomPassword && roomPassword.trim()),
           hasCustomCode: Boolean(useCustomRoomId && customRoomId.trim()),
         });
-        setSuccess(isEn ? `Room created! Code: #${data.roomId}` : `房间创建成功！房间号: ${data.roomId}`);
+        setSuccess(
+          t(
+            `Room created! Code: #${data.roomId}`,
+            `房间创建成功！房间号: ${data.roomId}`,
+            `방이 생성되었습니다! 코드: #${data.roomId}`,
+            `ルームを作成しました！番号: #${data.roomId}`
+          )
+        );
         setRoomId(data.roomId);
         fetchAvailableRooms();
         setTimeout(() => {
@@ -475,7 +587,14 @@ export default function HomePage() {
       }
     } catch (err) {
       console.error('创建房间错误:', err);
-      setError(isEn ? 'Network error. Please try again.' : '网络错误，请重试');
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络错误，请重试',
+          '네트워크 오류가 발생했습니다. 다시 시도해 주세요.',
+          '通信エラーが発生しました。再試行してください。'
+        )
+      );
     } finally {
       setIsLoading(false);
     }
@@ -483,29 +602,49 @@ export default function HomePage() {
 
   const handleJoinRoom = async (directPassword?: string) => {
     if (!currentUser || !currentUser.username) {
-      setError(isEn ? 'Please sign in or register first to join a room.' : '请先在上方注册或登录账号，登录后方可加入房间！');
+      setError(
+        t(
+          'Please sign in or register first to join a room.',
+          '请先在上方注册或登录账号，登录后方可加入房间！',
+          '방에 입장하려면 먼저 로그인하거나 회원가입해 주세요.',
+          'ルームに参加するには、先にログインまたは新規登録してください。'
+        )
+      );
       return;
     }
 
     if (currentUser.username === 'admin') {
       setError(
-        isEn
-          ? 'The admin account is reserved for server management and cannot join games.'
-          : '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！'
+        t(
+          'The admin account is reserved for server management and cannot join games.',
+          '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！',
+          '관리자(admin) 계정은 서버 관리 전용이며 게임 방에 참여할 수 없습니다.',
+          '管理者アカウント(admin)は管理専用のため、対局に参加できません。'
+        )
       );
       return;
     }
 
     if (!validateUsername(name)) {
       setError(
-        isEn
-          ? 'Invalid username (1–20 characters: letters, numbers, underscores, or Chinese).'
-          : '用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）'
+        t(
+          'Invalid username (1–20 characters: letters, numbers, underscores, or Chinese).',
+          '用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）',
+          '올바르지 않은 아이디입니다 (1~20자, 영문·숫자·밑줄·한중일 문자 지원).',
+          'ユーザー名の形式が不正です（1〜20文字、英数字・アンダースコア等）。'
+        )
       );
       return;
     }
     if (!roomId.trim() || roomId.trim().length < 4) {
-      setError(isEn ? 'Room code must be at least 4 characters.' : '房间号格式不正确（至少需要4个字符）');
+      setError(
+        t(
+          'Room code must be at least 4 characters.',
+          '房间号格式不正确（至少需要4个字符）',
+          '방 코드는 최소 4자 이상이어야 합니다.',
+          'ルーム番号は4文字以上で入力してください。'
+        )
+      );
       return;
     }
 
@@ -532,21 +671,34 @@ export default function HomePage() {
           source: 'code',
           isPrivate: Boolean(directPassword || joinPassword),
         });
-        setSuccess(isEn ? 'Joined the room!' : '加入房间成功！');
+        setSuccess(
+          t('Joined the room!', '加入房间成功！', '방에 입장했습니다!', 'ルームに参加しました！')
+        );
         setTimeout(() => {
           router.push(`/room/${roomId}?name=${encodeURIComponent(currentUser.username)}`);
         }, 600);
       } else {
         setError(
-          translateServerError(
-            data.error || (isEn ? 'Failed to join. Check the room code and password.' : '加入房间失败，请检查房间号与密码'),
-            lang
-          )
+          data.error
+            ? translateServerError(data.error, lang)
+            : t(
+                'Failed to join. Check the room code and password.',
+                '加入房间失败，请检查房间号与密码',
+                '방 입장에 실패했습니다. 방 코드와 비밀번호를 확인해 주세요.',
+                '参加に失敗しました。ルーム番号とパスワードをご確認ください。'
+              )
         );
       }
     } catch (err) {
       console.error('加入房间错误:', err);
-      setError(isEn ? 'Network error. Please try again.' : '网络错误，请重试');
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络错误，请重试',
+          '네트워크 오류가 발생했습니다. 다시 시도해 주세요.',
+          '通信エラーが発生しました。再試行してください。'
+        )
+      );
     } finally {
       setIsLoading(false);
     }
@@ -554,15 +706,25 @@ export default function HomePage() {
 
   const handleJoinAvailableRoomClick = (roomItem: Room) => {
     if (!currentUser || !currentUser.username) {
-      setError(isEn ? 'Please sign in or register first to enter a room.' : '请先在上方注册或登录账号，登录后方可进入房间！');
+      setError(
+        t(
+          'Please sign in or register first to enter a room.',
+          '请先在上方注册或登录账号，登录后方可进入房间！',
+          '방에 들어가려면 먼저 로그인하거나 회원가입해 주세요.',
+          'ルームに入るには、先にログインまたは新規登録してください。'
+        )
+      );
       return;
     }
 
     if (currentUser.username === 'admin') {
       setError(
-        isEn
-          ? 'The admin account is reserved for server management and cannot join games.'
-          : '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！'
+        t(
+          'The admin account is reserved for server management and cannot join games.',
+          '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！',
+          '관리자(admin) 계정은 서버 관리 전용이며 게임 방에 참여할 수 없습니다.',
+          '管理者アカウント(admin)は管理専用のため、対局に参加できません。'
+        )
       );
       return;
     }
@@ -579,13 +741,27 @@ export default function HomePage() {
 
   const handleModalPasswordSubmit = async () => {
     if (!currentUser || !currentUser.username) {
-      setError(isEn ? 'Please sign in or register first to enter a room.' : '请先在上方注册或登录账号，登录后方可进入房间！');
+      setError(
+        t(
+          'Please sign in or register first to enter a room.',
+          '请先在上方注册或登录账号，登录后方可进入房间！',
+          '방에 들어가려면 먼저 로그인하거나 회원가입해 주세요.',
+          'ルームに入るには、先にログインまたは新規登録してください。'
+        )
+      );
       return;
     }
 
     if (!selectedRoomForPassword) return;
     if (!modalPasswordInput.trim()) {
-      setError(isEn ? 'Please enter the room password.' : '请输入房间密码');
+      setError(
+        t(
+          'Please enter the room password.',
+          '请输入房间密码',
+          '방 비밀번호를 입력해 주세요.',
+          'ルームのパスワードを入力してください。'
+        )
+      );
       return;
     }
 
@@ -595,15 +771,25 @@ export default function HomePage() {
 
   const executeJoinRoom = async (targetRoomId: string, pass?: string) => {
     if (!currentUser || !currentUser.username) {
-      setError(isEn ? 'Please sign in or register first to enter a room.' : '请先在上方注册或登录账号，登录后方可进入房间！');
+      setError(
+        t(
+          'Please sign in or register first to enter a room.',
+          '请先在上方注册或登录账号，登录后方可进入房间！',
+          '방에 들어가려면 먼저 로그인하거나 회원가입해 주세요.',
+          'ルームに入るには、先にログインまたは新規登録してください。'
+        )
+      );
       return;
     }
 
     if (currentUser.username === 'admin') {
       setError(
-        isEn
-          ? 'The admin account is reserved for server management and cannot join games.'
-          : '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！'
+        t(
+          'The admin account is reserved for server management and cannot join games.',
+          '管理员账号 (admin) 专用于全服数据管理，无加入房间与切局对战权限！',
+          '관리자(admin) 계정은 서버 관리 전용이며 게임 방에 참여할 수 없습니다.',
+          '管理者アカウント(admin)は管理専用のため、対局に参加できません。'
+        )
       );
       return;
     }
@@ -631,7 +817,9 @@ export default function HomePage() {
           source: 'lobby',
           isPrivate: Boolean(pass),
         });
-        setSuccess(isEn ? 'Joined the room!' : '加入房间成功！');
+        setSuccess(
+          t('Joined the room!', '加入房间成功！', '방에 입장했습니다!', 'ルームに参加しました！')
+        );
         setTimeout(() => {
           router.push(`/room/${targetRoomId}?name=${encodeURIComponent(currentUser.username)}`);
         }, 600);
@@ -640,7 +828,14 @@ export default function HomePage() {
       }
     } catch (err) {
       console.error('加入房间错误:', err);
-      setError(isEn ? 'Network error. Please try again.' : '网络错误，请重试');
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络错误，请重试',
+          '네트워크 오류가 발생했습니다. 다시 시도해 주세요.',
+          '通信エラーが発生しました。再試行してください。'
+        )
+      );
     } finally {
       setIsLoading(false);
     }
@@ -660,46 +855,63 @@ export default function HomePage() {
             <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
               <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
-                {isEn ? (
-                  'Da Vinci Code'
-                ) : (
-                  <>
-                    达芬奇密码{' '}
-                    <span className="hidden sm:inline font-medium text-muted-foreground text-base">
-                      Da Vinci Code
-                    </span>
-                  </>
-                )}
+                {pickLocale(lang, {
+                  en: <>Da Vinci Code</>,
+                  zh: (
+                    <>
+                      达芬奇密码{' '}
+                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+                        Da Vinci Code
+                      </span>
+                    </>
+                  ),
+                  ko: (
+                    <>
+                      다빈치 코드{' '}
+                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+                        Da Vinci Code
+                      </span>
+                    </>
+                  ),
+                  ja: (
+                    <>
+                      アルゴ{' '}
+                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+                        ダ・ヴィンチ・コード
+                      </span>
+                    </>
+                  ),
+                })}
               </span>
             </Link>
 
             <nav
-              aria-label={isEn ? 'Primary navigation' : '主导航'}
+              aria-label={t('Primary navigation', '主导航', '주 메뉴', 'メインナビゲーション')}
               className="hidden lg:flex items-center gap-1"
             >
               <Link
-                href={`${guidePrefix}/rules`}
+                href={rulesHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
-                {isEn ? 'Rules' : '规则'}
+                {t('Rules', '规则', '규칙', 'ルール')}
               </Link>
               <Link
-                href={`${guidePrefix}/strategy`}
+                href={strategyHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
-                {isEn ? 'Strategy' : '攻略'}
+                {t('Strategy', '攻略', '공략', '戦略')}
               </Link>
               <Link
-                href={`${guidePrefix}/puzzles`}
+                href={puzzlesHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
-                {isEn ? 'Puzzles' : '题库'}
+                {t('Puzzles', '题库', '문제집', '問題集')}
               </Link>
               <Link
-                href={`${guidePrefix}/coda-vs-algo`}
+                href={comparisonHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
-                {isEn ? 'Coda vs Algo' : '版本对比'}
+                {t('Coda vs Algo', '版本对比', '버전 비교', 'バージョン比較')}
               </Link>
             </nav>
           </div>
@@ -717,17 +929,32 @@ export default function HomePage() {
                   </span>
                   <span className="text-border">|</span>
                   <span className="text-[13px] text-muted-foreground tabular-nums">
-                    {isEn ? (
-                      <>
-                        {currentUser.totalGames}G ·{' '}
-                        <strong className="text-brass font-semibold">WR {winRate}%</strong>
-                      </>
-                    ) : (
-                      <>
-                        {currentUser.totalGames}场 ·{' '}
-                        <strong className="text-brass font-semibold">胜率 {winRate}%</strong>
-                      </>
-                    )}
+                    {pickLocale(lang, {
+                      en: (
+                        <>
+                          {currentUser.totalGames}G ·{' '}
+                          <strong className="text-brass font-semibold">WR {winRate}%</strong>
+                        </>
+                      ),
+                      zh: (
+                        <>
+                          {currentUser.totalGames}场 ·{' '}
+                          <strong className="text-brass font-semibold">胜率 {winRate}%</strong>
+                        </>
+                      ),
+                      ko: (
+                        <>
+                          {currentUser.totalGames}판 ·{' '}
+                          <strong className="text-brass font-semibold">승률 {winRate}%</strong>
+                        </>
+                      ),
+                      ja: (
+                        <>
+                          {currentUser.totalGames}戦 ·{' '}
+                          <strong className="text-brass font-semibold">勝率 {winRate}%</strong>
+                        </>
+                      ),
+                    })}
                   </span>
                 </div>
 
@@ -736,21 +963,21 @@ export default function HomePage() {
                     onClick={() => router.push('/admin')}
                     size="sm"
                     className="h-9 px-2.5 sm:px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl"
-                    title={isEn ? 'Open Admin Dashboard' : '进入管理员全服控制台'}
-                    aria-label={isEn ? 'Open Admin Dashboard' : '进入管理员全服控制台'}
+                    title={t('Open Admin Dashboard', '进入管理员全服控制台', '관리자 콘솔 열기', '管理コンソールを開く')}
+                    aria-label={t('Open Admin Dashboard', '进入管理员全服控制台', '관리자 콘솔 열기', '管理コンソールを開く')}
                   >
                     <Crown className="w-4 h-4 sm:mr-1.5 fill-current" />
-                    <span className="hidden sm:inline">{isEn ? 'Admin' : '管理后台'}</span>
+                    <span className="hidden sm:inline">{t('Admin', '管理后台', '관리자', '管理')}</span>
                   </Button>
                 )}
 
                 <Link
                   href="/stats"
                   className="hidden md:inline-flex items-center justify-center h-9 px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
-                  title={isEn ? 'View Stats & Global Leaderboard' : '查看战绩明细与胜率排行榜'}
+                  title={t('View Stats & Global Leaderboard', '查看战绩明细与胜率排行榜', '전적 및 전체 승률 랭킹 보기', '戦績と全体勝率ランキングを見る')}
                 >
                   <Trophy className="w-4 h-4 mr-1.5 text-brass" />
-                  <span>{isEn ? 'Leaderboard' : '战绩榜'}</span>
+                  <span>{t('Leaderboard', '战绩榜', '전적', '戦績')}</span>
                 </Link>
 
                 <Button
@@ -758,8 +985,8 @@ export default function HomePage() {
                   variant="ghost"
                   size="icon"
                   className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-xl"
-                  title={isEn ? 'Sign Out' : '退出登录'}
-                  aria-label={isEn ? 'Sign Out' : '退出登录'}
+                  title={t('Sign Out', '退出登录', '로그아웃', 'ログアウト')}
+                  aria-label={t('Sign Out', '退出登录', '로그아웃', 'ログアウト')}
                 >
                   <LogOut className="w-4 h-4" />
                 </Button>
@@ -773,8 +1000,16 @@ export default function HomePage() {
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl shrink-0"
-              title={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '关闭音效'}
-              aria-label={isEn ? (soundMuted ? 'Unmute Sound' : 'Mute Sound') : soundMuted ? '开启音效' : '关闭音效'}
+              title={
+                soundMuted
+                  ? t('Unmute Sound', '开启音效', '효과음 켜기', '効果音オン')
+                  : t('Mute Sound', '关闭音效', '효과음 끄기', '効果音オフ')
+              }
+              aria-label={
+                soundMuted
+                  ? t('Unmute Sound', '开启音效', '효과음 켜기', '効果音オン')
+                  : t('Mute Sound', '关闭音效', '효과음 끄기', '効果音オフ')
+              }
               aria-pressed={!soundMuted}
             >
               {soundMuted ? (
@@ -789,8 +1024,16 @@ export default function HomePage() {
               variant="outline"
               size="icon"
               className="h-9 w-9 rounded-xl shrink-0"
-              title={isEn ? (theme === 'light' ? 'Dark Mode' : 'Light Mode') : theme === 'light' ? '切换深色模式' : '切换浅色模式'}
-              aria-label={isEn ? (theme === 'light' ? 'Dark Mode' : 'Light Mode') : theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+              title={
+                theme === 'light'
+                  ? t('Dark Mode', '切换深色模式', '다크 모드', 'ダークモード')
+                  : t('Light Mode', '切换浅色模式', '라이트 모드', 'ライトモード')
+              }
+              aria-label={
+                theme === 'light'
+                  ? t('Dark Mode', '切换深色模式', '다크 모드', 'ダークモード')
+                  : t('Light Mode', '切换浅色模式', '라이트 모드', 'ライトモード')
+              }
             >
               {theme === 'light' ? (
                 <Moon className="w-4 h-4 text-muted-foreground" strokeWidth={2} />
@@ -808,12 +1051,20 @@ export default function HomePage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-10 pb-4 sm:pb-8 border-b border-border/70">
           <div className="lg:col-span-7 space-y-1.5 sm:space-y-3.5 max-w-2xl">
             <h1 className="font-display text-2xl sm:text-[2.75rem] lg:text-[3.1rem] font-bold tracking-tight text-foreground leading-[1.12] sm:leading-[1.08]">
-              {isEn ? 'Da Vinci Code Online' : '《达芬奇密码》在线对战'}
+              {t(
+                'Da Vinci Code Online',
+                '《达芬奇密码》在线对战',
+                '다빈치 코드 온라인',
+                'アルゴ（ダ・ヴィンチ・コード）オンライン'
+              )}
             </h1>
             <p className="text-[13px] sm:text-base text-muted-foreground leading-snug sm:leading-relaxed max-w-xl">
-              {isEn
-                ? 'Free 2–4 player deduction board game (Coda / Algo). Tiles sort strictly ascending with Black left of White on ties — crack every opponent’s hidden code.'
-                : '免费 2–4 人实时在线黑白数字推理桌游（Coda / Algo）。手牌严格升序且同号黑左白右，含双百搭（-），推理揭开所有对手的暗牌。'}
+              {t(
+                'Free 2–4 player deduction board game (Coda / Algo). Tiles sort strictly ascending with Black left of White on ties — crack every opponent’s hidden code.',
+                '免费 2–4 人实时在线黑白数字推理桌游（Coda / Algo）。手牌严格升序且同号黑左白右，含双百搭（-），推理揭开所有对手的暗牌。',
+                '무료 2~4인 실시간 흑백 숫자 추리 보드게임(Coda / Algo). 오름차순과 동수 흑좌·백우 규칙, 쌍조커(-)로 상대의 비밀 코드를 모두 간파하세요.',
+                '無料の2〜4人リアルタイム白黒数字推理ボードゲーム（Algo / Coda）。昇順・同数字黒左白右ルールと双ジョーカー(-)で相手の伏せカードをすべて暴こう。'
+              )}
             </p>
           </div>
 
@@ -834,17 +1085,32 @@ export default function HomePage() {
                   {currentUser.username}
                 </div>
                 <div className="text-[12.5px] text-muted-foreground tabular-nums truncate">
-                  {isEn ? (
-                    <>
-                      {currentUser.totalGames} games ·{' '}
-                      <span className="text-brass font-semibold">Win Rate {winRate}%</span>
-                    </>
-                  ) : (
-                    <>
-                      {currentUser.totalGames} 场对局 ·{' '}
-                      <span className="text-brass font-semibold">胜率 {winRate}%</span>
-                    </>
-                  )}
+                  {pickLocale(lang, {
+                    en: (
+                      <>
+                        {currentUser.totalGames} games ·{' '}
+                        <span className="text-brass font-semibold">Win Rate {winRate}%</span>
+                      </>
+                    ),
+                    zh: (
+                      <>
+                        {currentUser.totalGames} 场对局 ·{' '}
+                        <span className="text-brass font-semibold">胜率 {winRate}%</span>
+                      </>
+                    ),
+                    ko: (
+                      <>
+                        {currentUser.totalGames}판 ·{' '}
+                        <span className="text-brass font-semibold">승률 {winRate}%</span>
+                      </>
+                    ),
+                    ja: (
+                      <>
+                        {currentUser.totalGames}戦 ·{' '}
+                        <span className="text-brass font-semibold">勝率 {winRate}%</span>
+                      </>
+                    ),
+                  })}
                 </div>
               </div>
             </div>
@@ -855,7 +1121,7 @@ export default function HomePage() {
               className="rounded-xl h-9 px-3 text-[13px] shrink-0"
             >
               <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
-              {isEn ? 'Stats' : '战绩'}
+              {t('Stats', '战绩', '전적', '戦績')}
             </Button>
           </div>
         )}
@@ -864,7 +1130,7 @@ export default function HomePage() {
         {currentUser && (
           <div
             role="tablist"
-            aria-label={isEn ? 'Lobby view switcher' : '大厅视图切换'}
+            aria-label={t('Lobby view switcher', '大厅视图切换', '로비 보기 전환', 'ロビー表示切替')}
             className="lg:hidden relative grid grid-cols-2 bg-surface-subtle p-1 rounded-xl border border-border/75 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]"
           >
             <button
@@ -889,7 +1155,7 @@ export default function HomePage() {
                 />
               )}
               <Plus className="w-3.5 h-3.5 text-jade shrink-0" strokeWidth={2.4} />
-              <span className="truncate">{isEn ? 'Create / Join' : '创建 / 加入房间'}</span>
+              <span className="truncate">{t('Create / Join', '创建 / 加入房间', '방 만들기 / 입장', '作成 / 参加')}</span>
             </button>
             <button
               type="button"
@@ -914,7 +1180,12 @@ export default function HomePage() {
               )}
               <Users className="w-3.5 h-3.5 text-brass shrink-0" strokeWidth={2.2} />
               <span className="truncate tabular-nums">
-                {isEn ? `Tables (${availableRooms.length})` : `大厅牌桌 (${availableRooms.length})`}
+                {t(
+                  `Tables (${availableRooms.length})`,
+                  `大厅牌桌 (${availableRooms.length})`,
+                  `열린 방 (${availableRooms.length})`,
+                  `公開ルーム (${availableRooms.length})`
+                )}
               </span>
             </button>
           </div>
@@ -933,22 +1204,24 @@ export default function HomePage() {
                 <CardHeader className="p-5 sm:p-7 pb-5 border-b border-border/60">
                   <div className="space-y-1">
                     <h2 className="font-display text-xl sm:text-2xl font-bold leading-none tracking-tight text-foreground">
-                      {isEn
-                        ? authTab === 'login'
-                          ? 'Player Sign In'
-                          : 'Create Player Account'
-                        : authTab === 'login'
-                          ? '玩家登录'
-                          : '创建玩家账号'}
+                      {authTab === 'login'
+                        ? t('Player Sign In', '玩家登录', '플레이어 로그인', 'プレイヤーログイン')
+                        : t('Create Player Account', '创建玩家账号', '플레이어 계정 만들기', 'アカウント新規作成')}
                     </h2>
                     <p className="text-muted-foreground text-sm leading-relaxed">
-                      {isEn
-                        ? authTab === 'login'
-                          ? 'Sign in to sync match history and global leaderboard stats'
-                          : 'Pick your player handle — your password is encrypted with bcrypt'
-                        : authTab === 'login'
-                          ? '登录后自动同步对局记录与全服胜率排行'
-                          : '注册专属玩家昵称，密码将加密保存'}
+                      {authTab === 'login'
+                        ? t(
+                            'Sign in to sync match history and global leaderboard stats',
+                            '登录后自动同步对局记录与全服胜率排行',
+                            '로그인하면 대국 전적과 전체 승률 랭킹이 자동 동기화됩니다',
+                            'ログインすると戦績履歴と全体勝率ランキングが自動同期されます'
+                          )
+                        : t(
+                            'Pick your player handle — your password is encrypted with bcrypt',
+                            '注册专属玩家昵称，密码将加密保存',
+                            '플레이어 닉네임을 정하세요 — 비밀번호는 안전하게 암호화됩니다',
+                            'プレイヤー名を設定してください — パスワードは安全に暗号化保存されます'
+                          )}
                     </p>
                   </div>
 
@@ -976,7 +1249,7 @@ export default function HomePage() {
                         />
                       )}
                       <LogIn className="w-4 h-4" />
-                      <span>{isEn ? 'Sign In' : '登录账号'}</span>
+                      <span>{t('Sign In', '登录账号', '로그인', 'ログイン')}</span>
                     </button>
                     <button
                       type="button"
@@ -1000,7 +1273,7 @@ export default function HomePage() {
                         />
                       )}
                       <UserPlus className="w-4 h-4" />
-                      <span>{isEn ? 'Register' : '注册账号'}</span>
+                      <span>{t('Register', '注册账号', '회원가입', '新規登録')}</span>
                     </button>
                   </div>
                 </CardHeader>
@@ -1009,12 +1282,17 @@ export default function HomePage() {
                   <form onSubmit={handleAuthSubmit} className="space-y-4">
                     <div>
                       <label htmlFor="auth-username" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
-                        {isEn ? 'Username' : '用户名'}
+                        {t('Username', '用户名', '아이디', 'ユーザー名')}
                       </label>
                       <Input
                         id="auth-username"
                         type="text"
-                        placeholder={isEn ? '1–20 characters (letters, numbers, underscore)' : '1-20个字符（中文、英文、数字、下划线）'}
+                        placeholder={t(
+                          '1–20 characters (letters, numbers, underscore)',
+                          '1-20个字符（中文、英文、数字、下划线）',
+                          '1~20자 (영문, 숫자, 밑줄, 한글·한자)',
+                          '1〜20文字（英数字・アンダースコア・日本語等）'
+                        )}
                         value={authUsername}
                         onChange={(e) => setAuthUsername(e.target.value)}
                         autoComplete="username"
@@ -1022,13 +1300,13 @@ export default function HomePage() {
                     </div>
                     <div>
                       <label htmlFor="auth-password" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
-                        {isEn ? 'Password' : '密码'}
+                        {t('Password', '密码', '비밀번호', 'パスワード')}
                       </label>
                       <div className="relative">
                         <Input
                           id="auth-password"
                           type={showAuthPassword ? 'text' : 'password'}
-                          placeholder={isEn ? 'At least 7 characters' : '至少7个字符'}
+                          placeholder={t('At least 7 characters', '至少7个字符', '최소 7자 이상', '7文字以上')}
                           value={authPassword}
                           onChange={(e) => setAuthPassword(e.target.value)}
                           autoComplete={authTab === 'login' ? 'current-password' : 'new-password'}
@@ -1038,7 +1316,11 @@ export default function HomePage() {
                           type="button"
                           onClick={() => setShowAuthPassword(!showAuthPassword)}
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-2 flex items-center justify-center rounded-lg"
-                          title={isEn ? (showAuthPassword ? 'Hide password' : 'Show password') : showAuthPassword ? '隐藏密码' : '显示密码'}
+                          title={
+                            showAuthPassword
+                              ? t('Hide password', '隐藏密码', '비밀번호 숨기기', 'パスワードを隠す')
+                              : t('Show password', '显示密码', '비밀번호 표시', 'パスワードを表示')
+                          }
                           tabIndex={-1}
                         >
                           {showAuthPassword ? (
@@ -1055,21 +1337,13 @@ export default function HomePage() {
                       disabled={isAuthSubmitting || !authUsername.trim() || !authPassword.trim()}
                       className="w-full h-12 bg-jade hover:bg-jade/92 text-jade-foreground font-bold rounded-xl text-sm mt-2 shadow-[0_1px_2px_rgba(12,24,22,0.2),0_10px_24px_-12px_hsl(var(--jade)/0.55),inset_0_1px_0_rgba(255,255,255,0.2)]"
                     >
-                      {isEn
-                        ? isAuthSubmitting
-                          ? authTab === 'login'
-                            ? 'Signing in...'
-                            : 'Creating account...'
-                          : authTab === 'login'
-                            ? 'Sign In'
-                            : 'Create Account & Play'
-                        : isAuthSubmitting
-                          ? authTab === 'login'
-                            ? '登录中...'
-                            : '注册中...'
-                          : authTab === 'login'
-                            ? '立即登录'
-                            : '创建并登录账号'}
+                      {isAuthSubmitting
+                        ? authTab === 'login'
+                          ? t('Signing in...', '登录中...', '로그인 중...', 'ログイン中...')
+                          : t('Creating account...', '注册中...', '가입 중...', '登録中...')
+                        : authTab === 'login'
+                          ? t('Sign In', '立即登录', '로그인', 'ログイン')
+                          : t('Create Account & Play', '创建并登录账号', '가입하고 플레이', '登録してプレイ')}
                     </Button>
                   </form>
                 </CardContent>
@@ -1081,22 +1355,24 @@ export default function HomePage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <h2 className="font-display text-xl font-bold leading-none tracking-tight text-foreground">
-                        {isEn
-                          ? lobbyActionTab === 'create'
-                            ? 'Create a Game Room'
-                            : 'Join by Room Code'
-                          : lobbyActionTab === 'create'
-                            ? '创建对局房间'
-                            : '输入房间号加入'}
+                        {lobbyActionTab === 'create'
+                          ? t('Create a Game Room', '创建对局房间', '게임 방 만들기', '対戦ルームを作成')
+                          : t('Join by Room Code', '输入房间号加入', '방 코드로 입장', 'ルーム番号で参加')}
                       </h2>
                       <p className="text-muted-foreground text-sm">
-                        {isEn
-                          ? lobbyActionTab === 'create'
-                            ? '2–4 players per table with optional password lock'
-                            : 'Enter a friend’s room code to take a seat'
-                          : lobbyActionTab === 'create'
-                            ? '支持 2 至 4 人同桌竞技，可设置密码保护'
-                            : '输入好友分享的房间号即可直接入座'}
+                        {lobbyActionTab === 'create'
+                          ? t(
+                              '2–4 players per table with optional password lock',
+                              '支持 2 至 4 人同桌竞技，可设置密码保护',
+                              '2~4인 실시간 대국, 비공개 비밀번호 설정 가능',
+                              '2〜4人対戦対応・パスワード保護も設定可能'
+                            )
+                          : t(
+                              'Enter a friend’s room code to take a seat',
+                              '输入好友分享的房间号即可直接入座',
+                              '친구가 공유한 방 코드를 입력해 바로 착석하세요',
+                              '友達から共有されたルーム番号を入力して参加'
+                            )}
                       </p>
                     </div>
                   </div>
@@ -1123,7 +1399,7 @@ export default function HomePage() {
                         />
                       )}
                       <Plus className="w-4 h-4 text-jade" strokeWidth={2.4} />
-                      <span>{isEn ? 'Create Room' : '创建房间'}</span>
+                      <span>{t('Create Room', '创建房间', '방 만들기', 'ルーム作成')}</span>
                     </button>
                     <button
                       type="button"
@@ -1145,7 +1421,7 @@ export default function HomePage() {
                         />
                       )}
                       <ArrowRight className="w-4 h-4 text-brass" strokeWidth={2.4} />
-                      <span>{isEn ? 'Join Room' : '加入房间'}</span>
+                      <span>{t('Join Room', '加入房间', '방 입장', 'ルーム参加')}</span>
                     </button>
                   </div>
                 </CardHeader>
@@ -1155,12 +1431,17 @@ export default function HomePage() {
                     <div className="space-y-4">
                       <div>
                         <label htmlFor="create-room-name" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
-                          {isEn ? 'Room Name' : '房间名称'}
+                          {t('Room Name', '房间名称', '방 이름', 'ルーム名')}
                         </label>
                         <Input
                           id="create-room-name"
                           type="text"
-                          placeholder={isEn ? 'Name your table, e.g. Midnight Deduction' : '给牌桌起个名字，例如：午夜推理局'}
+                          placeholder={t(
+                            'Name your table, e.g. Midnight Deduction',
+                            '给牌桌起个名字，例如：午夜推理局',
+                            '방 이름을 입력하세요 (예: 심야 추리방)',
+                            'ルーム名を入力（例：深夜アルゴ卓）'
+                          )}
                           value={roomName}
                           onChange={(e) => setRoomName(e.target.value)}
                           onKeyDown={(e) => {
@@ -1181,7 +1462,14 @@ export default function HomePage() {
                             className="w-4 h-4 accent-amber-600 dark:accent-amber-400 rounded cursor-pointer"
                           />
                           <Lock className="w-3.5 h-3.5 text-brass" strokeWidth={2.2} />
-                          <span>{isEn ? 'Protect room with a password' : '设置房间密码（防陌生人打扰）'}</span>
+                          <span>
+                            {t(
+                              'Protect room with a password',
+                              '设置房间密码（防陌生人打扰）',
+                              '방 비밀번호 설정 (비공개 방)',
+                              'ルームにパスワードを設定（非公開）'
+                            )}
+                          </span>
                         </label>
 
                         <AnimatePresence initial={false}>
@@ -1196,7 +1484,7 @@ export default function HomePage() {
                               <div className="pb-1 pl-6">
                                 <Input
                                   type="password"
-                                  placeholder={isEn ? 'Enter room password' : '输入进入密码'}
+                                  placeholder={t('Enter room password', '输入进入密码', '입장 비밀번호 입력', '入室パスワードを入力')}
                                   value={roomPassword}
                                   onChange={(e) => setRoomPassword(e.target.value)}
                                 />
@@ -1213,7 +1501,14 @@ export default function HomePage() {
                             onChange={(e) => setUseCustomRoomId(e.target.checked)}
                             className="w-4 h-4 accent-teal-700 dark:accent-teal-400 rounded cursor-pointer"
                           />
-                          <span>{isEn ? 'Custom room code (4–10 letters/numbers)' : '自定义房间号（4-10位字母数字）'}</span>
+                          <span>
+                            {t(
+                              'Custom room code (4–10 letters/numbers)',
+                              '自定义房间号（4-10位字母数字）',
+                              '사용자 지정 방 코드 (영문·숫자 4~10자)',
+                              'カスタムルーム番号（半角英数字4〜10文字）'
+                            )}
+                          </span>
                         </label>
 
                         <AnimatePresence initial={false}>
@@ -1228,7 +1523,7 @@ export default function HomePage() {
                               <div className="pb-1 pl-6">
                                 <Input
                                   type="text"
-                                  placeholder={isEn ? 'e.g. 8888 or CODE01' : '例如：8888 或 CODE01'}
+                                  placeholder={t('e.g. 8888 or CODE01', '例如：8888 或 CODE01', '예: 8888 또는 CODE01', '例：8888 または CODE01')}
                                   value={customRoomId}
                                   onChange={(e) => setCustomRoomId(e.target.value)}
                                   className="tabular-nums font-display tracking-wider"
@@ -1245,13 +1540,9 @@ export default function HomePage() {
                         disabled={isLoading || !name.trim() || !roomName.trim()}
                         className="w-full h-12 bg-jade hover:bg-jade/92 text-jade-foreground font-bold rounded-xl text-sm shadow-[0_1px_2px_rgba(12,24,22,0.2),0_10px_24px_-12px_hsl(var(--jade)/0.55),inset_0_1px_0_rgba(255,255,255,0.2)]"
                       >
-                        {isEn
-                          ? isLoading
-                            ? 'Creating...'
-                            : 'Create & Enter Table'
-                          : isLoading
-                            ? '创建中...'
-                            : '创建并进入牌桌'}
+                        {isLoading
+                          ? t('Creating...', '创建中...', '생성 중...', '作成中...')
+                          : t('Create & Enter Table', '创建并进入牌桌', '방 만들고 입장하기', '作成して入室する')}
                       </Button>
                     </div>
                   ) : (
@@ -1259,12 +1550,12 @@ export default function HomePage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <label htmlFor="join-room-code" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
-                            {isEn ? 'Room Code' : '房间号'}
+                            {t('Room Code', '房间号', '방 코드', 'ルーム番号')}
                           </label>
                           <Input
                             id="join-room-code"
                             type="text"
-                            placeholder={isEn ? 'At least 4 characters' : '输入至少4位房间号'}
+                            placeholder={t('At least 4 characters', '输入至少4位房间号', '4자 이상 방 코드 입력', '4文字以上の番号を入力')}
                             value={roomId}
                             onChange={(e) => setRoomId(e.target.value)}
                             className="font-display tracking-wider tabular-nums"
@@ -1272,12 +1563,12 @@ export default function HomePage() {
                         </div>
                         <div>
                           <label htmlFor="join-room-password" className="block text-[13px] font-semibold text-foreground/85 mb-1.5">
-                            {isEn ? 'Password (if private)' : '密码（如有）'}
+                            {t('Password (if private)', '密码（如有）', '비밀번호 (비공개 방)', 'パスワード（任意）')}
                           </label>
                           <Input
                             id="join-room-password"
                             type="password"
-                            placeholder={isEn ? 'Leave blank if public' : '公开房间可留空'}
+                            placeholder={t('Leave blank if public', '公开房间可留空', '공개 방이면 비워 두세요', '公開ルームなら空欄')}
                             value={joinPassword}
                             onChange={(e) => setJoinPassword(e.target.value)}
                             onKeyDown={(e) => {
@@ -1294,13 +1585,9 @@ export default function HomePage() {
                         disabled={isLoading || !name.trim() || !roomId.trim()}
                         className="w-full h-12 bg-foreground hover:bg-foreground/90 text-background font-bold rounded-xl text-sm shadow-[0_1px_2px_rgba(12,24,22,0.22),0_10px_22px_-12px_rgba(12,24,22,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]"
                       >
-                        {isEn
-                          ? isLoading
-                            ? 'Joining...'
-                            : 'Join Table Now'
-                          : isLoading
-                            ? '加入中...'
-                            : '立即加入牌桌'}
+                        {isLoading
+                          ? t('Joining...', '加入中...', '입장 중...', '参加中...')
+                          : t('Join Table Now', '立即加入牌桌', '지금 입장하기', '今すぐ参加する')}
                       </Button>
                     </div>
                   )}
@@ -1319,20 +1606,35 @@ export default function HomePage() {
               <Card className="salon-panel rounded-2xl border-border/90 overflow-hidden">
                 <CardHeader className="p-5 sm:p-6 pb-4 border-b border-border/60">
                   <h2 className="font-display text-lg font-bold leading-none tracking-tight text-foreground">
-                    {isEn ? 'Core Deduction Rules' : '核心推理规则'}
+                    {t('Core Deduction Rules', '核心推理规则', '핵심 추리 규칙', '基本推理ルール')}
                   </h2>
                   <p className="text-muted-foreground text-sm">
-                    {isEn ? 'Learn classic Da Vinci Code in 3 minutes' : '三分钟上手经典桌游《达芬奇密码》'}
+                    {t(
+                      'Learn classic Da Vinci Code in 3 minutes',
+                      '三分钟上手经典桌游《达芬奇密码》',
+                      '3분 만에 익히는 다빈치 코드 핵심 규칙',
+                      '3分でわかるアルゴ（ダ・ヴィンチ・コード）'
+                    )}
                   </p>
                 </CardHeader>
                 <CardContent className="p-5 sm:p-6 space-y-5 text-sm">
                   {/* Rule 1: Strict ascending with mini tile example */}
                   <div className="space-y-2.5 pb-4 border-b border-border/60">
                     <div className="font-bold text-foreground">
-                      {isEn ? 'Strict Ascending · Black Left of White' : '严格升序 · 同号黑在白左'}
+                      {t(
+                        'Strict Ascending · Black Left of White',
+                        '严格升序 · 同号黑在白左',
+                        '오름차순 정렬 · 동수 흑좌 백우',
+                        '昇順ルール・同数字は黒が左'
+                      )}
                     </div>
                     <div
-                      aria-label={isEn ? 'Ordering example: Black 2 < White 2 < Black 5' : '排序示例：黑 2 小于 白 2 小于 黑 5'}
+                      aria-label={t(
+                        'Ordering example: Black 2 < White 2 < Black 5',
+                        '排序示例：黑 2 小于 白 2 小于 黑 5',
+                        '정렬 예시: 검은색 2 < 흰색 2 < 검은색 5',
+                        '並び例：黒2 < 白2 < 黒5'
+                      )}
                       className="baize-felt rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 sm:gap-2.5"
                     >
                       <GameTile color="black" value={2} isOwn size="xs" showCornerSuit={false} />
@@ -1346,48 +1648,64 @@ export default function HomePage() {
                       <GameTile color="black" value={5} isOwn size="xs" showCornerSuit={false} />
                     </div>
                     <p className="text-muted-foreground leading-relaxed text-[13px]">
-                      {isEn
-                        ? 'Tiles 0–11 sort from lowest to highest. On equal numbers, Black always sits to the left of White.'
-                        : '黑白各 0-11 按从小到大排成一排，数字相同时黑牌永远排在白牌左侧。'}
+                      {t(
+                        'Tiles 0–11 sort from lowest to highest. On equal numbers, Black always sits to the left of White.',
+                        '黑白各 0-11 按从小到大排成一排，数字相同时黑牌永远排在白牌左侧。',
+                        '검은색·흰색 0~11 타일은 왼쪽부터 오름차순으로 정렬되며, 같은 숫자일 때는 항상 검은색 타일이 흰색 타일 왼쪽에 놓입니다.',
+                        '黒・白の0〜11は左から小さい順に並び、同じ数字なら必ず黒カードが白カードの左に置かれます。'
+                      )}
                     </p>
                   </div>
 
                   {/* Rule 2: Draw / Guess / Chain or Stop */}
                   <div className="space-y-2.5 pb-4 border-b border-border/60">
                     <div className="font-bold text-foreground">
-                      {isEn ? 'Draw · Deduce · Chain or Pass' : '摸牌推理 · 连猜或收手'}
+                      {t(
+                        'Draw · Deduce · Chain or Pass',
+                        '摸牌推理 · 连猜或收手',
+                        '가져오기 · 추리 · 연속 추리 / 차례 넘기기',
+                        '引く・アタック・連続アタック／ステイ'
+                      )}
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       <div className="rounded-xl bg-surface-subtle/75 border border-border/65 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
                         <Layers className="w-4 h-4 text-foreground/80" strokeWidth={2} />
                         <span className="text-[12px] font-semibold text-foreground leading-tight">
-                          {isEn ? 'Draw Tile' : '任选摸牌'}
+                          {t('Draw Tile', '任选摸牌', '타일 가져오기', 'カードを引く')}
                         </span>
                       </div>
                       <div className="rounded-xl bg-jade-soft/65 border border-jade/25 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
                         <Crosshair className="w-4 h-4 text-jade" strokeWidth={2} />
                         <span className="text-[12px] font-semibold text-jade leading-tight">
-                          {isEn ? 'Call Value' : '指认猜数'}
+                          {t('Call Value', '指认猜数', '숫자 추리', '数字を推理')}
                         </span>
                       </div>
                       <div className="rounded-xl bg-brass-soft/65 border border-brass/30 px-2 py-2.5 flex flex-col items-center text-center gap-1.5">
                         <RotateCcw className="w-4 h-4 text-brass" strokeWidth={2} />
                         <span className="text-[12px] font-semibold text-brass leading-tight">
-                          {isEn ? 'Chain / Pass' : '连猜/收手'}
+                          {t('Chain / Pass', '连猜/收手', '연속 / 넘기기', '連続 / ステイ')}
                         </span>
                       </div>
                     </div>
                     <p className="text-muted-foreground leading-relaxed text-[13px]">
-                      {isEn
-                        ? 'Hit to keep guessing or pass safely; miss and you must reveal your newly drawn tile.'
-                        : '猜中可继续追击或结束回合；猜错须公开本轮刚摸的牌。'}
+                      {t(
+                        'Hit to keep guessing or pass safely; miss and you must reveal your newly drawn tile.',
+                        '猜中可继续追击或结束回合；猜错须公开本轮刚摸的牌。',
+                        '추리에 성공하면 연속 추리하거나 차례를 넘길 수 있으며, 틀리면 방금 가져온 타일을 공개합니다.',
+                        '的中すれば連続アタックかステイを選択。外れると引いたカードを公開します。'
+                      )}
                     </p>
                   </div>
 
                   {/* Rule 3: Golden wildcard tile */}
                   <div className="space-y-2.5">
                     <div className="font-bold text-foreground">
-                      {isEn ? 'Wildcards (-) · Break the Sequence' : '百搭暗牌 · 自由迷阵'}
+                      {t(
+                        'Wildcards (-) · Break the Sequence',
+                        '百搭暗牌 · 自由迷阵',
+                        '조커(-) · 자유 배치 심리전',
+                        'ジョーカー(-)・自由配置ブラフ'
+                      )}
                     </div>
                     <div className="flex items-center gap-3.5 rounded-xl bg-surface-subtle/55 border border-border/65 p-3">
                       <div className="shrink-0 flex items-center gap-1.5" aria-hidden="true">
@@ -1395,9 +1713,12 @@ export default function HomePage() {
                         <GameTile color="white" value={-1} isOwn size="xs" showCornerSuit={false} />
                       </div>
                       <p className="text-muted-foreground leading-relaxed text-[13px] min-w-0">
-                        {isEn
-                          ? 'Place the 2 golden wildcards (-) in any gap to throw off opponents. Last player with a hidden tile wins.'
-                          : '2 张镀金百搭牌（-）可自由插入手牌任意缝隙，扰乱对手判断；最后保留暗牌者获胜。'}
+                        {t(
+                          'Place the 2 golden wildcards (-) in any gap to throw off opponents. Last player with a hidden tile wins.',
+                          '2 张镀金百搭牌（-）可自由插入手牌任意缝隙，扰乱对手判断；最后保留暗牌者获胜。',
+                          '검은색·흰색 조커(-) 2장은 어느 틈에나 자유롭게 끼워 넣어 상대를 교란할 수 있습니다. 끝까지 비공개 타일을 지킨 최후의 1인이 승리합니다.',
+                          '黒白2枚のジョーカー(-)は好きな隙間に差し込んで相手を欺けます。最後まで伏せカードを守り抜いた人が勝者です。'
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1409,14 +1730,24 @@ export default function HomePage() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="space-y-1">
                       <h2 className="font-display text-xl font-bold leading-none tracking-tight text-foreground">
-                        {isEn ? 'Open Tables' : '大厅牌桌'}
+                        {t('Open Tables', '大厅牌桌', '대기 중인 방', '公開ルーム一覧')}
                       </h2>
                       <p className="text-muted-foreground text-sm">
-                        {isEn ? 'Waiting rooms you can join right now' : '当前等待中、可直接入座的房间'}
+                        {t(
+                          'Waiting rooms you can join right now',
+                          '当前等待中、可直接入座的房间',
+                          '지금 바로 입장할 수 있는 대기실 목록',
+                          '今すぐ参加できる待機中ルーム'
+                        )}
                       </p>
                     </div>
                     <span className="font-display text-sm font-bold text-jade tabular-nums">
-                      {isEn ? `${availableRooms.length} open` : `${availableRooms.length} 桌`}
+                      {t(
+                        `${availableRooms.length} open`,
+                        `${availableRooms.length} 桌`,
+                        `${availableRooms.length}개`,
+                        `${availableRooms.length}卓`
+                      )}
                     </span>
                   </div>
                 </CardHeader>
@@ -1426,7 +1757,7 @@ export default function HomePage() {
                     <div className="text-center py-12">
                       <div className="w-8 h-8 border-2 border-jade border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                       <p className="text-muted-foreground text-sm">
-                        {isEn ? 'Syncing active rooms...' : '同步活跃房间中...'}
+                        {t('Syncing active rooms...', '同步活跃房间中...', '열린 방 목록 동기화 중...', '公開ルームを同期中...')}
                       </p>
                     </div>
                   ) : availableRooms.length > 0 ? (
@@ -1450,8 +1781,8 @@ export default function HomePage() {
                               <div className="flex items-center gap-2 min-w-0">
                                 <span
                                   className="relative flex h-2 w-2 shrink-0"
-                                  title={isEn ? 'Waiting' : '等待中'}
-                                  aria-label={isEn ? 'Waiting' : '等待中'}
+                                  title={t('Waiting', '等待中', '대기 중', '待機中')}
+                                  aria-label={t('Waiting', '等待中', '대기 중', '待機中')}
                                 >
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
                                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -1460,7 +1791,7 @@ export default function HomePage() {
                                   {roomItem.name}
                                 </h3>
                                 {roomItem.isPasswordProtected && (
-                                  <span className="text-brass shrink-0" title={isEn ? 'Password protected' : '加密房间'}>
+                                  <span className="text-brass shrink-0" title={t('Password protected', '加密房间', '비밀번호 방', 'パスワード付き')}>
                                     <Lock className="w-3.5 h-3.5" strokeWidth={2.3} />
                                   </span>
                                 )}
@@ -1470,12 +1801,22 @@ export default function HomePage() {
                                 <span className="font-semibold text-foreground/75">#{roomItem.id}</span>
                                 {roomItem.hostUsername && (
                                   <span className="truncate max-w-[140px]">
-                                    {isEn ? `Host ${roomItem.hostUsername}` : `房主 ${roomItem.hostUsername}`}
+                                    {t(
+                                      `Host ${roomItem.hostUsername}`,
+                                      `房主 ${roomItem.hostUsername}`,
+                                      `방장 ${roomItem.hostUsername}`,
+                                      `ホスト ${roomItem.hostUsername}`
+                                    )}
                                   </span>
                                 )}
                                 <span
                                   className="inline-flex items-center gap-1"
-                                  aria-label={isEn ? `Max ${totalSeats} players` : `席位上限 ${totalSeats} 人`}
+                                  aria-label={t(
+                                    `Max ${totalSeats} players`,
+                                    `席位上限 ${totalSeats} 人`,
+                                    `최대 ${totalSeats}인`,
+                                    `定員 ${totalSeats}人`
+                                  )}
                                 >
                                   {Array.from({ length: totalSeats }).map((_, seatIdx) => (
                                     <span
@@ -1488,7 +1829,7 @@ export default function HomePage() {
                                     />
                                   ))}
                                   <span className="text-[11.5px] ml-0.5 text-muted-foreground/90">
-                                    {isEn ? `${totalSeats}P` : `${totalSeats}人局`}
+                                    {t(`${totalSeats}P`, `${totalSeats}人局`, `${totalSeats}인`, `${totalSeats}人`)}
                                   </span>
                                 </span>
                               </div>
@@ -1505,7 +1846,7 @@ export default function HomePage() {
                               {roomItem.isPasswordProtected ? (
                                 <Key className="w-3.5 h-3.5" strokeWidth={2} />
                               ) : null}
-                              <span>{isEn ? 'Join' : '入座'}</span>
+                              <span>{t('Join', '入座', '입장', '参加')}</span>
                               <ChevronRight
                                 className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                                 strokeWidth={2.4}
@@ -1521,12 +1862,15 @@ export default function HomePage() {
                         <Users className="w-5 h-5" strokeWidth={1.8} />
                       </div>
                       <p className="text-foreground font-semibold mb-1 text-sm">
-                        {isEn ? 'No open tables yet' : '暂无等待中的牌桌'}
+                        {t('No open tables yet', '暂无等待中的牌桌', '대기 중인 방이 없습니다', '待機中のルームはまだありません')}
                       </p>
                       <p className="text-[13px] text-muted-foreground">
-                        {isEn
-                          ? 'Create a new room and share the code with friends to start'
-                          : '在左侧创建一个新房间，邀请朋友开始对决吧'}
+                        {t(
+                          'Create a new room and share the code with friends to start',
+                          '在左侧创建一个新房间，邀请朋友开始对决吧',
+                          '새 방을 만들고 방 코드를 친구에게 공유해 대국을 시작해 보세요',
+                          '新しくルームを作成し、ルーム番号を友達に共有して始めましょう'
+                        )}
                       </p>
                     </div>
                   )}
@@ -1547,41 +1891,49 @@ export default function HomePage() {
                 id="home-faq-heading"
                 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground"
               >
-                {isEn ? 'How to Play Da Vinci Code (Coda / Algo) & FAQ' : '《达芬奇密码》玩法说明与常见问题'}
+                {t(
+                  'How to Play Da Vinci Code (Coda / Algo) & FAQ',
+                  '《达芬奇密码》玩法说明与常见问题',
+                  '다빈치 코드(Coda / Algo) 플레이 방법 & FAQ',
+                  'アルゴ（ダ・ヴィンチ・コード）遊び方＆よくある質問'
+                )}
               </h2>
               <p className="text-[13px] text-muted-foreground mt-0.5">
-                {isEn
-                  ? 'Official 2–4 player online deduction rules, wildcard tactics, and quick answers'
-                  : '2–4 人实时在线《达芬奇密码》（Coda / Algo）核心规则速览与问答'}
+                {t(
+                  'Official 2–4 player online deduction rules, wildcard tactics, and quick answers',
+                  '2–4 人实时在线《达芬奇密码》（Coda / Algo）核心规则速览与问答',
+                  '2~4인 실시간 온라인 다빈치 코드 핵심 규칙, 조커 전술 및 자주 묻는 질문',
+                  '2〜4人オンライン対戦の公式ルール・ジョーカー戦略・Q&Aまとめ'
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 self-start sm:self-auto">
               <Link
-                href={`${guidePrefix}/rules`}
+                href={rulesHref}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4"
               >
-                <span>{isEn ? 'Full Illustrated Rules' : '完整图解规则'}</span>
+                <span>{t('Full Illustrated Rules', '完整图解规则', '도해 전체 규칙', '図解ルール完全版')}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                href={`${guidePrefix}/strategy`}
+                href={strategyHref}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-brass hover:underline underline-offset-4"
               >
-                <span>{isEn ? 'Strategy & Tile Odds' : '进阶策略与概率'}</span>
+                <span>{t('Strategy & Tile Odds', '进阶策略与概率', '공략 & 확률 가이드', '戦略・確率ガイド')}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                href={`${guidePrefix}/puzzles`}
+                href={puzzlesHref}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-jade hover:underline underline-offset-4"
               >
-                <span>{isEn ? 'Deduction Puzzles' : '推理练习题'}</span>
+                <span>{t('Deduction Puzzles', '推理练习题', '추리 연습 문제', '推理詰み問題集')}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                href={`${guidePrefix}/coda-vs-algo`}
+                href={comparisonHref}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
               >
-                <span>{isEn ? 'Coda vs Algo' : '版本对比'}</span>
+                <span>{t('Coda vs Algo', '版本对比', 'Coda vs Algo 비교', 'バージョン比較')}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
@@ -1630,18 +1982,18 @@ export default function HomePage() {
                 id="change-password-title"
                 className="font-display text-lg font-bold text-foreground"
               >
-                {isEn ? 'Update Your Temporary Password' : '请先修改临时密码'}
+                {t('Update Your Temporary Password', '请先修改临时密码', '임시 비밀번호 변경', '仮パスワードの変更')}
               </h3>
               <Input
                 type="password"
-                placeholder={isEn ? 'Current temporary password' : '当前临时密码'}
+                placeholder={t('Current temporary password', '当前临时密码', '현재 임시 비밀번호', '現在の仮パスワード')}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoFocus
               />
               <Input
                 type="password"
-                placeholder={isEn ? 'New password (at least 7 characters)' : '新密码（至少 7 个字符）'}
+                placeholder={t('New password (at least 7 characters)', '新密码（至少 7 个字符）', '새 비밀번호 (7자 이상)', '新しいパスワード（7文字以上）')}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -1650,7 +2002,7 @@ export default function HomePage() {
                 onClick={submitPasswordChange}
                 disabled={!currentPassword || newPassword.length < 7}
               >
-                {isEn ? 'Save New Password' : '保存新密码'}
+                {t('Save New Password', '保存新密码', '새 비밀번호 저장', '新しいパスワードを保存')}
               </Button>
             </motion.div>
           </div>
@@ -1683,28 +2035,43 @@ export default function HomePage() {
                   id="room-password-title"
                   className="font-display text-lg font-bold text-foreground"
                 >
-                  {isEn ? 'Password Required' : '该房间需要密码进入'}
+                  {t('Password Required', '该房间需要密码进入', '비밀번호 입력 필요', 'パスワードが必要です')}
                 </h3>
               </div>
 
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {isEn ? (
-                  <>
-                    Enter the host’s password to join{' '}
-                    <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span> (
-                    <span className="tabular-nums">#{selectedRoomForPassword.id}</span>):
-                  </>
-                ) : (
-                  <>
-                    正在加入 <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span>（
-                    <span className="tabular-nums">#{selectedRoomForPassword.id}</span>），请输入房主设置的密码：
-                  </>
-                )}
+                {pickLocale(lang, {
+                  en: (
+                    <>
+                      Enter the host’s password to join{' '}
+                      <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span> (
+                      <span className="tabular-nums">#{selectedRoomForPassword.id}</span>):
+                    </>
+                  ),
+                  zh: (
+                    <>
+                      正在加入 <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span>（
+                      <span className="tabular-nums">#{selectedRoomForPassword.id}</span>），请输入房主设置的密码：
+                    </>
+                  ),
+                  ko: (
+                    <>
+                      <span className="font-bold text-foreground">“{selectedRoomForPassword.name}”</span>(
+                      <span className="tabular-nums">#{selectedRoomForPassword.id}</span>) 방에 입장하려면 방장이 설정한 비밀번호를 입력해 주세요:
+                    </>
+                  ),
+                  ja: (
+                    <>
+                      <span className="font-bold text-foreground">「{selectedRoomForPassword.name}」</span>（
+                      <span className="tabular-nums">#{selectedRoomForPassword.id}</span>）に参加するには、ホストが設定したパスワードを入力してください：
+                    </>
+                  ),
+                })}
               </p>
 
               <Input
                 type="password"
-                placeholder={isEn ? 'Enter room password' : '输入房间密码'}
+                placeholder={t('Enter room password', '输入房间密码', '방 비밀번호 입력', 'ルームパスワードを入力')}
                 value={modalPasswordInput}
                 onChange={(e) => setModalPasswordInput(e.target.value)}
                 autoFocus
@@ -1721,13 +2088,13 @@ export default function HomePage() {
                   variant="outline"
                   className="flex-1 h-11 rounded-xl"
                 >
-                  {isEn ? 'Cancel' : '取消'}
+                  {t('Cancel', '取消', '취소', 'キャンセル')}
                 </Button>
                 <Button
                   onClick={handleModalPasswordSubmit}
                   className="flex-1 h-11 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl"
                 >
-                  {isEn ? 'Verify & Join' : '验证入座'}
+                  {t('Verify & Join', '验证入座', '확인 후 입장', '確認して参加')}
                 </Button>
               </div>
             </motion.div>

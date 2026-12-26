@@ -12,6 +12,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/zh/puzzles',
   enPath: '/puzzles',
   zhPath: '/zh/puzzles',
+  koPath: '/ko/puzzles',
+  jaPath: '/ja/puzzles',
   locale: 'zh',
   ogType: 'article',
   ogTitle: '《达芬奇密码》5 道实战推理练习题与严谨证明',

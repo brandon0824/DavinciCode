@@ -4,7 +4,7 @@ import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GameTile } from '@/components/GameTile';
 import { playTileTap } from '@/lib/soundEffects';
-import { type Locale, useLanguage } from '@/lib/i18n';
+import { pickLocale, type Locale, useLanguage } from '@/lib/i18n';
 import { trackEvent } from '@/lib/analytics';
 
 export interface InteractiveTileShowcaseProps {
@@ -16,13 +16,32 @@ const STANDING_TILES: Array<{
   id: string;
   color: 'black' | 'white';
   value: number;
-  labelEn: string;
-  labelZh: string;
+  label: Record<Locale, string>;
 }> = [
-  { id: 'demo-b2', color: 'black', value: 2, labelEn: 'Black 2', labelZh: '黑 2' },
-  { id: 'demo-w2', color: 'white', value: 2, labelEn: 'White 2', labelZh: '白 2' },
-  { id: 'demo-bj', color: 'black', value: -1, labelEn: 'Black Wildcard', labelZh: '黑百搭' },
-  { id: 'demo-w7', color: 'white', value: 7, labelEn: 'White 7', labelZh: '白 7' },
+  {
+    id: 'demo-b2',
+    color: 'black',
+    value: 2,
+    label: { en: 'Black 2', zh: '黑 2', ko: '검은 2', ja: '黒 2' },
+  },
+  {
+    id: 'demo-w2',
+    color: 'white',
+    value: 2,
+    label: { en: 'White 2', zh: '白 2', ko: '흰 2', ja: '白 2' },
+  },
+  {
+    id: 'demo-bj',
+    color: 'black',
+    value: -1,
+    label: { en: 'Black Wildcard', zh: '黑百搭', ko: '검은 조커', ja: '黒ジョーカー' },
+  },
+  {
+    id: 'demo-w7',
+    color: 'white',
+    value: 7,
+    label: { en: 'White 7', zh: '白 7', ko: '흰 7', ja: '白 7' },
+  },
 ];
 
 /**
@@ -37,8 +56,8 @@ export function InteractiveTileShowcase({
   const [isHiddenRevealed, setIsHiddenRevealed] = React.useState(false);
   const hasTrackedFlipRef = React.useRef(false);
   const shouldReduceMotion = useReducedMotion();
-  const { isEn: contextIsEn } = useLanguage();
-  const isEn = forcedLocale ? forcedLocale === 'en' : contextIsEn;
+  const { lang: contextLang } = useLanguage();
+  const activeLocale: Locale = forcedLocale ?? contextLang;
 
   const toggleFlip = React.useCallback(() => {
     playTileTap();
@@ -59,16 +78,47 @@ export function InteractiveTileShowcase({
     [toggleFlip]
   );
 
+  const flipLabel = pickLocale(activeLocale, {
+    en: 'Flip',
+    zh: '试翻',
+    ko: '뒤집기',
+    ja: 'めくる',
+  });
+
+  const ariaLabel = isHiddenRevealed
+    ? pickLocale(activeLocale, {
+        en: 'Hide Black 10 tile',
+        zh: '点击合上黑 10 暗牌',
+        ko: '검은 10 타일 덮기',
+        ja: '黒10カードを伏せる',
+      })
+    : pickLocale(activeLocale, {
+        en: 'Flip the hidden tile on the right',
+        zh: '点击试翻右侧暗牌',
+        ko: '오른쪽 비공개 타일 뒤집어 보기',
+        ja: '右端の伏せカードをめくってみる',
+      });
+
+  const caption = isHiddenRevealed
+    ? pickLocale(activeLocale, {
+        en: 'Revealed: Black 10 · Wildcards (-) fit any gap',
+        zh: '已揭晓：黑 10 · 百搭牌 - 可藏于任意缝隙',
+        ko: '공개됨: 검은 10 · 조커(-)는 어느 자리에나 배치 가능',
+        ja: '公開：黒10 · ジョーカー(-)はどの隙間にも配置可能',
+      })
+    : pickLocale(activeLocale, {
+        en: 'Tap hidden tile to flip · Ascending · Black left of White',
+        zh: '点选暗牌试翻 · 严格升序 · 同数黑在白左',
+        ko: '비공개 타일 클릭 · 오름차순 · 같은 숫자는 흑이 백의 왼쪽',
+        ja: '伏せカードをタップ · 昇順並び · 同数字は黒が白の左',
+      });
+
   return (
     <div className={`w-full max-w-md mx-auto ${className}`}>
       <div className="baize-felt rounded-2xl px-2.5 pt-4 pb-3.5 sm:px-6 sm:pt-6 sm:pb-5">
         <div className="tile-rack-rail flex items-end justify-center gap-1.5 sm:gap-3 pb-3 sm:pb-3.5">
           {STANDING_TILES.map((tile) => (
-            <div
-              key={tile.id}
-              className="shrink-0"
-              aria-label={isEn ? tile.labelEn : tile.labelZh}
-            >
+            <div key={tile.id} className="shrink-0" aria-label={tile.label[activeLocale]}>
               <GameTile
                 color={tile.color}
                 value={tile.value}
@@ -76,7 +126,7 @@ export function InteractiveTileShowcase({
                 size="sm"
                 showCornerSuit
                 interactiveTilt
-                forcedLocale={forcedLocale}
+                forcedLocale={activeLocale}
                 className="max-sm:w-[2.65rem] max-sm:h-[3.45rem] sm:w-[3.4rem] sm:h-[4.75rem] sm:rounded-xl [&_span.text-lg]:max-sm:text-base [&_span.text-lg]:sm:text-[1.45rem]"
               />
             </div>
@@ -89,15 +139,7 @@ export function InteractiveTileShowcase({
               onClick={toggleFlip}
               onKeyDown={handleKeyDown}
               aria-pressed={isHiddenRevealed}
-              aria-label={
-                isEn
-                  ? isHiddenRevealed
-                    ? 'Hide Black 10 tile'
-                    : 'Flip the hidden tile on the right'
-                  : isHiddenRevealed
-                    ? '点击合上黑 10 暗牌'
-                    : '点击试翻右侧暗牌'
-              }
+              aria-label={ariaLabel}
               className="group relative block w-[2.65rem] h-[3.45rem] sm:w-[3.4rem] sm:h-[4.75rem] rounded-lg sm:rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
             >
               <motion.div
@@ -150,7 +192,7 @@ export function InteractiveTileShowcase({
                     <circle cx="14" cy="14" r="2" fill="currentColor" />
                   </svg>
                   <span className="text-[9px] sm:text-[10px] font-bold text-jade leading-none mt-0.5 tracking-wide">
-                    {isEn ? 'Flip' : '试翻'}
+                    {flipLabel}
                   </span>
                 </span>
 
@@ -180,7 +222,7 @@ export function InteractiveTileShowcase({
         <div className="mt-2.5 sm:mt-3 min-h-[1.25rem] flex items-center justify-center text-center">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
-              key={isHiddenRevealed ? 'revealed' : 'hidden'}
+              key={`${activeLocale}-${isHiddenRevealed ? 'revealed' : 'hidden'}`}
               initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
@@ -189,13 +231,7 @@ export function InteractiveTileShowcase({
                 isHiddenRevealed ? 'text-jade' : 'text-muted-foreground'
               }`}
             >
-              {isEn
-                ? isHiddenRevealed
-                  ? 'Revealed: Black 10 · Wildcards (-) fit any gap'
-                  : 'Tap hidden tile to flip · Ascending · Black left of White'
-                : isHiddenRevealed
-                  ? '已揭晓：黑 10 · 百搭牌 - 可藏于任意缝隙'
-                  : '点选暗牌试翻 · 严格升序 · 同数黑在白左'}
+              {caption}
             </motion.p>
           </AnimatePresence>
         </div>

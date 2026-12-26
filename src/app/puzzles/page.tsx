@@ -10,6 +10,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/puzzles',
   enPath: '/puzzles',
   zhPath: '/zh/puzzles',
+  koPath: '/ko/puzzles',
+  jaPath: '/ja/puzzles',
   locale: 'en',
   ogType: 'article',
   ogTitle: '5 Da Vinci Code Deduction Puzzles & Worked Logic Proofs',

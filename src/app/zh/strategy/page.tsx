@@ -12,6 +12,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/zh/strategy',
   enPath: '/strategy',
   zhPath: '/zh/strategy',
+  koPath: '/ko/strategy',
+  jaPath: '/ja/strategy',
   locale: 'zh',
   ogType: 'article',
   ogTitle: '《达芬奇密码》高胜率策略攻略与精确概率表',

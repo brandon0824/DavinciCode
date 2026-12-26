@@ -12,6 +12,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/zh/coda-vs-algo',
   enPath: '/coda-vs-algo',
   zhPath: '/zh/coda-vs-algo',
+  koPath: '/ko/coda-vs-algo',
+  jaPath: '/ja/coda-vs-algo',
   locale: 'zh',
   ogType: 'article',
   ogTitle: '《达芬奇密码》vs Coda vs Algo 全版本对比',

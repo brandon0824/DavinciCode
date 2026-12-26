@@ -10,6 +10,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/strategy',
   enPath: '/strategy',
   zhPath: '/zh/strategy',
+  koPath: '/ko/strategy',
+  jaPath: '/ja/strategy',
   locale: 'en',
   ogType: 'article',
   ogTitle: 'How to Win Da Vinci Code (Coda): Strategy Guide & Exact Tile Odds',

@@ -10,7 +10,7 @@ export interface AnalyticsEventMap {
   game_pass: { streak: number };
   game_surrender: undefined;
   game_finish: { isWinner: boolean; playerCount: number };
-  language_switch: { to: 'en' | 'zh' };
+  language_switch: { to: 'en' | 'zh' | 'ko' | 'ja' };
   theme_toggle: { to: 'light' | 'dark' };
   sound_toggle: { muted: boolean };
 }

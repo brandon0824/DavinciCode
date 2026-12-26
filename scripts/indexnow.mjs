@@ -29,14 +29,24 @@ const BATCH_SIZE = 10000;
 const CANONICAL_FALLBACK_URLS = [
   `${ORIGIN}/`,
   `${ORIGIN}/zh`,
+  `${ORIGIN}/ko`,
+  `${ORIGIN}/ja`,
   `${ORIGIN}/rules`,
   `${ORIGIN}/zh/rules`,
+  `${ORIGIN}/ko/rules`,
+  `${ORIGIN}/ja/rules`,
   `${ORIGIN}/strategy`,
   `${ORIGIN}/zh/strategy`,
+  `${ORIGIN}/ko/strategy`,
+  `${ORIGIN}/ja/strategy`,
   `${ORIGIN}/coda-vs-algo`,
   `${ORIGIN}/zh/coda-vs-algo`,
+  `${ORIGIN}/ko/coda-vs-algo`,
+  `${ORIGIN}/ja/coda-vs-algo`,
   `${ORIGIN}/puzzles`,
   `${ORIGIN}/zh/puzzles`,
+  `${ORIGIN}/ko/puzzles`,
+  `${ORIGIN}/ja/puzzles`,
 ];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

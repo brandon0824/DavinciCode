@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { getCardDisplayValue } from '@/lib/gameLogic';
-import { type Locale, useLanguage } from '@/lib/i18n';
+import { type Locale, pickLocale, useLanguage } from '@/lib/i18n';
 
 export interface GameTileProps {
   color: 'black' | 'white';
@@ -110,8 +110,8 @@ export function GameTile({
 }: GameTileProps) {
   const styles = SIZE_CLASSES[size];
   const shouldReduceMotion = useReducedMotion();
-  const { isEn: contextIsEn } = useLanguage();
-  const isEn = forcedLocale ? forcedLocale === 'en' : contextIsEn;
+  const { lang: contextLang } = useLanguage();
+  const activeLocale: Locale = forcedLocale ?? contextLang;
   const isFaceVisible = isOwn || revealed;
   const isJoker = value === -1;
   const displayValue = typeof value === 'number' ? getCardDisplayValue(value) : '';
@@ -285,12 +285,12 @@ export function GameTile({
       {/* Top indicator: Newly drawn or Wildcard */}
       {isOwn && isNew && (
         <span className="absolute -top-2.5 inset-x-auto bg-jade text-jade-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          {isEn ? 'New' : '新摸'}
+          {pickLocale(activeLocale, { en: 'New', zh: '新摸', ko: '신규', ja: '新牌' })}
         </span>
       )}
       {isOwn && isJoker && !isNew && !revealed && (
         <span className="absolute -top-2.5 inset-x-auto bg-brass text-brass-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          {isEn ? 'Wild' : '百搭'}
+          {pickLocale(activeLocale, { en: 'Wild', zh: '百搭', ko: '조커', ja: 'ジョーカー' })}
         </span>
       )}
 
@@ -365,7 +365,7 @@ export function GameTile({
           </svg>
           {isGuessable && size !== 'xs' && size !== 'sm' && (
             <span className="text-[11px] font-bold text-jade mt-1 leading-none tracking-wide">
-              {isEn ? 'Guess' : '猜测'}
+              {pickLocale(activeLocale, { en: 'Guess', zh: '猜测', ko: '추리', ja: '推理' })}
             </span>
           )}
         </div>
@@ -374,7 +374,7 @@ export function GameTile({
       {/* Bottom indicator: Own Revealed OR Own Joker Reposition Button */}
       {isOwn && revealed && (
         <span className="absolute -bottom-2.5 bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5 rounded-full font-bold shadow-sm leading-tight whitespace-nowrap z-10">
-          {isEn ? 'Shown' : '已公开'}
+          {pickLocale(activeLocale, { en: 'Shown', zh: '已公开', ko: '공개', ja: '公開' })}
         </span>
       )}
       {isOwn && !revealed && isJoker && onRepositionJoker && (
@@ -385,9 +385,21 @@ export function GameTile({
             onRepositionJoker();
           }}
           className="absolute -bottom-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[10px] px-2.5 py-0.5 rounded-full font-bold shadow-md flex items-center gap-0.5 active:scale-95 transition-[background-color,transform] duration-150 z-20 leading-tight whitespace-nowrap"
-          title={isEn ? 'Reposition wildcard tile' : '调整百搭牌插入位置'}
+          title={pickLocale(activeLocale, {
+            en: 'Reposition wildcard tile',
+            zh: '调整百搭牌插入位置',
+            ko: '조커 타일 위치 변경',
+            ja: 'ジョーカーの配置を変更',
+          })}
         >
-          <span>{isEn ? '⇄ Move' : '⇄ 调位'}</span>
+          <span>
+            {pickLocale(activeLocale, {
+              en: '⇄ Move',
+              zh: '⇄ 调位',
+              ko: '⇄ 이동',
+              ja: '⇄ 移動',
+            })}
+          </span>
         </button>
       )}
     </motion.div>
