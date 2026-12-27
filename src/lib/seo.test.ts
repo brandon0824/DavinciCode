@@ -27,12 +27,13 @@ import {
   CORE_FAQ_ITEMS_KO,
   getAbsoluteUrl,
   getSiteUrl,
-  SITE_BILINGUAL_NAME,
   SITE_CONTACT_EMAIL,
   SITE_DEFAULT_DESCRIPTION,
   SITE_JA_DESCRIPTION,
   SITE_KO_DESCRIPTION,
   SITE_LAST_MODIFIED,
+  SITE_NAME,
+  SITE_NAME_BY_LOCALE,
   SITE_PUBLISHED_DATE,
   SITE_ZH_DESCRIPTION,
   STRATEGY_FAQ_ITEMS_EN,
@@ -86,6 +87,8 @@ describe('SEO / GEO / AEO helpers', () => {
 
     const website = schemas[0] as { inLanguage: string[]; alternateName: string[] };
     expect(website.inLanguage).toEqual(['en', 'zh-CN', 'ko', 'ja']);
+    expect(website.alternateName).toContain('Da Vinci Code Game Online');
+    expect(website.alternateName).toContain('다빈치코드 온라인');
     expect(website.alternateName).toContain('다빈치 코드');
     expect(website.alternateName).toContain('アルゴ');
 
@@ -199,7 +202,7 @@ describe('SEO / GEO / AEO helpers', () => {
     });
 
     const og = meta.openGraph as Record<string, unknown>;
-    expect(og.siteName).toBe(SITE_BILINGUAL_NAME);
+    expect(og.siteName).toBe(SITE_NAME);
     expect(og.locale).toBe('en_US');
     expect(og.alternateLocale).toEqual(['zh_CN', 'ko_KR', 'ja_JP']);
     expect(og.type).toBe('article');
@@ -222,6 +225,7 @@ describe('SEO / GEO / AEO helpers', () => {
       jaPath: '/ja',
       locale: 'ko',
     });
+    expect((koMeta.openGraph as Record<string, unknown>).siteName).toBe(SITE_NAME_BY_LOCALE.ko);
     expect((koMeta.openGraph as Record<string, unknown>).locale).toBe('ko_KR');
     expect((koMeta.openGraph as Record<string, unknown>).alternateLocale).toEqual([
       'en_US',

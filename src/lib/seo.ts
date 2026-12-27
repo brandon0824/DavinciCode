@@ -6,22 +6,29 @@ export const SITE_SHORT_NAME = 'Da Vinci Code';
 export const SITE_CONTACT_EMAIL = 'brandonng0824@gmail.com';
 export const SITE_OPERATOR_NAME = 'Brandon Ng';
 export const SITE_PUBLISHED_DATE = '2026-12-24T00:00:00.000Z';
-export const SITE_LAST_MODIFIED = '2026-12-26T09:00:00.000Z';
-export const SITE_UPDATED_ISO_DATE = '2026-12-26';
+export const SITE_LAST_MODIFIED = '2026-12-27T08:55:00.000Z';
+export const SITE_UPDATED_ISO_DATE = '2026-12-27';
 
 export const SITE_DEFAULT_DESCRIPTION =
-  'Play Da Vinci Code (Coda / Algo) online free — a 2–4 player black & white number deduction board game with 26 tiles, dual wildcards (-), and private setup.';
+  'Play the Da Vinci Code game online free (Coda / Algo) — a 2–4 player black & white number deduction board game with 26 tiles, wildcards (-), and no download.';
 
 export const SITE_ZH_DESCRIPTION =
   '免费在线玩《达芬奇密码》（Da Vinci Code / Coda / Algo）2–4 人黑白数字推理桌游：完整 26 张双百搭牌、私密整牌、图解规则与攻略。';
 
 export const SITE_KO_DESCRIPTION =
-  '다빈치 코드(Da Vinci Code / Coda / Algo) 무료 온라인 보드게임 — 2~4인 실시간 흑백 숫자 추리, 26타일·쌍조커(-), 비공개 초기 배치와 규칙·공략 제공.';
+  '다빈치코드 온라인(다빈치 코드 / Coda / Algo) 무료 보드게임 — 앱 설치 없이 2~4인 실시간 흑백 숫자 추리, 26타일·쌍조커(-), 공식 규칙과 공략 제공.';
 
 export const SITE_JA_DESCRIPTION =
   'アルゴ（Algo / ダ・ヴィンチ・コード）無料オンライン対戦 — 2〜4人リアルタイム白黒数字推理ボードゲーム。ジョーカー(-)含む全26枚、非公開初期配置とルール・戦略ガイド。';
 
 export type SeoLocale = 'en' | 'zh' | 'ko' | 'ja';
+
+export const SITE_NAME_BY_LOCALE: Record<SeoLocale, string> = {
+  en: SITE_NAME,
+  zh: '达芬奇密码 · Da Vinci Code Online',
+  ko: '다빈치코드 온라인 · Da Vinci Code Online',
+  ja: 'アルゴ オンライン · Da Vinci Code Online',
+};
 
 const OG_LOCALE_BY_SEO_LOCALE: Record<SeoLocale, string> = {
   en: 'en_US',
@@ -31,6 +38,7 @@ const OG_LOCALE_BY_SEO_LOCALE: Record<SeoLocale, string> = {
 };
 
 export const SITE_KEYWORDS = [
+  'Da Vinci Code game online',
   'Da Vinci Code board game',
   'Da Vinci Code online',
   'play Da Vinci Code online free',
@@ -51,6 +59,12 @@ export const SITE_KEYWORDS = [
   '达芬奇密码规则',
   '达芬奇密码技巧',
   '达芬奇密码网页版',
+  '다빈치코드 온라인',
+  '다빈치코드',
+  '다빈치코드 보드게임',
+  '다빈치코드 게임',
+  '다빈치코드 규칙',
+  '다빈치코드 공략',
   '다빈치 코드',
   '다빈치 코드 온라인',
   '다빈치 코드 보드게임',
@@ -248,13 +262,15 @@ export function buildPageMetadata(options: PageMetadataOptions): Metadata {
       ]
     : undefined;
 
+  const resolvedSiteName = SITE_NAME_BY_LOCALE[locale];
+
   const openGraph: Metadata['openGraph'] =
     ogType === 'article'
       ? {
           type: 'article',
           locale: ogLocale,
           alternateLocale,
-          siteName: SITE_BILINGUAL_NAME,
+          siteName: resolvedSiteName,
           title: resolvedOgTitle,
           description: resolvedOgDesc,
           url: canonical,
@@ -268,7 +284,7 @@ export function buildPageMetadata(options: PageMetadataOptions): Metadata {
           type: 'website',
           locale: ogLocale,
           alternateLocale,
-          siteName: SITE_BILINGUAL_NAME,
+          siteName: resolvedSiteName,
           title: resolvedOgTitle,
           description: resolvedOgDesc,
           url: canonical,
@@ -762,12 +778,15 @@ export function buildHomeJsonLd() {
       '@id': `${siteUrl}/#website`,
       name: SITE_NAME,
       alternateName: [
+        'Da Vinci Code Game Online',
         'Davinci Code Game',
         'Da Vinci Code Board Game Online',
         'Coda Board Game Online',
         'Algo Board Game',
         '达芬奇密码在线版',
         '达芬奇密码桌游',
+        '다빈치코드 온라인',
+        '다빈치코드',
         '다빈치 코드',
         '다빈치 코드 온라인',
         'アルゴ',
@@ -795,11 +814,14 @@ export function buildHomeJsonLd() {
       name: SITE_NAME,
       alternateName: [
         'Da Vinci Code',
+        'Da Vinci Code Game Online',
         'Davinci Code Game',
         'Coda',
         'Alga Coda',
         'Algo',
         '达芬奇密码',
+        '다빈치코드',
+        '다빈치코드 온라인',
         '다빈치 코드',
         'アルゴ',
         'ダ・ヴィンチ・コード',
@@ -969,7 +991,7 @@ export function buildKoHomeJsonLd() {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
       '@id': `${koUrl}#webpage`,
-      name: '다빈치 코드 온라인 — 무료 2~4인 실시간 흑백 숫자 추리 보드게임',
+      name: '다빈치코드 온라인 — 무료 2~4인 실시간 흑백 숫자 추리 보드게임 (다빈치 코드)',
       url: koUrl,
       inLanguage: 'ko',
       description: SITE_KO_DESCRIPTION,
@@ -1001,8 +1023,16 @@ export function buildKoHomeJsonLd() {
     {
       '@context': 'https://schema.org',
       '@type': ['VideoGame', 'WebApplication'],
-      name: '다빈치 코드 온라인 (Da Vinci Code Online)',
-      alternateName: ['다빈치 코드 보드게임', '코다(Coda)', '알고(Algo)', 'Da Vinci Code'],
+      name: '다빈치코드 온라인 (다빈치 코드 / Da Vinci Code Online)',
+      alternateName: [
+        '다빈치코드',
+        '다빈치코드 보드게임',
+        '다빈치 코드 온라인',
+        '다빈치 코드 보드게임',
+        '코다(Coda)',
+        '알고(Algo)',
+        'Da Vinci Code',
+      ],
       url: koUrl,
       image: buildImageObject(
         `${siteUrl}/opengraph-image`,
@@ -1372,7 +1402,7 @@ export function buildKoRulesJsonLd() {
     {
       '@context': 'https://schema.org',
       '@type': 'HowTo',
-      name: '다빈치 코드(Coda / Algo) 공식 게임 규칙 & 5단계 입문 가이드',
+      name: '다빈치코드(다빈치 코드 / Coda / Algo) 공식 게임 규칙 & 5단계 입문 가이드',
       description:
         '3분 만에 익히는 2~4인 다빈치 코드 보드게임 규칙: 26개 타일(흑·백 0–11 + 쌍조커 -), 동수 흑좌·백우 정렬, 비공개 초기 배치, 추리와 페널티 흐름.',
       totalTime: 'PT10M',
@@ -1861,7 +1891,7 @@ export function buildKoStrategyJsonLd() {
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: '다빈치 코드 필승 전략, 정확한 초기 확률표(28.9% / 72.0%) 및 조커 심리전',
+      headline: '다빈치코드 공략 · 필승 전략, 정확한 초기 확률표(28.9% / 72.0%) 및 조커 심리전',
       description:
         '다빈치 코드(Coda / Algo) 정확한 초기 조커 확률(28.9% / 22.2% / 72.0%), 흑·백 드로우 기준, 연속 추리 vs 패스 기대값, 조커(-) 함정 공략을 마스터하세요.',
       url: strategyUrl,
@@ -2025,7 +2055,7 @@ export function buildComparisonJsonLd(locale: SeoLocale = 'en') {
       homeUrl: `${siteUrl}/ko`,
       rulesLabel: '공식 규칙',
       rulesUrl: `${siteUrl}/ko/rules`,
-      headline: '다빈치 코드 vs 코다(Coda) vs 알고(Algo): 에디션·26타일 조커·온라인 버전 비교',
+      headline: '다빈치코드 vs 코다(Coda) vs 알고(Algo): 에디션·26타일 조커·온라인 버전 비교',
       description:
         '다빈치 코드, 유럽판 Coda, 일본 원작 Algo의 차이점, 24타일 vs 26타일 조커 규칙, 온라인 비공개 초기 배치 장점을 한눈에 비교합니다.',
       imageCaption: '다빈치 코드, Coda, Algo 에디션 및 26타일 조커 규칙 비교',
@@ -2220,7 +2250,7 @@ export function buildPuzzlesJsonLd(locale: SeoLocale = 'en') {
       strategyLabel: '필승 전략',
       strategyUrl: `${siteUrl}/ko/strategy`,
       pageLabel: '추리 연습 문제',
-      quizName: '다빈치 코드 실전 추리 연습 문제 5선 & 논리 증명',
+      quizName: '다빈치코드 실전 추리 연습 문제 5선 & 논리 증명',
       quizDescription:
         '동수 흑좌·백우 반 칸 압축, 불가능 구간 조커 확정, 소거법 단일 해, 연속 추리 vs 패스 기대값, 역추론까지 5가지 다빈치 코드 실전 퍼즐을 직접 풀어 보세요.',
       imageCaption: '다빈치 코드 실전 추리 퍼즐 5선 및 논리 해설',

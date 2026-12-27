@@ -5,12 +5,11 @@ import {
   buildHomeJsonLd,
   buildPageMetadata,
   SITE_DEFAULT_DESCRIPTION,
-  SITE_NAME,
 } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
   title: {
-    absolute: `${SITE_NAME} · Free Coda Board Game (达芬奇密码)`,
+    absolute: 'Da Vinci Code Game Online — Free Multiplayer Board Game',
   },
   description: SITE_DEFAULT_DESCRIPTION,
   path: '/',
@@ -20,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
   jaPath: '/ja',
   locale: 'en',
   ogType: 'website',
-  ogTitle: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
+  ogTitle: 'Da Vinci Code Game Online — Free Multiplayer Board Game',
   ogDescription: SITE_DEFAULT_DESCRIPTION,
 });
 

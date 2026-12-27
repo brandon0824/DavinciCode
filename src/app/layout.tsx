@@ -5,7 +5,6 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/lib/i18n";
 import {
   getSiteUrl,
-  SITE_BILINGUAL_NAME,
   SITE_DEFAULT_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
@@ -66,7 +65,7 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   referrer: "strict-origin-when-cross-origin",
   title: {
-    default: `${SITE_NAME} · Free Coda Board Game (达芬奇密码)`,
+    default: "Da Vinci Code Game Online — Free Multiplayer Board Game",
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DEFAULT_DESCRIPTION,
@@ -86,13 +85,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     alternateLocale: ["zh_CN", "ko_KR", "ja_JP"],
-    siteName: SITE_BILINGUAL_NAME,
-    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
+    siteName: SITE_NAME,
+    title: "Da Vinci Code Game Online — Free Multiplayer Board Game",
     description: SITE_DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} · Free Multiplayer Deduction Board Game`,
+    title: "Da Vinci Code Game Online — Free Multiplayer Board Game",
     description: SITE_DEFAULT_DESCRIPTION,
   },
   appleWebApp: {

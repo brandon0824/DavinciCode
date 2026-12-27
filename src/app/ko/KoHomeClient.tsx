@@ -124,13 +124,13 @@ export default function KoHomeClient() {
         <article className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10 pb-8 border-b border-border/70">
           <div className="lg:col-span-7 space-y-4">
             <h1 className="font-display text-2xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-foreground leading-[1.15]">
-              다빈치 코드 무료 온라인 보드게임
+              다빈치코드 온라인 — 무료 멀티플레이 보드게임
             </h1>
             <p
               id="ko-home-summary"
               className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl"
             >
-              대한민국 보드게임 카페 최고 인기 추리 게임 <strong className="text-foreground">다빈치 코드(Da Vinci Code / Coda / Algo)</strong>를 앱 설치 없이 PC·모바일 웹 브라우저에서 2~4인 실시간 무료로 즐겨보세요. 0–11 흑백 숫자 타일과 쌍조커(-) 전 26개 타일, 엄격한 오름차순과 동수 흑좌·백우 규칙을 완벽 구현했습니다.
+              대한민국 보드게임 카페 최고 인기 추리 게임 <strong className="text-foreground">다빈치코드(다빈치 코드 / Da Vinci Code / Coda / Algo)</strong>를 앱 설치 없이 PC·모바일 웹 브라우저에서 2~4인 실시간 무료로 즐겨보세요. 0–11 흑백 숫자 타일과 쌍조커(-) 전 26개 타일, 엄격한 오름차순과 동수 흑좌·백우 규칙을 완벽 구현했습니다.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -161,7 +161,7 @@ export default function KoHomeClient() {
             id="ko-highlights-heading"
             className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground"
           >
-            다빈치 코드 온라인만의 장점
+            다빈치코드 온라인만의 장점
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {HIGHLIGHTS.map((item) => {
@@ -239,7 +239,7 @@ export default function KoHomeClient() {
             id="ko-faq-heading"
             className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground"
           >
-            다빈치 코드 자주 묻는 질문 (FAQ)
+            다빈치코드 자주 묻는 질문 (FAQ)
           </h2>
           <div className="salon-panel rounded-2xl divide-y divide-border/70 overflow-hidden">
             {CORE_FAQ_ITEMS_KO.map((item, idx) => (
