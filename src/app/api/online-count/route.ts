@@ -15,13 +15,19 @@ export async function GET(request: NextRequest) {
       last_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`).catch(() => {});
 
-    // If a valid session is provided, touch independent presence state.
+    // Keep touching independent presence state for any valid session so active players
+    // are not falsely marked offline after the room timeout window.
     if (username) {
       await pgPool.query(
         `INSERT INTO user_presence(username, last_seen_at) VALUES ($1, CURRENT_TIMESTAMP)
          ON CONFLICT (username) DO UPDATE SET last_seen_at = CURRENT_TIMESTAMP`,
         [username]
       ).catch(() => {});
+    }
+
+    // Only admin sessions may query or receive the live online player count.
+    if (!session?.isAdmin) {
+      return NextResponse.json({ ok: true });
     }
 
     // 统计过去 15 秒内有心跳更新的活跃账号数 (客户端 Footer 每 4-5 秒发送一次心跳)，不包含 admin 管理员账号
@@ -38,6 +44,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ onlineCount: count });
   } catch (error) {
     console.error('获取在线人数失败:', error);
-    return NextResponse.json({ onlineCount: 0 });
+    return NextResponse.json({ ok: false });
   }
 }

@@ -34,8 +34,11 @@ export default function Footer({
 }: FooterProps) {
   const { lang: contextLang, setLang } = useLanguage();
   const activeLocale: Locale = forcedLocale ?? contextLang;
-  const [onlineCount, setOnlineCount] = useState<number>(initialCount ?? 0);
+  const [onlineCount, setOnlineCount] = useState<number | null>(
+    typeof initialCount === 'number' ? initialCount : null
+  );
   const [canViewLeaderboard, setCanViewLeaderboard] = useState(false);
+  const [canViewOnlineCount, setCanViewOnlineCount] = useState(false);
 
   useEffect(() => {
     try {
@@ -43,41 +46,56 @@ export default function Footer({
       if (savedUserStr) {
         const parsed = JSON.parse(savedUserStr);
         const isGuestUser = Boolean(parsed?.isGuest || parsed?.role === 'guest');
+        const isAdminUser = Boolean(
+          parsed?.role === 'admin' || parsed?.username === 'admin'
+        );
         setCanViewLeaderboard(Boolean(parsed?.username && !isGuestUser));
+        setCanViewOnlineCount(isAdminUser);
       } else {
         setCanViewLeaderboard(false);
+        setCanViewOnlineCount(false);
       }
     } catch {
       setCanViewLeaderboard(false);
+      setCanViewOnlineCount(false);
     }
   }, []);
 
   const fetchOnlineCount = async () => {
     try {
       let usernameQuery = '';
+      let isAdminLocal = false;
       if (typeof window !== 'undefined') {
         const savedUserStr = sessionStorage.getItem('davinci_user');
         if (savedUserStr) {
           try {
             const parsed = JSON.parse(savedUserStr);
             const isGuestUser = Boolean(parsed?.isGuest || parsed?.role === 'guest');
+            isAdminLocal = Boolean(
+              parsed?.role === 'admin' || parsed?.username === 'admin'
+            );
             setCanViewLeaderboard(Boolean(parsed?.username && !isGuestUser));
+            setCanViewOnlineCount(isAdminLocal);
             if (parsed?.username) {
               usernameQuery = `?username=${encodeURIComponent(parsed.username)}`;
             }
           } catch {
             setCanViewLeaderboard(false);
+            setCanViewOnlineCount(false);
           }
         } else {
           setCanViewLeaderboard(false);
+          setCanViewOnlineCount(false);
         }
       }
 
       const res = await fetch(`/api/online-count${usernameQuery}`);
       if (res.ok) {
         const data = await res.json();
-        if (typeof data.onlineCount === 'number') {
+        if (isAdminLocal && typeof data.onlineCount === 'number') {
           setOnlineCount(data.onlineCount);
+        } else {
+          setOnlineCount(null);
         }
       }
     } catch {
@@ -201,39 +219,43 @@ export default function Footer({
               </span>
             </Link>
 
-            <span aria-hidden="true" className="text-border/80 hidden sm:inline">
-              |
-            </span>
+            {canViewOnlineCount && onlineCount !== null && (
+              <>
+                <span aria-hidden="true" className="text-border/80 hidden sm:inline">
+                  |
+                </span>
 
-            <div className="inline-flex items-center gap-1.5 text-xs text-foreground/80 shrink-0">
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-jade shadow-[0_0_0_3px_hsl(var(--jade)/0.18)] shrink-0"
-              />
-              <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">
-                {activeLocale === 'en' && (
-                  <>
-                    Online: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>
-                  </>
-                )}
-                {activeLocale === 'zh' && (
-                  <>
-                    当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
-                  </>
-                )}
-                {activeLocale === 'ko' && (
-                  <>
-                    현재 접속: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>명
-                  </>
-                )}
-                {activeLocale === 'ja' && (
-                  <>
-                    オンライン：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>人
-                  </>
-                )}
-              </span>
-            </div>
+                <div className="inline-flex items-center gap-1.5 text-xs text-foreground/80 shrink-0">
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-jade shadow-[0_0_0_3px_hsl(var(--jade)/0.18)] shrink-0"
+                  />
+                  <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                  <span className="tabular-nums">
+                    {activeLocale === 'en' && (
+                      <>
+                        Online: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>
+                      </>
+                    )}
+                    {activeLocale === 'zh' && (
+                      <>
+                        当前在线：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong> 人
+                      </>
+                    )}
+                    {activeLocale === 'ko' && (
+                      <>
+                        현재 접속: <strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>명
+                      </>
+                    )}
+                    {activeLocale === 'ja' && (
+                      <>
+                        オンライン：<strong className="text-jade font-bold tabular-nums">{onlineCount}</strong>人
+                      </>
+                    )}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           <a
