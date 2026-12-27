@@ -35,6 +35,22 @@ export default function Footer({
   const { lang: contextLang, setLang } = useLanguage();
   const activeLocale: Locale = forcedLocale ?? contextLang;
   const [onlineCount, setOnlineCount] = useState<number>(initialCount ?? 0);
+  const [canViewLeaderboard, setCanViewLeaderboard] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedUserStr = sessionStorage.getItem('davinci_user');
+      if (savedUserStr) {
+        const parsed = JSON.parse(savedUserStr);
+        const isGuestUser = Boolean(parsed?.isGuest || parsed?.role === 'guest');
+        setCanViewLeaderboard(Boolean(parsed?.username && !isGuestUser));
+      } else {
+        setCanViewLeaderboard(false);
+      }
+    } catch {
+      setCanViewLeaderboard(false);
+    }
+  }, []);
 
   const fetchOnlineCount = async () => {
     try {
@@ -44,12 +60,16 @@ export default function Footer({
         if (savedUserStr) {
           try {
             const parsed = JSON.parse(savedUserStr);
+            const isGuestUser = Boolean(parsed?.isGuest || parsed?.role === 'guest');
+            setCanViewLeaderboard(Boolean(parsed?.username && !isGuestUser));
             if (parsed?.username) {
               usernameQuery = `?username=${encodeURIComponent(parsed.username)}`;
             }
           } catch {
-            // ignore malformed sessionStorage
+            setCanViewLeaderboard(false);
           }
+        } else {
+          setCanViewLeaderboard(false);
         }
       }
 
@@ -261,12 +281,14 @@ export default function Footer({
           >
             {labels.compare}
           </Link>
-          <Link
-            href="/stats"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {labels.stats}
-          </Link>
+          {canViewLeaderboard && (
+            <Link
+              href="/stats"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {labels.stats}
+            </Link>
+          )}
           <span aria-hidden="true" className="text-border/80">
             ·
           </span>

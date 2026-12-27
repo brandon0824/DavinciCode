@@ -864,6 +864,11 @@ const EXACT_ERROR_MAP: Record<string, ErrorTranslations> = {
     ko: '이미 사용 중인 사용자 이름입니다. 다른 이름을 선택해 주세요.',
     ja: 'そのユーザー名はすでに使用されています。別の名前をお選びください。',
   },
+  '游客账号无法查看排行榜，请升级为正式账号或登录后查看': {
+    en: 'Guest accounts cannot view the leaderboard. Upgrade to a permanent account or sign in.',
+    ko: '게스트 계정은 랭킹을 볼 수 없습니다. 정식 계정으로 전환하거나 로그인해 주세요.',
+    ja: 'ゲストアカウントではランキングを閲覧できません。正式アカウントへ移行するかログインしてください。',
+  },
 };
 
 export function translateServerError(message: string, lang: Locale): string {

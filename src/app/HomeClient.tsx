@@ -1134,14 +1134,16 @@ export default function HomePage() {
                   </Button>
                 )}
 
-                <Link
-                  href="/stats"
-                  className="hidden md:inline-flex items-center justify-center h-9 px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
-                  title={t('View Stats & Global Leaderboard', '查看战绩明细与胜率排行榜', '전적 및 전체 승률 랭킹 보기', '戦績と全体勝率ランキングを見る')}
-                >
-                  <Trophy className="w-4 h-4 mr-1.5 text-brass" />
-                  <span>{t('Leaderboard', '战绩榜', '전적', '戦績')}</span>
-                </Link>
+                {!(currentUser.isGuest || currentUser.role === 'guest') && (
+                  <Link
+                    href="/stats"
+                    className="hidden md:inline-flex items-center justify-center h-9 px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
+                    title={t('View Stats & Global Leaderboard', '查看战绩明细与胜率排行榜', '전적 및 전체 승률 랭킹 보기', '戦績と全体勝率ランキングを見る')}
+                  >
+                    <Trophy className="w-4 h-4 mr-1.5 text-brass" />
+                    <span>{t('Leaderboard', '战绩榜', '전적', '戦績')}</span>
+                  </Link>
+                )}
 
                 <Button
                   onClick={handleLogout}
@@ -1323,15 +1325,17 @@ export default function HomePage() {
                   {t('Save', '转正', '전환', '登録')}
                 </Button>
               )}
-              <Button
-                onClick={() => router.push('/stats')}
-                variant="outline"
-                size="sm"
-                className="rounded-xl h-9 px-3 text-[13px] shrink-0"
-              >
-                <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
-                {t('Stats', '战绩', '전적', '戦績')}
-              </Button>
+              {!(currentUser.isGuest || currentUser.role === 'guest') && (
+                <Button
+                  onClick={() => router.push('/stats')}
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl h-9 px-3 text-[13px] shrink-0"
+                >
+                  <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
+                  {t('Stats', '战绩', '전적', '戦績')}
+                </Button>
+              )}
             </div>
           </div>
         )}

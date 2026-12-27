@@ -8,6 +8,12 @@ export async function GET(request: NextRequest) {
   try {
     const session = await getSessionUser(request);
     if (!session) return NextResponse.json({ error: '请先登录' }, { status: 401 });
+    if (session.role === 'guest') {
+      return NextResponse.json(
+        { error: '游客账号无法查看排行榜，请升级为正式账号或登录后查看', code: 'GUEST_FORBIDDEN' },
+        { status: 403 }
+      );
+    }
     const { searchParams } = new URL(request.url);
     const username = searchParams.get('username') || '';
     if (username && username !== session.username) return NextResponse.json({ error: '无权访问其他用户战绩' }, { status: 403 });

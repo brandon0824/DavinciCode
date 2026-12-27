@@ -49,6 +49,7 @@ export default function StatsPage() {
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'history'>('leaderboard');
   const [isLoading, setIsLoading] = useState(true);
   const [requiresAuth, setRequiresAuth] = useState(false);
+  const [requiresPermanentAccount, setRequiresPermanentAccount] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function StatsPage() {
     setIsLoading(true);
     setError('');
     setRequiresAuth(false);
+    setRequiresPermanentAccount(false);
     try {
       const response = await fetch(`/api/stats?username=${encodeURIComponent(uname)}`);
       if (response.ok) {
@@ -80,7 +82,13 @@ export default function StatsPage() {
         setHistory(data.history || []);
         setLeaderboard(data.leaderboard || []);
       } else if (response.status === 401) {
+        setHistory([]);
+        setLeaderboard([]);
         setRequiresAuth(true);
+      } else if (response.status === 403) {
+        setHistory([]);
+        setLeaderboard([]);
+        setRequiresPermanentAccount(true);
       } else {
         setError('获取战绩与排行榜失败');
       }
@@ -374,7 +382,7 @@ export default function StatsPage() {
         )}
 
         {/* Mobile Segmented Tab Switcher (Desktop shows both cards stacked cleanly) */}
-        {!requiresAuth && (
+        {!requiresAuth && !requiresPermanentAccount && (
         <div className="md:hidden grid grid-cols-2 bg-surface-subtle p-1 rounded-xl border border-border/70">
           <button
             type="button"
@@ -415,27 +423,41 @@ export default function StatsPage() {
               )}
             </p>
           </div>
-        ) : requiresAuth ? (
+        ) : requiresAuth || requiresPermanentAccount ? (
           <section className="salon-panel rounded-2xl p-6 sm:p-10 text-center space-y-5 max-w-2xl mx-auto">
             <div className="w-12 h-12 rounded-2xl bg-brass-soft border border-brass/30 text-brass flex items-center justify-center mx-auto">
               <Lock className="w-5 h-5" strokeWidth={2.2} />
             </div>
             <div className="space-y-2">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                {t(
-                  'Sign In to View Live Rankings',
-                  '登录后查看全服实时胜率榜',
-                  '로그인 후 실시간 랭킹 확인',
-                  'ログインしてリアルタイムランキングを表示'
-                )}
+                {requiresPermanentAccount
+                  ? t(
+                      'Upgrade Account to View Rankings',
+                      '升级为正式账号后查看排行榜',
+                      '정식 계정으로 전환 후 랭킹 확인',
+                      '正式アカウント移行後にランキングを表示'
+                    )
+                  : t(
+                      'Sign In to View Live Rankings',
+                      '登录后查看全服实时胜率榜',
+                      '로그인 후 실시간 랭킹 확인',
+                      'ログインしてリアルタイムランキングを表示'
+                    )}
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-                {t(
-                  'Live player win rates, the championship podium, and personal match history are available to signed-in players. Create a free account in seconds to start playing and climbing the ranks.',
-                  '全服真实玩家胜率排名、冠军领奖台与个人历史战绩面向登录玩家开放。免费注册账号后即可开局对战并自动记录战绩。',
-                  '실시간 승률 랭킹, 챔피언 포디움, 개인 대국 기록은 로그인한 플레이어에게 공개됩니다. 무료 계정을 만들고 바로 대국을 시작해 보세요.',
-                  'プレイヤー勝率ランキング、表彰台、個人対戦履歴はログイン会員向け機能です。無料アカウントを作成して今すぐ対戦を始めましょう。'
-                )}
+                {requiresPermanentAccount
+                  ? t(
+                      'Guest accounts cannot view the global leaderboard or ranked stats. Set a password in the lobby to upgrade your account and unlock full rankings.',
+                      '游客账号暂时无法查看全服排行榜。请返回大厅点击「转为正式账号」补设密码，即可保留战绩并解锁完整排行榜。',
+                      '게스트 계정은 전체 랭킹을 열람할 수 없습니다. 로비에서 비밀번호를 설정해 정식 계정으로 전환하면 전적을 유지한 채 랭킹을 이용할 수 있습니다.',
+                      'ゲストアカウントでは全体ランキングを閲覧できません。ロビーでパスワードを設定して正式アカウントへ移行すると、戦績を保持したままランキングを確認できます。'
+                    )
+                  : t(
+                      'Live player win rates, the championship podium, and personal match history are available to signed-in players. Create a free account in seconds to start playing and climbing the ranks.',
+                      '全服真实玩家胜率排名、冠军领奖台与个人历史战绩面向登录玩家开放。免费注册账号后即可开局对战并自动记录战绩。',
+                      '실시간 승률 랭킹, 챔피언 포디움, 개인 대국 기록은 로그인한 플레이어에게 공개됩니다. 무료 계정을 만들고 바로 대국을 시작해 보세요.',
+                      'プレイヤー勝率ランキング、表彰台、個人対戦履歴はログイン会員向け機能です。無料アカウントを作成して今すぐ対戦を始めましょう。'
+                    )}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -444,12 +466,19 @@ export default function StatsPage() {
                 className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm shadow-sm transition-colors"
               >
                 <span>
-                  {t(
-                    'Sign In / Register in Lobby',
-                    '前往大厅登录 / 注册',
-                    '로비에서 로그인 / 회원가입',
-                    'ロビーでログイン / 新規登録'
-                  )}
+                  {requiresPermanentAccount
+                    ? t(
+                        'Go to Lobby to Upgrade',
+                        '返回大厅升级正式账号',
+                        '로비에서 정식 계정 전환',
+                        'ロビーで正式登録へ移行'
+                      )
+                    : t(
+                        'Sign In / Register in Lobby',
+                        '前往大厅登录 / 注册',
+                        '로비에서 로그인 / 회원가입',
+                        'ロビーでログイン / 新規登録'
+                      )}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
