@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
+  Bot,
   Compass,
   Layers,
   Puzzle,
@@ -76,6 +77,12 @@ export default function KoHomeClient() {
             </Link>
             <nav aria-label="한국어 주요 탐색" className="hidden lg:flex items-center gap-1">
               <Link
+                href="/ko/solo"
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors"
+              >
+                AI 대전
+              </Link>
+              <Link
                 href="/ko/rules"
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
@@ -140,6 +147,13 @@ export default function KoHomeClient() {
               >
                 <span>지금 무료 온라인 플레이 (한국어 로비)</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/ko/solo"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-jade/45 bg-jade-soft/45 hover:bg-jade-soft text-foreground font-bold text-sm transition-colors"
+              >
+                <Bot className="w-4 h-4 text-jade" />
+                <span>혼자하기 AI 대전 (로그인 불필요)</span>
               </Link>
               <Link
                 href="/ko/rules"

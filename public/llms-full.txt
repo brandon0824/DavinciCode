@@ -97,7 +97,8 @@
 
 | English (`en` / `x-default`) | Chinese (`zh-Hans`) | Korean (`ko`) | Japanese (`ja`) | Purpose |
 | --- | --- | --- | --- | --- |
-| `https://davinci.brandonng.cc/` | `https://davinci.brandonng.cc/zh` | `https://davinci.brandonng.cc/ko` | `https://davinci.brandonng.cc/ja` | Home Lobby (EN) & Localized Overview Hubs |
+| `https://davinci.brandonng.cc/` | `https://davinci.brandonng.cc/zh` | `https://davinci.brandonng.cc/ko` | `https://davinci.brandonng.cc/ja` | Home Lobby (EN, Guest Play & Invite Links) & Localized Overview Hubs |
+| `https://davinci.brandonng.cc/solo` | `https://davinci.brandonng.cc/zh/solo` | `https://davinci.brandonng.cc/ko/solo` | `https://davinci.brandonng.cc/ja/solo` | Instant No-Sign-In Single Player vs 1–3 Fair Deduction AI Bots (Easy / Normal / Hard) |
 | `https://davinci.brandonng.cc/rules` | `https://davinci.brandonng.cc/zh/rules` | `https://davinci.brandonng.cc/ko/rules` | `https://davinci.brandonng.cc/ja/rules` | Complete 26-tile rules, 2P/3P/4P table, 5-step HowTo & FAQ |
 | `https://davinci.brandonng.cc/strategy` | `https://davinci.brandonng.cc/zh/strategy` | `https://davinci.brandonng.cc/ko/strategy` | `https://davinci.brandonng.cc/ja/strategy` | Exact hypergeometric odds (`28.9%` / `22.2%` / `52.9%` / `72.0%`), 5 tactics & glossary |
 | `https://davinci.brandonng.cc/coda-vs-algo` | `https://davinci.brandonng.cc/zh/coda-vs-algo` | `https://davinci.brandonng.cc/ko/coda-vs-algo` | `https://davinci.brandonng.cc/ja/coda-vs-algo` | Edition comparison: Da Vinci Code vs Coda vs Algo (24 vs 26 tiles) |

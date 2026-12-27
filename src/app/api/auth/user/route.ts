@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
       user: {
         id: user.id,
         username: user.username,
+        role: user.role,
+        isGuest: user.role === 'guest',
         totalGames: user.totalGames,
         totalWins: user.totalWins,
         totalLosses: user.totalLosses,

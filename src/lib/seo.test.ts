@@ -16,6 +16,7 @@ import {
   buildRobotsConfig,
   buildRulesJsonLd,
   buildSitemapEntries,
+  buildSoloJsonLd,
   buildStatsJsonLd,
   buildStrategyJsonLd,
   buildZhHomeJsonLd,
@@ -321,6 +322,15 @@ describe('SEO / GEO / AEO helpers', () => {
       expect((puzzles[1] as { speakable?: { '@type': string } }).speakable?.['@type']).toBe(
         'SpeakableSpecification'
       );
+
+      const solo = buildSoloJsonLd(locale);
+      expect(solo.map((item) => item['@type'])).toEqual([
+        'BreadcrumbList',
+        ['VideoGame', 'WebApplication'],
+        'FAQPage',
+      ]);
+      expect((solo[1] as { inLanguage: string; playMode: string }).inLanguage).toBe(expectedLang);
+      expect((solo[1] as { playMode: string }).playMode).toBe('SinglePlayer');
     }
   });
 
@@ -346,12 +356,16 @@ describe('SEO / GEO / AEO helpers', () => {
     });
   });
 
-  it('emits 20-URL 4-language sitemap without auth-gated /stats and welcomes Naver/JP crawlers in robots.txt', () => {
+  it('emits 24-URL 4-language sitemap without auth-gated /stats and welcomes Naver/JP crawlers in robots.txt', () => {
     const entries = buildSitemapEntries('https://davinci.brandonng.cc');
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toHaveLength(20);
+    expect(urls).toHaveLength(24);
     expect(urls).toContain('https://davinci.brandonng.cc/');
+    expect(urls).toContain('https://davinci.brandonng.cc/solo');
+    expect(urls).toContain('https://davinci.brandonng.cc/zh/solo');
+    expect(urls).toContain('https://davinci.brandonng.cc/ko/solo');
+    expect(urls).toContain('https://davinci.brandonng.cc/ja/solo');
     expect(urls).toContain('https://davinci.brandonng.cc/zh');
     expect(urls).toContain('https://davinci.brandonng.cc/ko');
     expect(urls).toContain('https://davinci.brandonng.cc/ja');
@@ -405,7 +419,7 @@ describe('SEO / GEO / AEO helpers', () => {
     expect((pTable34P * 100).toFixed(1)).toBe('72.0');
   });
 
-  it('keeps IndexNow verification key file and all 20 fallback URLs aligned with sitemap', () => {
+  it('keeps IndexNow verification key file and all 24 fallback URLs aligned with sitemap', () => {
     const key = 'd70994021eee99d218cdb3c1f96de035';
     const rootDir = path.resolve(__dirname, '../..');
     const keyFile = path.join(rootDir, 'public', `${key}.txt`);

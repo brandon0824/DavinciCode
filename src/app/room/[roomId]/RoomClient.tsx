@@ -34,13 +34,18 @@ import {
   ChevronRight,
   MoreHorizontal,
   Globe,
+  Share2,
+  Bot,
+  LogIn,
 } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { GameData, Card as GameCard, getCardDisplayValue } from '@/lib/gameLogic';
 import { useTheme } from '@/lib/useTheme';
 import {
+  getLocalizedGuidePath,
   LOCALE_LABELS,
   SUPPORTED_LOCALES,
   pickLocale,
@@ -115,27 +120,53 @@ interface ChatMessage {
   timestamp: string;
 }
 
+interface RoomInvitePreview {
+  id: string;
+  name: string;
+  hostUsername?: string;
+  status: Room['status'];
+  playerCount: number;
+  maxPlayers: number;
+  isPasswordProtected: boolean;
+}
+
 export default function RoomPage({ params }: { params: { roomId: string } }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  let playerName = searchParams.get('name');
-  if (!playerName && typeof window !== 'undefined') {
-    try {
-      const savedUserStr = sessionStorage.getItem('davinci_user');
-      if (savedUserStr) {
-        const parsed = JSON.parse(savedUserStr);
-        if (parsed?.username) {
-          playerName = parsed.username;
+  const urlPlayerName = searchParams.get('name');
+  const [playerName, setPlayerName] = useState<string | null>(() => {
+    if (urlPlayerName) return urlPlayerName;
+    if (typeof window !== 'undefined') {
+      try {
+        const savedUserStr = sessionStorage.getItem('davinci_user');
+        if (savedUserStr) {
+          const parsed = JSON.parse(savedUserStr);
+          if (parsed?.username) return parsed.username;
         }
+      } catch {
+        // ignore
       }
-    } catch (e) {
-      // ignore
     }
-  }
+    return null;
+  });
+  const [authChecked, setAuthChecked] = useState(false);
+  const [invitePreview, setInvitePreview] = useState<RoomInvitePreview | null>(null);
+  const [inviteNotFound, setInviteNotFound] = useState(false);
+  const [inviteJoinMode, setInviteJoinMode] = useState<'guest' | 'login'>('guest');
+  const [inviteGuestNickname, setInviteGuestNickname] = useState('');
+  const [inviteLoginUsername, setInviteLoginUsername] = useState('');
+  const [inviteLoginPassword, setInviteLoginPassword] = useState('');
+  const [inviteRoomPassword, setInviteRoomPassword] = useState('');
+  const [inviteError, setInviteError] = useState('');
+  const [isJoiningInvite, setIsJoiningInvite] = useState(false);
+  const [copiedInviteLink, setCopiedInviteLink] = useState(false);
+  const [hasLoadedSnapshot, setHasLoadedSnapshot] = useState(false);
+
   const { roomId } = params;
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = <T,>(en: T, zh: T, ko: T, ja: T): T => pickLocale(lang, { en, zh, ko, ja });
+  const soloHref = getLocalizedGuidePath('/solo', lang);
   const shouldReduceMotion = useReducedMotion();
   const lobbyTips = pickLocale(lang, {
     en: LOBBY_TIPS_EN,
@@ -622,11 +653,68 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     });
   }, [gameState?.chat?.length, gameState?.logs?.length, mobileChatOpen, feedFilter]);
 
+  // Verify live session cookie (supports opening invite links in a brand-new tab)
+  useEffect(() => {
+    let cancelled = false;
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/user', { cache: 'no-store' });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user?.username) {
+            setPlayerName(data.user.username);
+            try {
+              sessionStorage.setItem('davinci_user', JSON.stringify(data.user));
+            } catch {
+              // ignore
+            }
+          }
+        } else if (res.status === 401) {
+          setPlayerName(null);
+          try {
+            sessionStorage.removeItem('davinci_user');
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        // fallback to existing state
+      } finally {
+        if (!cancelled) setAuthChecked(true);
+      }
+    };
+    void checkSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [roomId]);
+
+  // Fetch public safe room preview whenever visitor is not logged in (or not yet seated)
+  const loadInvitePreview = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/rooms/${roomId}/invite`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setInvitePreview(data.room || null);
+        setInviteNotFound(false);
+      } else if (res.status === 404) {
+        setInvitePreview(null);
+        setInviteNotFound(true);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoading(false);
+    }
+  }, [roomId]);
+
   // SSE Live Connection
   useEffect(() => {
+    if (!authChecked) return;
+
     if (!playerName) {
-      setError('用户名不能为空');
-      setIsLoading(false);
+      void loadInvitePreview();
       return;
     }
 
@@ -649,6 +737,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         setPlayers(data.players || []);
         setCurrentPlayer((data.players || []).find((p: Player) => p.username === playerName) || null);
         setGameState(data.gameState || null);
+        setHasLoadedSnapshot(true);
         if (data.user) {
           setUserStats({
             totalGames: data.user.totalGames || 0,
@@ -683,7 +772,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [roomId, playerName]);
+  }, [roomId, playerName, authChecked, loadInvitePreview]);
 
   // Keep presence alive
   useEffect(() => {
@@ -738,12 +827,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   const fetchSnapshot = async () => {
     try {
       const response = await fetch(`/api/rooms/${roomId}/snapshot`);
+      if (response.status === 401) {
+        setPlayerName(null);
+        await loadInvitePreview();
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
       setRoom(data.room);
       setPlayers(data.players || []);
       setCurrentPlayer((data.players || []).find((p: Player) => p.username === playerName) || null);
       setGameState(data.gameState || null);
+      setHasLoadedSnapshot(true);
       if (data.user) {
         setUserStats({
           totalGames: data.user.totalGames || 0,
@@ -798,6 +893,186 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
       setTimeout(() => setCopiedRoomId(false), 1800);
     } catch {
       // ignore if clipboard blocked
+    }
+  };
+
+  const handleShareInviteLink = async () => {
+    if (typeof window === 'undefined') return;
+    const inviteUrl = `${window.location.origin}/room/${roomId}`;
+    const shareTitle = t(
+      `Join my Da Vinci Code table (#${roomId})`,
+      `来和我玩《达芬奇密码》吧（房间 #${roomId}）`,
+      `다빈치코드 온라인 방(#${roomId})에 초대합니다!`,
+      `アルゴ（ダ・ヴィンチ・コード）ルーム #${roomId} に招待します！`
+    );
+
+    const isTouchMobile =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
+    if (
+      isTouchMobile &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function'
+    ) {
+      try {
+        // Pass only title + url (no text) so OS Share Sheet "Copy" always copies a pure valid URL.
+        await navigator.share({ title: shareTitle, url: inviteUrl });
+        trackEvent('invite_link_share', { method: 'native_share' });
+        playTileTap();
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      trackEvent('invite_link_share', { method: 'copy' });
+      playTileTap();
+      setCopiedInviteLink(true);
+      setTimeout(() => setCopiedInviteLink(false), 2400);
+    } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = inviteUrl;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        trackEvent('invite_link_share', { method: 'copy' });
+        playTileTap();
+        setCopiedInviteLink(true);
+        setTimeout(() => setCopiedInviteLink(false), 2400);
+      } catch {
+        // ignore if clipboard blocked
+      }
+    }
+  };
+
+  const handleJoinFromInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInviteError('');
+    const effectiveRoom = room || invitePreview;
+    if (!effectiveRoom) return;
+    if (effectiveRoom.isPasswordProtected && !inviteRoomPassword.trim()) {
+      setInviteError(
+        t(
+          'Please enter the room password.',
+          '请输入房间密码',
+          '방 비밀번호를 입력해 주세요.',
+          'ルームパスワードを入力してください。'
+        )
+      );
+      return;
+    }
+
+    setIsJoiningInvite(true);
+    try {
+      let activeUsername = playerName;
+      let joinedAsGuest = false;
+
+      if (!activeUsername) {
+        if (inviteJoinMode === 'guest') {
+          const guestRes = await fetch('/api/auth/guest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nickname: inviteGuestNickname.trim() || undefined }),
+          });
+          const guestData = await guestRes.json();
+          if (!guestRes.ok || !guestData.user?.username) {
+            setInviteError(
+              translateServerError(guestData.error || '创建游客账号失败，请稍后重试', lang)
+            );
+            return;
+          }
+          activeUsername = guestData.user.username;
+          joinedAsGuest = true;
+          try {
+            sessionStorage.setItem('davinci_user', JSON.stringify(guestData.user));
+          } catch {
+            // ignore
+          }
+          trackEvent('guest_login', { source: 'invite' });
+        } else {
+          if (!inviteLoginUsername.trim() || !inviteLoginPassword.trim()) {
+            setInviteError(
+              t(
+                'Username and password are required.',
+                '用户名和密码不能为空',
+                '아이디와 비밀번호를 입력해 주세요.',
+                'ユーザー名とパスワードを入力してください。'
+              )
+            );
+            return;
+          }
+          const loginRes = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: inviteLoginUsername.trim(),
+              password: inviteLoginPassword.trim(),
+            }),
+          });
+          const loginData = await loginRes.json();
+          if (!loginRes.ok || !loginData.user?.username) {
+            setInviteError(translateServerError(loginData.error || '用户名或密码错误', lang));
+            return;
+          }
+          activeUsername = loginData.user.username;
+          try {
+            sessionStorage.setItem('davinci_user', JSON.stringify(loginData.user));
+          } catch {
+            // ignore
+          }
+        }
+      }
+
+      const joinRes = await fetch(`/api/rooms/${roomId}/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: activeUsername,
+          password: inviteRoomPassword.trim() || undefined,
+        }),
+      });
+      const joinData = await joinRes.json();
+      if (!joinRes.ok) {
+        setInviteError(translateServerError(joinData.error || '加入房间失败', lang));
+        if (activeUsername) setPlayerName(activeUsername);
+        return;
+      }
+
+      trackEvent('invite_link_join', {
+        asGuest: joinedAsGuest,
+        isPrivate: Boolean(effectiveRoom.isPasswordProtected),
+      });
+      trackEvent('room_join', {
+        source: 'invite',
+        isPrivate: Boolean(effectiveRoom.isPasswordProtected),
+      });
+      playTileTap();
+      setPlayerName(activeUsername);
+      setRoom(joinData.room || room);
+      setPlayers(joinData.players || []);
+      setCurrentPlayer(
+        (joinData.players || []).find((p: Player) => p.username === activeUsername) || null
+      );
+      setHasLoadedSnapshot(true);
+      setIsLoading(false);
+    } catch {
+      setInviteError(
+        t(
+          'Network error. Please try again.',
+          '网络通信失败',
+          '네트워크 오류가 발생했습니다. 다시 시도해 주세요.',
+          '通信エラーが発生しました。再試行してください。'
+        )
+      );
+    } finally {
+      setIsJoiningInvite(false);
     }
   };
 
@@ -1140,6 +1415,286 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
             </div>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  // --- INVITE DIRECT JOIN GATE (Unauthenticated visitor OR signed-in user not yet seated in this room) ---
+  const isAlreadySeated = Boolean(
+    playerName && (currentPlayer || players.some((p) => p.username === playerName))
+  );
+  const shouldShowInviteGate =
+    authChecked && (!playerName || (hasLoadedSnapshot && !isAlreadySeated));
+
+  if (shouldShowInviteGate) {
+    const preview: RoomInvitePreview | null = room
+      ? {
+          id: room.id,
+          name: room.name,
+          hostUsername: players.find((p) => p.isHost)?.username,
+          status: room.status,
+          playerCount: players.length,
+          maxPlayers: room.maxPlayers,
+          isPasswordProtected: Boolean(room.isPasswordProtected),
+        }
+      : invitePreview;
+
+    const canJoinSeat = Boolean(
+      preview && preview.status === 'waiting' && preview.playerCount < preview.maxPlayers
+    );
+
+    return (
+      <div className="min-h-screen salon-canvas text-foreground flex flex-col">
+        <header className="border-b border-border/75 bg-surface/85 backdrop-blur-md">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <Link href="/" className="flex items-center gap-2 min-w-0">
+              <BrandMark className="w-8 h-8 shrink-0" />
+              <span className="font-display text-base sm:text-lg font-bold tracking-tight truncate">
+                {t('Da Vinci Code', '达芬奇密码', '다빈치 코드', 'アルゴ')}
+              </span>
+            </Link>
+            <div className="flex items-center gap-1.5">
+              <LanguageToggleButton compact />
+              <Button
+                onClick={toggleTheme}
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 rounded-xl"
+                aria-label={t('Toggle theme', '切换主题', '테마 전환', 'テーマ切替')}
+              >
+                {theme === 'light' ? (
+                  <Moon className="w-4 h-4 text-muted-foreground" />
+                ) : (
+                  <Sun className="w-4 h-4 text-brass" />
+                )}
+              </Button>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <Card className="max-w-md w-full salon-panel rounded-2xl overflow-hidden">
+            {inviteNotFound || !preview ? (
+              <CardContent className="p-6 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-destructive/10 text-destructive mx-auto flex items-center justify-center">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <h1 className="font-display text-xl font-bold text-foreground">
+                    {t('Room Not Found', '房间不存在或已关闭', '방을 찾을 수 없습니다', 'ルームが見つかりません')}
+                  </h1>
+                  <p className="text-sm text-muted-foreground break-all">
+                    {t(
+                      `Room #${roomId} may have expired or been closed by the host.`,
+                      `房间 #${roomId} 可能已结束或被房主关闭。`,
+                      `#${roomId} 방이 종료되었거나 만료되었습니다.`,
+                      `ルーム #${roomId} は終了または期限切れの可能性があります。`
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                  <Link
+                    href={soloHref}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm transition-colors"
+                  >
+                    <Bot className="w-4 h-4" />
+                    <span>{t('Play vs AI', '单人 AI 陪练', 'AI 대전하기', 'AIと対戦')}</span>
+                  </Link>
+                  <Button
+                    onClick={() => router.push('/')}
+                    variant="outline"
+                    className="flex-1 h-11 rounded-xl font-semibold"
+                  >
+                    {t('Back to Lobby', '返回大厅', '로비로 이동', 'ロビーへ')}
+                  </Button>
+                </div>
+              </CardContent>
+            ) : (
+              <>
+                <CardHeader className="p-5 sm:p-6 pb-4 border-b border-border/60 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-jade-soft text-jade text-xs font-bold">
+                      <Users className="w-3.5 h-3.5" />
+                      {t('Room Invite', '好友牌桌邀请', '방 초대', 'ルーム招待')}
+                    </span>
+                    <span className="font-display text-xs font-bold text-muted-foreground tabular-nums">
+                      #{preview.id} · {preview.playerCount}/{preview.maxPlayers}
+                    </span>
+                  </div>
+                  <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground truncate">
+                    {preview.name}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {preview.hostUsername && (
+                      <span>
+                        {t('Host:', '房主：', '방장:', 'ホスト：')}{' '}
+                        <strong className="text-foreground">{preview.hostUsername}</strong>
+                      </span>
+                    )}
+                    {preview.isPasswordProtected && (
+                      <span className="inline-flex items-center gap-1 text-brass font-semibold">
+                        <Lock className="w-3 h-3" />
+                        {t('Password protected', '加密房间', '비밀번호 방', 'パスワード付き')}
+                      </span>
+                    )}
+                  </div>
+                </CardHeader>
+
+                <CardContent className="p-5 sm:p-6 space-y-4">
+                  {!canJoinSeat ? (
+                    <div className="space-y-4 text-center py-2">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {preview.status !== 'waiting'
+                          ? t(
+                              'This match has already started or finished, so new players cannot join.',
+                              '该房间已开局或已结束，新玩家暂无法加入。',
+                              '이미 시작되었거나 종료된 대국이어서 새로 입장할 수 없습니다.',
+                              'この対局はすでに開始または終了しているため新規参加できません。'
+                            )
+                          : t(
+                              'All seats at this table are currently full.',
+                              '当前房间已满员。',
+                              '이 방은 정원이 모두 찼습니다.',
+                              'このルームは満席です。'
+                            )}
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-2.5">
+                        <Link
+                          href={soloHref}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-sm transition-colors"
+                        >
+                          <Bot className="w-4 h-4" />
+                          <span>{t('Play vs AI', '单人 AI 陪练', 'AI 대전하기', 'AIと対戦')}</span>
+                        </Link>
+                        <Button
+                          onClick={() => router.push('/')}
+                          variant="outline"
+                          className="flex-1 h-11 rounded-xl font-semibold"
+                        >
+                          {t('Back to Lobby', '返回大厅', '로비로 이동', 'ロビーへ')}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleJoinFromInvite} className="space-y-3.5">
+                      {!playerName ? (
+                        <>
+                          <div className="grid grid-cols-2 bg-surface-subtle p-1 rounded-xl border border-border/75">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInviteJoinMode('guest');
+                                setInviteError('');
+                              }}
+                              className={`py-2 text-xs sm:text-[13px] font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                                inviteJoinMode === 'guest'
+                                  ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/75'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              <Users className="w-3.5 h-3.5 text-jade" />
+                              <span>{t('Quick Guest', '一键游客入座', '게스트 바로 입장', 'ゲスト参加')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInviteJoinMode('login');
+                                setInviteError('');
+                              }}
+                              className={`py-2 text-xs sm:text-[13px] font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                                inviteJoinMode === 'login'
+                                  ? 'bg-surface text-foreground shadow-sm ring-1 ring-border/75'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              <LogIn className="w-3.5 h-3.5" />
+                              <span>{t('Sign In', '账号登录', '로그인', 'ログイン')}</span>
+                            </button>
+                          </div>
+
+                          {inviteJoinMode === 'guest' ? (
+                            <div>
+                              <label className="block text-xs font-semibold text-foreground/80 mb-1">
+                                {t(
+                                  'Nickname (optional)',
+                                  '游客昵称（选填，留空自动生成）',
+                                  '닉네임 (선택 · 비우면 자동 생성)',
+                                  'ニックネーム（任意・空欄なら自動生成）'
+                                )}
+                              </label>
+                              <Input
+                                type="text"
+                                placeholder={t('e.g. Alex', '例如：推理新人', '예: 코드마스터', '例：アルゴ太郎')}
+                                value={inviteGuestNickname}
+                                onChange={(e) => setInviteGuestNickname(e.target.value)}
+                                maxLength={20}
+                              />
+                            </div>
+                          ) : (
+                            <div className="space-y-2.5">
+                              <Input
+                                type="text"
+                                placeholder={t('Username', '用户名', '아이디', 'ユーザー名')}
+                                value={inviteLoginUsername}
+                                onChange={(e) => setInviteLoginUsername(e.target.value)}
+                                autoComplete="username"
+                              />
+                              <Input
+                                type="password"
+                                placeholder={t('Password', '密码', '비밀번호', 'パスワード')}
+                                value={inviteLoginPassword}
+                                onChange={(e) => setInviteLoginPassword(e.target.value)}
+                                autoComplete="current-password"
+                              />
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="px-3.5 py-2.5 rounded-xl bg-surface-subtle border border-border/75 text-sm">
+                          {t('Joining as', '当前登录账号：', '입장 계정:', '参加アカウント：')}{' '}
+                          <strong className="text-foreground">{playerName}</strong>
+                        </div>
+                      )}
+
+                      {preview.isPasswordProtected && (
+                        <div>
+                          <label className="block text-xs font-semibold text-brass mb-1">
+                            {t('Room Password', '房间密码', '방 비밀번호', 'ルームパスワード')}
+                          </label>
+                          <Input
+                            type="password"
+                            placeholder={t('Enter host password', '输入房主设置的密码', '방장 비밀번호 입력', 'パスワードを入力')}
+                            value={inviteRoomPassword}
+                            onChange={(e) => setInviteRoomPassword(e.target.value)}
+                          />
+                        </div>
+                      )}
+
+                      {inviteError && (
+                        <p role="alert" className="text-xs font-semibold text-destructive">
+                          {inviteError}
+                        </p>
+                      )}
+
+                      <Button
+                        type="submit"
+                        disabled={isJoiningInvite}
+                        className="w-full h-11 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl text-sm"
+                      >
+                        {isJoiningInvite
+                          ? t('Taking a seat...', '正在入座...', '착석 중...', '着席中...')
+                          : !playerName && inviteJoinMode === 'guest'
+                            ? t('Take a Seat as Guest', '免注册直接入座', '게스트로 바로 착석', 'ゲストですぐ着席')
+                            : t('Join Table', '确认入座', '방 입장하기', 'テーブルに参加')}
+                      </Button>
+                    </form>
+                  )}
+                </CardContent>
+              </>
+            )}
+          </Card>
+        </main>
+        <Footer compact />
       </div>
     );
   }
@@ -2938,13 +3493,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   <div className="font-bold text-foreground border-b border-border/60 pb-2">
                     {t('All Final Hands Revealed', '全员底牌揭晓', '전체 최종 패 공개', '全員の手札を公開')}
                   </div>
-                  <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
+                  <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1 pb-1 scrollbar-thin">
                     {Object.entries(gameState.hands).map(([uname, hand]) => {
                       const isWinnerPlayer = uname === gameState.winner;
                       return (
                         <div
                           key={uname}
-                          className="space-y-1.5 pb-2 border-b border-border/50 last:border-0 last:pb-0"
+                          className="space-y-1.5 pb-3 border-b border-border/50 last:border-0 last:pb-2"
                         >
                           <div className="font-bold text-foreground flex items-center justify-between">
                             <span>{uname}</span>
@@ -2954,13 +3509,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="flex flex-wrap gap-2 pt-0.5 pb-1.5">
                             {hand.map((card, idx) => (
                               <GameTile
                                 key={card.id || idx}
                                 color={card.color}
                                 value={card.value}
-                                isOwn
+                                revealed
                                 size="xs"
                                 animateReveal
                                 revealDelay={idx * 0.07}
@@ -3195,27 +3750,42 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   )}
                 </p>
               </div>
-              <Button
-                type="button"
-                onClick={handleCopyRoomId}
-                className={`h-10 px-3.5 rounded-xl text-[13px] font-bold shrink-0 whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-95 ${
-                  copiedRoomId
-                    ? 'bg-jade text-jade-foreground'
-                    : 'bg-surface hover:bg-accent text-foreground border border-border'
-                }`}
-              >
-                {copiedRoomId ? (
-                  <>
-                    <Check className="w-4 h-4 mr-1" />
-                    {t('Copied', '已复制', '복사됨', 'コピー済')}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 mr-1" />
-                    {t('Copy Code', '复制房号', '코드 복사', '番号コピー')}
-                  </>
-                )}
-              </Button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  onClick={handleShareInviteLink}
+                  className={`h-10 px-3 rounded-xl text-[12.5px] font-bold shrink-0 whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-95 ${
+                    copiedInviteLink
+                      ? 'bg-jade text-jade-foreground'
+                      : 'bg-jade hover:bg-jade/90 text-jade-foreground'
+                  }`}
+                >
+                  {copiedInviteLink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 mr-1" />
+                      {t('Link Copied', '链接已复制', '링크 복사됨', 'コピー済')}
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5 mr-1" />
+                      {t('Invite', '邀请好友', '초대 링크', '招待')}
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleCopyRoomId}
+                  className={`h-10 w-10 p-0 rounded-xl shrink-0 transition-[background-color,color,transform] duration-150 active:scale-95 ${
+                    copiedRoomId
+                      ? 'bg-jade text-jade-foreground'
+                      : 'bg-surface hover:bg-accent text-foreground border border-border'
+                  }`}
+                  title={t('Copy room code', '复制房号', '방 코드 복사', '番号コピー')}
+                  aria-label={t('Copy room code', '复制房号', '방 코드 복사', '番号コピー')}
+                >
+                  {copiedRoomId ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                </Button>
+              </div>
             </div>
 
             <div className="hidden sm:flex flex-row items-end justify-between gap-3">
@@ -3227,46 +3797,66 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   {pickLocale(lang, {
                     en: (
                       <>
-                        Share room code <strong className="font-display text-foreground">#{roomId}</strong> — host can start once 2+ players join ({players.length}/{room?.maxPlayers || 4})
+                        Share the invite link or room code <strong className="font-display text-foreground">#{roomId}</strong> — friends can join in 1 click without signing up ({players.length}/{room?.maxPlayers || 4})
                       </>
                     ),
                     zh: (
                       <>
-                        分享房间号 <strong className="font-display text-foreground">#{roomId}</strong>，满 2 人后房主即可开赛（当前 {players.length}/{room?.maxPlayers || 4} 人）
+                        分享邀请链接或房间号 <strong className="font-display text-foreground">#{roomId}</strong>，好友点开即可免注册一键入座（当前 {players.length}/{room?.maxPlayers || 4} 人）
                       </>
                     ),
                     ko: (
                       <>
-                        방 코드 <strong className="font-display text-foreground">#{roomId}</strong>를 공유하세요 — 2명 이상 모이면 방장이 시작할 수 있습니다 ({players.length}/{room?.maxPlayers || 4}명)
+                        초대 링크 또는 방 코드 <strong className="font-display text-foreground">#{roomId}</strong>를 공유하세요 — 친구가 가입 없이 바로 입장할 수 있습니다 ({players.length}/{room?.maxPlayers || 4}명)
                       </>
                     ),
                     ja: (
                       <>
-                        ルーム番号 <strong className="font-display text-foreground">#{roomId}</strong> を共有してください — 2人以上でホストが対局開始できます（現在 {players.length}/{room?.maxPlayers || 4}人）
+                        招待リンクまたは番号 <strong className="font-display text-foreground">#{roomId}</strong> を共有 — 友達は登録なしですぐ着席できます（現在 {players.length}/{room?.maxPlayers || 4}人）
                       </>
                     ),
                   })}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCopyRoomId}
-                className="h-9 px-3.5 rounded-xl text-[13px] shrink-0"
-              >
-                {copiedRoomId ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 mr-1.5 text-jade" />
-                    {t('Code Copied', '已复制房间号', '코드 복사됨', '番号をコピー済')}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 mr-1.5" />
-                    {t('Copy Code', '复制房间号', '방 코드 복사', '番号をコピー')}
-                  </>
-                )}
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleShareInviteLink}
+                  className="h-9 px-3.5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground text-[13px] font-bold shrink-0"
+                >
+                  {copiedInviteLink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 mr-1.5" />
+                      {t('Invite Link Copied', '已复制邀请链接', '초대 링크 복사됨', '招待リンクをコピー済')}
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5 mr-1.5" />
+                      {t('Share Invite Link', '复制邀请链接', '초대 링크 공유', '招待リンクを共有')}
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyRoomId}
+                  className="h-9 px-3.5 rounded-xl text-[13px] shrink-0"
+                >
+                  {copiedRoomId ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 mr-1.5 text-jade" />
+                      {t('Code Copied', '已复制房间号', '코드 복사됨', '番号をコピー済')}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 mr-1.5" />
+                      {t('Copy Code', '复制房间号', '방 코드 복사', '番号をコピー')}
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
             <h2 className="sm:hidden font-display text-lg font-bold text-foreground tracking-tight -mb-1.5">

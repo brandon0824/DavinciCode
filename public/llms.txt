@@ -4,7 +4,8 @@
 
 ## English Public Pages
 
-- [Play Online / Home Lobby](https://davinci.brandonng.cc/): Register or sign in, create public or password-protected rooms, join live waiting tables, and test the interactive 3D tile rack showcase.
+- [Play Online / Home Lobby](https://davinci.brandonng.cc/): Register, sign in, or enter in 1 click as a Guest to create/join live 2–4 player rooms with shareable invite links.
+- [Single Player vs AI Bot](https://davinci.brandonng.cc/solo): Instant no-sign-in solo practice against 1–3 fair deduction AI bots (Easy, Normal, Hard) using the exact 26-tile rules.
 - [Complete Rules & FAQ](https://davinci.brandonng.cc/rules): Official 2–4 player Da Vinci Code (Coda / Algo) rules, 26-tile breakdown, 2P/3P/4P setup table, Black-left-of-White tie ordering diagram, wildcard (-) rules, 5-step turn flow, edge-case rulings, and FAQ.
 - [Strategy Guide & Exact Tile Odds](https://davinci.brandonng.cc/strategy): Exact hypergeometric opening wildcard probabilities (28.9% per player for 2–3P, 22.2% for 4P; 52.9% table-wide in 2P, 72.0% in 3–4P), guess-vs-pass expected value, 5 core tactics, and deduction terminology glossary.
 - [Da Vinci Code vs Coda vs Algo](https://davinci.brandonng.cc/coda-vs-algo): Side-by-side comparison of regional editions, 24-tile classic vs 26-tile dual wildcard decks, tiebreaker conventions, and online fair-play advantages.
@@ -13,6 +14,7 @@
 ## Chinese Public Pages (中文公开页面)
 
 - [中文首页（《达芬奇密码》在线桌游）](https://davinci.brandonng.cc/zh): 《达芬奇密码》免费网页版核心特色、3D 牌架试翻演示、中文 FAQ 与直达中文大厅入口。
+- [单人 AI 陪练（免登录单机模式）](https://davinci.brandonng.cc/zh/solo): 无需注册，3 秒开启 1v1/1v2/1v3 公平不作弊 AI 机器人对局，三档难度任选。
 - [完整中文规则与常见问题](https://davinci.brandonng.cc/zh/rules): 26 张牌构成、2/3/4 人发牌对比、同号黑左白右图解、5 步对局流程与边界判例。
 - [进阶策略与精确概率表](https://davinci.brandonng.cc/zh/strategy): 超几何分布精确起手百搭概率（28.9% / 22.2% / 72.0%）、5 大制胜心法与推理术语表。
 - [达芬奇密码 vs Coda vs Algo 版本对比](https://davinci.brandonng.cc/zh/coda-vs-algo): 各发行版本渊源、24 张与 26 张双百搭规则区别及在线版私密整牌优势。
@@ -21,6 +23,7 @@
 ## Korean Public Pages (한국어 공개 페이지 · 다빈치코드 온라인)
 
 - [다빈치코드 온라인 한국어 홈](https://davinci.brandonng.cc/ko): 앱 설치 없이 PC·모바일에서 즐기는 무료 2~4인 실시간 다빈치코드(다빈치 코드) 보드게임, 3D 타일 체험, 한국어 FAQ 및 로비 바로가기.
+- [다빈치코드 혼자하기 (AI 봇 대전)](https://davinci.brandonng.cc/ko/solo): 로그인 없이 바로 즐기는 1v1~1v3 공정 추리 AI 대전(초급·중급·고급).
 - [다빈치 코드 공식 규칙 & FAQ](https://davinci.brandonng.cc/ko/rules): 26타일 구성, 2·3·4인 초기 패 비교, 동수 흑좌·백우 정렬 도해, 5단계 턴 흐름과 예외 규정.
 - [다빈치 코드 필승 전략 & 초기 확률표](https://davinci.brandonng.cc/ko/strategy): 초기 조커 확률(28.9% / 22.2% / 72.0%), 흑백 드로우 선택, 연속 추리 vs 패스 기대값과 추리 용어 사전.
 - [다빈치 코드 vs 코다(Coda) vs 알고(Algo) 비교](https://davinci.brandonng.cc/ko/coda-vs-algo): 에디션 계보, 24타일 vs 26타일 조커 규칙 차이 및 온라인 비공개 초기 배치 장점.
@@ -29,6 +32,7 @@
 ## Japanese Public Pages (日本語公開ページ · アルゴ / ダ・ヴィンチ・コード)
 
 - [アルゴ（ダ・ヴィンチ・コード）日本語トップ](https://davinci.brandonng.cc/ja): 日本発の名作推理ゲーム「アルゴ（Algo）」無料2〜4人オンライン対戦、3Dカード体験、日本語FAQと対戦ロビー入口。
+- [アルゴ一人プレイ（無料AI・CPU対戦）](https://davinci.brandonng.cc/ja/solo): 登録不要ですぐ遊べる1対1〜1対3・初級/中級/上級の公平なAI推理対戦。
 - [アルゴ公式ルール＆ジョーカー26枚図解](https://davinci.brandonng.cc/ja/rules): 全26枚構成、2〜4人初期手札、同数字の黒左・白右ルール、5ステップ手番とFAQ。
 - [アルゴ必勝戦略・厳密確率表と用語集](https://davinci.brandonng.cc/ja/strategy): 初期ジョーカー確率（28.9% / 22.2% / 72.0%）、黒白ドロー選択、連続アタックvsステイ期待値と推理用語辞典。
 - [アルゴ（Algo）vs Coda vs ダ・ヴィンチ・コード比較](https://davinci.brandonng.cc/ja/coda-vs-algo): 日本原版アルゴと海外版Coda・ダ・ヴィンチ・コードの比較、24枚/26枚版の違いとオンライン版の利点。

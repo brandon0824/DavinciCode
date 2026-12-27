@@ -38,9 +38,13 @@ export function validateRoomId(roomId: string): boolean {
   return /^[a-zA-Z0-9]{4,10}$/.test(roomId);
 }
 
-// 验证用户名格式
+// 验证用户名格式（支持英文、数字、下划线及中日韩字符）
 export function validateUsername(username: string): boolean {
-  return username.length >= 1 && username.length <= 20 && /^[a-zA-Z0-9\u4e00-\u9fa5_]+$/.test(username);
+  return (
+    username.length >= 1 &&
+    username.length <= 20 &&
+    /^[a-zA-Z0-9_\u4e00-\u9fa5\uAC00-\uD7A3\u3040-\u30FF]+$/.test(username)
+  );
 }
 
 // 验证房间名格式

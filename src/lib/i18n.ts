@@ -46,7 +46,7 @@ export const LOCALE_LABELS: Record<Locale, { native: string; short: string }> = 
   ja: { native: '日本語', short: '日本語' },
 };
 
-export type GuideRoutePath = '' | '/rules' | '/strategy' | '/coda-vs-algo' | '/puzzles';
+export type GuideRoutePath = '' | '/rules' | '/strategy' | '/coda-vs-algo' | '/puzzles' | '/solo';
 
 export function getLocalizedGuidePath(route: GuideRoutePath, locale: Locale): string {
   const prefix = LOCALE_PREFIX[locale];
@@ -128,7 +128,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       pathname === '/rules' ||
       pathname === '/strategy' ||
       pathname === '/coda-vs-algo' ||
-      pathname === '/puzzles';
+      pathname === '/puzzles' ||
+      pathname === '/solo';
 
     const effectiveLang: Locale = isZhPath
       ? 'zh'
@@ -837,6 +838,31 @@ const EXACT_ERROR_MAP: Record<string, ErrorTranslations> = {
     en: 'Access denied: only the administrator account (admin) can view this console.',
     ko: '접근 권한이 없습니다: 관리자(admin) 계정만 콘솔을 열람할 수 있습니다.',
     ja: 'アクセス権限がありません：管理者アカウント(admin)のみ閲覧できます。',
+  },
+  '游客创建过于频繁，请稍后再试': {
+    en: 'Too many guest sessions created from this network. Please try again shortly.',
+    ko: '게스트 생성 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    ja: 'ゲストアカウントの作成回数が上限に達しました。しばらくしてから再試行してください。',
+  },
+  '创建游客账号失败，请稍后重试': {
+    en: 'Failed to create guest session. Please try again.',
+    ko: '게스트 세션을 생성하지 못했습니다. 다시 시도해 주세요.',
+    ja: 'ゲストセッションの作成に失敗しました。再試行してください。',
+  },
+  '仅限游客账号升级为正式账号': {
+    en: 'Only guest accounts can be upgraded to a permanent account.',
+    ko: '게스트 계정만 정식 계정으로 전환할 수 있습니다.',
+    ja: 'ゲストアカウントのみ正式アカウントへアップグレードできます。',
+  },
+  '升级为正式账号失败': {
+    en: 'Failed to upgrade guest account.',
+    ko: '정식 계정 전환에 실패했습니다.',
+    ja: '正式アカウントへのアップグレードに失敗しました。',
+  },
+  '新用户名已被占用，请换一个用户名': {
+    en: 'That username is already taken. Please choose another.',
+    ko: '이미 사용 중인 사용자 이름입니다. 다른 이름을 선택해 주세요.',
+    ja: 'そのユーザー名はすでに使用されています。別の名前をお選びください。',
   },
 };
 

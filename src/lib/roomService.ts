@@ -2,6 +2,7 @@ import { pgPool } from './postgres';
 import crypto from 'crypto';
 import { initGame, GameData, repositionJokerCard, sortCards } from './gameLogic';
 import { publishRoomEvent } from './roomEvents';
+import { cleanupInactiveGuests } from './authService';
 
 export interface Room {
   id: string;
@@ -51,6 +52,7 @@ export async function cleanupExpiredRooms(): Promise<number> {
     if (res.rowCount && res.rowCount > 0) {
       console.log(`🧹 自动清理了 ${res.rowCount} 个过期或完结满 1 小时的旧房间`);
     }
+    await cleanupInactiveGuests(7);
     return res.rowCount || 0;
   } catch (err) {
     console.error('清理过期房间失败:', err);
@@ -131,6 +133,41 @@ export async function getRoom(roomId: string): Promise<Room | null> {
     createdAt: new Date(row.created_at),
     startedAt: row.started_at ? new Date(row.started_at) : undefined,
     endedAt: row.ended_at ? new Date(row.ended_at) : undefined
+  };
+}
+
+export interface RoomInvitePreview {
+  id: string;
+  name: string;
+  hostUsername?: string;
+  status: Room['status'];
+  playerCount: number;
+  maxPlayers: number;
+  isPasswordProtected: boolean;
+}
+
+// 公开安全的房间邀请预览（供未登录访客查看房间信息，绝不返回密码、手牌或聊天）
+export async function getRoomInvitePreview(roomId: string): Promise<RoomInvitePreview | null> {
+  const res = await pgPool.query(
+    `SELECT r.id, r.name, r.password, r.status, r.max_players,
+            COUNT(rp.id)::int AS player_count,
+            MAX(CASE WHEN rp.is_host THEN rp.username ELSE NULL END) AS host_username
+     FROM rooms r
+     LEFT JOIN room_players rp ON r.id = rp.room_id
+     WHERE r.id = $1
+     GROUP BY r.id`,
+    [roomId]
+  );
+  if (res.rows.length === 0) return null;
+  const row = res.rows[0];
+  return {
+    id: row.id,
+    name: row.name,
+    hostUsername: row.host_username || undefined,
+    status: row.status,
+    playerCount: Number(row.player_count) || 0,
+    maxPlayers: Number(row.max_players) || 4,
+    isPasswordProtected: Boolean(row.password && String(row.password).trim().length > 0),
   };
 }
 

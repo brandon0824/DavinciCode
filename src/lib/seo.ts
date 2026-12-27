@@ -40,6 +40,8 @@ const OG_LOCALE_BY_SEO_LOCALE: Record<SeoLocale, string> = {
 export const SITE_KEYWORDS = [
   'Da Vinci Code game online',
   'Da Vinci Code board game',
+  'Da Vinci Code single player',
+  'Da Vinci Code vs AI',
   'Da Vinci Code online',
   'play Da Vinci Code online free',
   'Davinci Code game',
@@ -59,7 +61,11 @@ export const SITE_KEYWORDS = [
   '达芬奇密码规则',
   '达芬奇密码技巧',
   '达芬奇密码网页版',
+  '达芬奇密码单机',
+  '达芬奇密码人机对战',
   '다빈치코드 온라인',
+  '다빈치코드 혼자하기',
+  '다빈치코드 AI',
   '다빈치코드',
   '다빈치코드 보드게임',
   '다빈치코드 게임',
@@ -75,6 +81,8 @@ export const SITE_KEYWORDS = [
   'アルゴ',
   'アルゴ ボードゲーム',
   'アルゴ オンライン',
+  'アルゴ 一人 プレイ',
+  'アルゴ CPU',
   'アルゴ 無料',
   'アルゴ ルール',
   'ダ・ヴィンチ・コード ボードゲーム',
@@ -2385,6 +2393,182 @@ export function buildPuzzlesJsonLd(locale: SeoLocale = 'en') {
   ];
 }
 
+export const SOLO_FAQ_ITEMS: Record<SeoLocale, FaqItem[]> = {
+  en: [
+    {
+      question: 'Does the AI bot cheat or peek at my hidden tiles?',
+      answer:
+        'Never. The AI bot only sees its own hand, face-up tiles on the table, and public missed guesses. It solves brackets using the exact same ascending, Black-left-of-White, and elimination logic a human player uses.',
+    },
+    {
+      question: 'Do I need an account to play Da Vinci Code single player vs AI?',
+      answer:
+        'No. Solo vs AI runs directly in your browser with zero sign-up or download. You can play 1v1, 1v2, or 1v3 immediately against Easy, Normal, or Hard bots.',
+    },
+    {
+      question: 'Do solo practice matches count toward the global leaderboard?',
+      answer:
+        'No. Solo AI matches are strictly for practice and instant fun, keeping the /stats global leaderboard 100% pure for registered player-vs-player matches.',
+    },
+  ],
+  zh: [
+    {
+      question: 'AI 机器人会作弊或偷看我的暗牌吗？',
+      answer:
+        '绝对不会。AI 只能读取自己的手牌、场上已公开的牌以及历史猜错记录，完全按照升序、同号黑左白右和排除法与你公平博弈。',
+    },
+    {
+      question: '玩单人 AI 陪练需要注册账号吗？',
+      answer:
+        '完全不需要。单人模式在浏览器本地秒开，支持 1v1、1v2、1v3 与入门/标准/大师三档 AI 难度，无需登录即可直接开局。',
+    },
+    {
+      question: '人机对战会影响全服胜率榜吗？',
+      answer:
+        '不会。单人 AI 陪练仅用于练手和随时开玩，不计入 /stats 全服胜率榜，保证排行榜 100% 为真人对局战绩。',
+    },
+  ],
+  ko: [
+    {
+      question: 'AI 봇이 내 비공개 타일을 훔쳐보거나 치트를 쓰나요?',
+      answer:
+        '절대 아닙니다. AI는 자기 패, 공개된 타일, 과거 오답 기록만 보고 오름차순·동수 흑좌백우·소거법으로 인간과 똑같이 공정하게 추리합니다.',
+    },
+    {
+      question: '다빈치코드 혼자하기(AI 대전)는 회원가입이 필요한가요?',
+      answer:
+        '아니요. 로그인이나 설치 없이 브라우저에서 즉시 1v1·1v2·1v3 및 초급/중급/고급 난이도로 플레이할 수 있습니다.',
+    },
+    {
+      question: 'AI 연습 대국이 전체 승률 랭킹에 반영되나요?',
+      answer:
+        '아니요. 솔로 AI 모드는 연습 및 즉시 플레이 전용이며, /stats 전체 랭킹에는 정식 회원 간의 실시간 멀티플레이 전적만 집계됩니다.',
+    },
+  ],
+  ja: [
+    {
+      question: 'AI（CPU）はプレイヤーの伏せカードを覗き見しますか？',
+      answer:
+        '一切しません。AIは自分の手札・場の公開カード・過去の外れ宣言のみを参照し、昇順・同数字の黒左白右・消去法だけで公平に推理します。',
+    },
+    {
+      question: 'アルゴの一人プレイ（AI対戦）にアカウント登録は必要ですか？',
+      answer:
+        '不要です。登録もインストールもなしで、ブラウザからすぐに1対1・1対2・1対3および初級／中級／上級のCPU対戦を楽しめます。',
+    },
+    {
+      question: 'AI対戦の勝敗はオンラインランキングに反映されますか？',
+      answer:
+        'いいえ。ソロAI対戦は練習・即プレイ専用で、/statsのランキングは登録プレイヤー同士の対人戦のみを集計します。',
+    },
+  ],
+};
+
+export function buildSoloJsonLd(locale: SeoLocale = 'en') {
+  const siteUrl = getSiteUrl();
+  const org = buildOrganizationEntity(siteUrl);
+
+  const metaByLocale: Record<
+    SeoLocale,
+    {
+      url: string;
+      inLanguage: string;
+      homeLabel: string;
+      homeUrl: string;
+      pageLabel: string;
+      name: string;
+      description: string;
+    }
+  > = {
+    en: {
+      url: `${siteUrl}/solo`,
+      inLanguage: 'en',
+      homeLabel: 'Lobby',
+      homeUrl: `${siteUrl}/`,
+      pageLabel: 'Solo vs AI',
+      name: 'Da Vinci Code Single Player vs AI Bot (Free, No Sign-In)',
+      description:
+        'Play Da Vinci Code (Coda / Algo) single player online free against 1–3 fair logic AI bots in Easy, Normal, or Hard mode — 26 tiles with wildcards (-), instant start.',
+    },
+    zh: {
+      url: `${siteUrl}/zh/solo`,
+      inLanguage: 'zh-CN',
+      homeLabel: '中文首页',
+      homeUrl: `${siteUrl}/zh`,
+      pageLabel: '单人 AI 陪练',
+      name: '《达芬奇密码》单机人机对战（免登录免费玩）',
+      description:
+        '无需注册，3 秒开启《达芬奇密码》（Coda / Algo）单人 AI 陪练：1v1/1v2/1v3 与三档公平不作弊推理机器人，完整 26 张双百搭规则。',
+    },
+    ko: {
+      url: `${siteUrl}/ko/solo`,
+      inLanguage: 'ko',
+      homeLabel: '한국어 홈',
+      homeUrl: `${siteUrl}/ko`,
+      pageLabel: '혼자하기 (AI 대전)',
+      name: '다빈치코드 혼자하기 — 무료 AI 봇 대전 (로그인 불필요)',
+      description:
+        '회원가입 없이 바로 즐기는 다빈치코드(다빈치 코드 / Coda / Algo) 솔로 AI 대전: 1v1~1v3, 초급·중급·고급 공정 추리 봇과 26타일 조커 규칙 완벽 지원.',
+    },
+    ja: {
+      url: `${siteUrl}/ja/solo`,
+      inLanguage: 'ja',
+      homeLabel: '日本語トップ',
+      homeUrl: `${siteUrl}/ja`,
+      pageLabel: '一人プレイ（AI対戦）',
+      name: 'アルゴ（ダ・ヴィンチ・コード）一人プレイ無料AI対戦',
+      description:
+        '登録不要ですぐ遊べるアルゴ（Algo / ダ・ヴィンチ・コード）の一人用CPU対戦：1対1〜1対3・初級/中級/上級の公平な推理AI、全26枚ジョーカー対応。',
+    },
+  };
+
+  const m = metaByLocale[locale];
+  const faqs = SOLO_FAQ_ITEMS[locale];
+
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: m.homeLabel, item: m.homeUrl },
+        { '@type': 'ListItem', position: 2, name: m.pageLabel, item: m.url },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': ['VideoGame', 'WebApplication'],
+      name: m.name,
+      url: m.url,
+      description: m.description,
+      inLanguage: m.inLanguage,
+      isAccessibleForFree: true,
+      playMode: 'SinglePlayer',
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any (iOS, Android, macOS, Windows Web Browser)',
+      image: buildImageObject(`${siteUrl}/opengraph-image`, m.name),
+      publisher: org,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+      datePublished: SITE_PUBLISHED_DATE,
+      dateModified: SITE_LAST_MODIFIED,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: m.inLanguage,
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
+  ];
+}
+
 export function buildStatsJsonLd() {
   const siteUrl = getSiteUrl();
   return [
@@ -2439,6 +2623,17 @@ export const PUBLIC_INDEXABLE_ROUTE_PAIRS: Array<{
     zhPriority: 0.95,
     koPriority: 0.95,
     jaPriority: 0.95,
+  },
+  {
+    enPath: '/solo',
+    zhPath: '/zh/solo',
+    koPath: '/ko/solo',
+    jaPath: '/ja/solo',
+    changeFrequency: 'weekly',
+    enPriority: 0.95,
+    zhPriority: 0.9,
+    koPriority: 0.9,
+    jaPriority: 0.9,
   },
   {
     enPath: '/rules',

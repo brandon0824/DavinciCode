@@ -77,6 +77,10 @@ const nextConfig = {
         headers: enPublicHeaders,
       },
       {
+        source: '/solo',
+        headers: enPublicHeaders,
+      },
+      {
         source: '/zh',
         headers: zhPublicHeaders,
       },

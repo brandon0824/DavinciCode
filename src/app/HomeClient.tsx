@@ -27,6 +27,8 @@ import {
   Layers,
   Crosshair,
   RotateCcw,
+  Bot,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,7 +68,8 @@ interface Room {
 interface UserSession {
   id?: string | number;
   username: string;
-  role?: 'player' | 'admin';
+  role?: 'player' | 'admin' | 'guest';
+  isGuest?: boolean;
   totalGames: number;
   totalWins: number;
   totalLosses: number;
@@ -78,6 +81,7 @@ export default function HomePage() {
   const { theme, toggleTheme } = useTheme();
   const { lang } = useLanguage();
   const t = <T,>(en: T, zh: T, ko: T, ja: T): T => pickLocale(lang, { en, zh, ko, ja });
+  const soloHref = getLocalizedGuidePath('/solo', lang);
   const rulesHref = getLocalizedGuidePath('/rules', lang);
   const strategyHref = getLocalizedGuidePath('/strategy', lang);
   const puzzlesHref = getLocalizedGuidePath('/puzzles', lang);
@@ -110,6 +114,12 @@ export default function HomePage() {
   const [authPassword, setAuthPassword] = useState('');
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const [guestNickname, setGuestNickname] = useState('');
+  const [isGuestSubmitting, setIsGuestSubmitting] = useState(false);
+  const [upgradeGuestOpen, setUpgradeGuestOpen] = useState(false);
+  const [upgradeUsername, setUpgradeUsername] = useState('');
+  const [upgradePassword, setUpgradePassword] = useState('');
+  const [isUpgradeSubmitting, setIsUpgradeSubmitting] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -167,6 +177,8 @@ export default function HomePage() {
           const freshSession: UserSession = {
             id: data.user.id,
             username: data.user.username,
+            role: data.user.role || 'player',
+            isGuest: Boolean(data.user.isGuest || data.user.role === 'guest'),
             totalGames: data.user.totalGames || 0,
             totalWins: data.user.totalWins || 0,
             totalLosses: data.user.totalLosses || 0,
@@ -326,6 +338,130 @@ export default function HomePage() {
       );
     } finally {
       setIsAuthSubmitting(false);
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    setIsGuestSubmitting(true);
+    setError('');
+    setSuccess('');
+    try {
+      const response = await fetch('/api/auth/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: guestNickname.trim() || undefined,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok && data.user) {
+        const guestSession: UserSession = {
+          id: data.user.id,
+          username: data.user.username,
+          role: 'guest',
+          isGuest: true,
+          totalGames: data.user.totalGames || 0,
+          totalWins: data.user.totalWins || 0,
+          totalLosses: data.user.totalLosses || 0,
+        };
+        setCurrentUser(guestSession);
+        setName(guestSession.username);
+        sessionStorage.setItem('davinci_user', JSON.stringify(guestSession));
+        trackEvent('guest_login', { source: 'lobby' });
+        playTileTap();
+        setGuestNickname('');
+        setSuccess(
+          t(
+            `Entered as Guest (${guestSession.username})! Create or join a room right away.`,
+            `已以游客身份进入（${guestSession.username}），可立即建房或加入牌桌！`,
+            `게스트(${guestSession.username})로 입장했습니다! 바로 방을 만들거나 참여할 수 있습니다.`,
+            `ゲスト（${guestSession.username}）で参加しました！すぐにルーム作成・参加できます。`
+          )
+        );
+      } else {
+        setError(translateServerError(data.error || '创建游客账号失败，请稍后重试', lang));
+      }
+    } catch (err) {
+      console.error('游客登录错误:', err);
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络通信错误，请稍后重试',
+          '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+          '通信エラーが発生しました。しばらくしてから再試行してください。'
+        )
+      );
+    } finally {
+      setIsGuestSubmitting(false);
+    }
+  };
+
+  const handleUpgradeGuestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || upgradePassword.trim().length < 7) {
+      setError(
+        t(
+          'New password must be at least 7 characters.',
+          '新密码至少需要 7 个字符',
+          '새 비밀번호는 최소 7자 이상이어야 합니다.',
+          '新しいパスワードは7文字以上で入力してください。'
+        )
+      );
+      return;
+    }
+
+    setIsUpgradeSubmitting(true);
+    setError('');
+    setSuccess('');
+    try {
+      const response = await fetch('/api/auth/upgrade-guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          newPassword: upgradePassword.trim(),
+          newUsername: upgradeUsername.trim() || currentUser.username,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok && data.user) {
+        const upgradedSession: UserSession = {
+          id: data.user.id,
+          username: data.user.username,
+          role: 'player',
+          isGuest: false,
+          totalGames: data.user.totalGames || 0,
+          totalWins: data.user.totalWins || 0,
+          totalLosses: data.user.totalLosses || 0,
+        };
+        setCurrentUser(upgradedSession);
+        setName(upgradedSession.username);
+        sessionStorage.setItem('davinci_user', JSON.stringify(upgradedSession));
+        trackEvent('guest_upgrade');
+        setUpgradeGuestOpen(false);
+        setUpgradePassword('');
+        setSuccess(
+          t(
+            `Account saved! ${upgradedSession.username} now qualifies for the global leaderboard.`,
+            `已成功转为正式账号（${upgradedSession.username}），战绩已保留并开启全服榜资格！`,
+            `정식 계정(${upgradedSession.username})으로 전환되었습니다! 전적이 유지되며 전체 랭킹에 집계됩니다.`,
+            `正式アカウント（${upgradedSession.username}）へ移行しました！戦績が保持されランキング対象になります。`
+          )
+        );
+      } else {
+        setError(translateServerError(data.error || '升级为正式账号失败', lang));
+      }
+    } catch (err) {
+      console.error('升级游客账号错误:', err);
+      setError(
+        t(
+          'Network error. Please try again.',
+          '网络通信错误，请稍后重试',
+          '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+          '通信エラーが発生しました。しばらくしてから再試行してください。'
+        )
+      );
+    } finally {
+      setIsUpgradeSubmitting(false);
     }
   };
 
@@ -890,6 +1026,13 @@ export default function HomePage() {
               className="hidden lg:flex items-center gap-1"
             >
               <Link
+                href={soloHref}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors inline-flex items-center gap-1"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>{t('vs AI', 'AI 陪练', 'AI 대전', 'AI対戦')}</span>
+              </Link>
+              <Link
                 href={rulesHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
@@ -927,6 +1070,11 @@ export default function HomePage() {
                   <span className="text-[13px] font-bold text-foreground max-w-[120px] truncate">
                     {currentUser.username}
                   </span>
+                  {(currentUser.isGuest || currentUser.role === 'guest') && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-brass-soft text-brass text-[10px] font-bold uppercase tracking-wide shrink-0">
+                      {t('Guest', '游客', '게스트', 'ゲスト')}
+                    </span>
+                  )}
                   <span className="text-border">|</span>
                   <span className="text-[13px] text-muted-foreground tabular-nums">
                     {pickLocale(lang, {
@@ -957,6 +1105,21 @@ export default function HomePage() {
                     })}
                   </span>
                 </div>
+
+                {(currentUser.isGuest || currentUser.role === 'guest') && (
+                  <Button
+                    onClick={() => {
+                      setUpgradeUsername(currentUser.username);
+                      setUpgradePassword('');
+                      setUpgradeGuestOpen(true);
+                    }}
+                    size="sm"
+                    className="hidden md:inline-flex h-9 px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                    <span>{t('Save Account', '转为正式账号', '정식 계정 전환', '正式登録へ')}</span>
+                  </Button>
+                )}
 
                 {currentUser.username === 'admin' && (
                   <Button
@@ -1066,6 +1229,30 @@ export default function HomePage() {
                 '無料の2〜4人リアルタイム白黒数字推理ボードゲーム（Algo / Coda）。昇順・同数字黒左白右ルールと双ジョーカー(-)で相手の伏せカードをすべて暴こう。'
               )}
             </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
+              <Link
+                href={soloHref}
+                onClick={() => playTileTap()}
+                className="inline-flex items-center gap-2 h-10 sm:h-11 px-4 sm:px-5 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground font-bold text-[13px] sm:text-sm shadow-[0_1px_2px_rgba(12,24,22,0.2),0_10px_24px_-12px_hsl(var(--jade)/0.55)] transition-colors"
+              >
+                <Bot className="w-4 h-4 shrink-0" />
+                <span>
+                  {t(
+                    'Play Solo vs AI (No Sign-In)',
+                    '单人 AI 陪练（免登录秒开）',
+                    '혼자하기 AI 대전 (로그인 불필요)',
+                    '一人プレイ AI対戦（登録不要）'
+                  )}
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
+              <Link
+                href={rulesHref}
+                className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-[13px] sm:text-sm transition-colors"
+              >
+                <span>{t('3-Min Rules', '3 分钟规则', '3분 공식 규칙', '3分ルール')}</span>
+              </Link>
+            </div>
           </div>
 
           <div className="lg:col-span-5 w-full">
@@ -1081,8 +1268,15 @@ export default function HomePage() {
                 {currentUser.username.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-foreground truncate">
-                  {currentUser.username}
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm font-bold text-foreground truncate">
+                    {currentUser.username}
+                  </span>
+                  {(currentUser.isGuest || currentUser.role === 'guest') && (
+                    <span className="px-1.5 py-0.5 rounded bg-brass-soft text-brass text-[10px] font-bold shrink-0">
+                      {t('Guest', '游客', '게스트', 'ゲスト')}
+                    </span>
+                  )}
                 </div>
                 <div className="text-[12.5px] text-muted-foreground tabular-nums truncate">
                   {pickLocale(lang, {
@@ -1114,15 +1308,31 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <Button
-              onClick={() => router.push('/stats')}
-              variant="outline"
-              size="sm"
-              className="rounded-xl h-9 px-3 text-[13px] shrink-0"
-            >
-              <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
-              {t('Stats', '战绩', '전적', '戦績')}
-            </Button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {(currentUser.isGuest || currentUser.role === 'guest') && (
+                <Button
+                  onClick={() => {
+                    setUpgradeUsername(currentUser.username);
+                    setUpgradePassword('');
+                    setUpgradeGuestOpen(true);
+                  }}
+                  size="sm"
+                  className="rounded-xl h-9 px-2.5 bg-brass hover:bg-brass/90 text-brass-foreground text-xs font-bold shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5 mr-1" />
+                  {t('Save', '转正', '전환', '登録')}
+                </Button>
+              )}
+              <Button
+                onClick={() => router.push('/stats')}
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-9 px-3 text-[13px] shrink-0"
+              >
+                <Trophy className="w-3.5 h-3.5 mr-1 text-brass" />
+                {t('Stats', '战绩', '전적', '戦績')}
+              </Button>
+            </div>
           </div>
         )}
 
@@ -1346,6 +1556,64 @@ export default function HomePage() {
                           : t('Create Account & Play', '创建并登录账号', '가입하고 플레이', '登録してプレイ')}
                     </Button>
                   </form>
+
+                  {/* One-Click Guest Play Divider & Fast Entry */}
+                  <div className="relative my-5">
+                    <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                      <span className="w-full border-t border-border/75" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase tracking-wider">
+                      <span className="bg-surface px-3 text-muted-foreground font-semibold">
+                        {t('or play instantly', '或免注册一键试玩', '또는 바로 시작하기', 'または登録なしで遊ぶ')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <Input
+                      type="text"
+                      placeholder={t(
+                        'Optional guest nickname (auto-generated if blank)',
+                        '可选游客昵称（留空将自动生成）',
+                        '선택 닉네임 (비워 두면 자동 생성)',
+                        '任意のゲスト名（空欄なら自動生成）'
+                      )}
+                      value={guestNickname}
+                      onChange={(e) => setGuestNickname(e.target.value)}
+                      maxLength={20}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void handleGuestLogin();
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isGuestSubmitting}
+                      onClick={handleGuestLogin}
+                      className="w-full h-11 rounded-xl border-jade/45 hover:border-jade hover:bg-jade-soft/50 text-foreground font-bold text-sm"
+                    >
+                      <Users className="w-4 h-4 mr-2 text-jade" />
+                      {isGuestSubmitting
+                        ? t('Entering as Guest...', '正在创建游客会话...', '게스트 입장 중...', 'ゲスト参加中...')
+                        : t(
+                            'Continue as Guest (Create or Join Rooms)',
+                            '一键游客试玩（可建房 / 加入房间）',
+                            '게스트로 바로 시작 (방 만들기·입장 가능)',
+                            'ゲストですぐ始める（ルーム作成・参加OK）'
+                          )}
+                    </Button>
+                    <p className="text-[11.5px] text-muted-foreground text-center leading-relaxed">
+                      {t(
+                        'Guests can host & join live rooms immediately. Upgrade anytime with a password to join the leaderboard.',
+                        '游客可直接创建或加入联机房间，随时补设密码转为永久账号并开启全服榜资格。',
+                        '게스트도 즉시 방을 만들고 입장할 수 있으며, 원할 때 비밀번호만 추가해 정식 계정으로 전환할 수 있습니다.',
+                        'ゲストでも即時ルーム作成・対戦可能。パスワード設定だけでいつでも正式アカウントへ移行できます。'
+                      )}
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             ) : (
@@ -2004,6 +2272,94 @@ export default function HomePage() {
               >
                 {t('Save New Password', '保存新密码', '새 비밀번호 저장', '新しいパスワードを保存')}
               </Button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal: Upgrade Guest Account to Permanent Player */}
+      <AnimatePresence>
+        {upgradeGuestOpen && currentUser && (
+          <div
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 sm:p-4 overscroll-contain"
+            role="presentation"
+            onClick={() => setUpgradeGuestOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="upgrade-guest-title"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="salon-panel max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl p-6 pb-safe sm:max-w-sm w-full shadow-2xl space-y-4"
+            >
+              <div className="w-10 h-1 rounded-full bg-border mx-auto sm:hidden -mt-1 mb-1" />
+              <div className="flex items-center gap-2.5 text-brass">
+                <Sparkles className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <h3
+                  id="upgrade-guest-title"
+                  className="font-display text-lg font-bold text-foreground"
+                >
+                  {t('Save Permanent Account', '升级为永久正式账号', '정식 계정으로 전환', '正式アカウントへ移行')}
+                </h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t(
+                  'Set a password to keep your match history permanently and appear on the global leaderboard.',
+                  '补设密码后即可永久保留当前战绩，并自动获得全服胜率榜上榜资格。',
+                  '비밀번호를 설정하면 현재 전적이 영구 보관되며 전체 승률 랭킹에 집계됩니다.',
+                  'パスワードを設定すると戦績が永久保存され、全体ランキングの対象になります。'
+                )}
+              </p>
+              <form onSubmit={handleUpgradeGuestSubmit} className="space-y-3">
+                <div>
+                  <label htmlFor="upgrade-username" className="block text-xs font-semibold text-foreground/80 mb-1">
+                    {t('Username', '用户名（可沿用或修改）', '아이디 (유지 또는 변경)', 'ユーザー名（変更可）')}
+                  </label>
+                  <Input
+                    id="upgrade-username"
+                    type="text"
+                    value={upgradeUsername}
+                    onChange={(e) => setUpgradeUsername(e.target.value)}
+                    maxLength={20}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="upgrade-password" className="block text-xs font-semibold text-foreground/80 mb-1">
+                    {t('New Password (at least 7 characters)', '设置密码（至少 7 个字符）', '새 비밀번호 (7자 이상)', '新しいパスワード（7文字以上）')}
+                  </label>
+                  <Input
+                    id="upgrade-password"
+                    type="password"
+                    placeholder={t('At least 7 characters', '至少 7 个字符', '최소 7자 이상', '7文字以上')}
+                    value={upgradePassword}
+                    onChange={(e) => setUpgradePassword(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+                <div className="flex gap-2.5 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setUpgradeGuestOpen(false)}
+                    className="flex-1 h-11 rounded-xl"
+                  >
+                    {t('Cancel', '取消', '취소', 'キャンセル')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isUpgradeSubmitting || upgradePassword.trim().length < 7}
+                    className="flex-1 h-11 bg-jade hover:bg-jade/90 text-jade-foreground font-bold rounded-xl"
+                  >
+                    {isUpgradeSubmitting
+                      ? t('Saving...', '保存中...', '저장 중...', '保存中...')
+                      : t('Save Account', '确认升级', '전환 완료', '移行する')}
+                  </Button>
+                </div>
+              </form>
             </motion.div>
           </div>
         )}

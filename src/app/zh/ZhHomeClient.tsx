@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
+  Bot,
   Compass,
   Layers,
   Puzzle,
@@ -72,6 +73,12 @@ export default function ZhHomeClient() {
             </Link>
             <nav aria-label="中文主导航" className="hidden lg:flex items-center gap-1">
               <Link
+                href="/zh/solo"
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors"
+              >
+                AI 陪练
+              </Link>
+              <Link
                 href="/zh/rules"
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
@@ -134,6 +141,13 @@ export default function ZhHomeClient() {
               >
                 <span>立即免费在线开局（中文大厅）</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/zh/solo"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-jade/45 bg-jade-soft/45 hover:bg-jade-soft text-foreground font-bold text-sm transition-colors"
+              >
+                <Bot className="w-4 h-4 text-jade" />
+                <span>单人 AI 陪练（免登录）</span>
               </Link>
               <Link
                 href="/zh/rules"

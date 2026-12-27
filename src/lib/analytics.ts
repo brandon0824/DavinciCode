@@ -1,8 +1,14 @@
 export interface AnalyticsEventMap {
   auth_register: undefined;
-  auth_login: { role: 'player' | 'admin' };
+  auth_login: { role: 'player' | 'admin' | 'guest' };
+  guest_login: { source: 'lobby' | 'invite' };
+  guest_upgrade: undefined;
   room_create: { isPrivate: boolean; hasCustomCode: boolean };
-  room_join: { source: 'code' | 'lobby'; isPrivate: boolean };
+  room_join: { source: 'code' | 'lobby' | 'invite'; isPrivate: boolean };
+  invite_link_share: { method: 'copy' | 'native_share' };
+  invite_link_join: { asGuest: boolean; isPrivate: boolean };
+  solo_match_start: { botCount: number; difficulty: 'easy' | 'normal' | 'hard' };
+  solo_match_finish: { isWinner: boolean; botCount: number; difficulty: 'easy' | 'normal' | 'hard' };
   showcase_tile_flip: undefined;
   game_start: { playerCount: number };
   game_setup_confirm: { hadJoker: boolean };

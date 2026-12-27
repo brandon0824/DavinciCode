@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
+  Bot,
   Compass,
   Layers,
   Puzzle,
@@ -76,6 +77,12 @@ export default function JaHomeClient() {
             </Link>
             <nav aria-label="日本語メインナビゲーション" className="hidden lg:flex items-center gap-1">
               <Link
+                href="/ja/solo"
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors"
+              >
+                AI対戦
+              </Link>
+              <Link
                 href="/ja/rules"
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
@@ -140,6 +147,13 @@ export default function JaHomeClient() {
               >
                 <span>今すぐ無料でオンライン対戦（日本語ロビー）</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/ja/solo"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-jade/45 bg-jade-soft/45 hover:bg-jade-soft text-foreground font-bold text-sm transition-colors"
+              >
+                <Bot className="w-4 h-4 text-jade" />
+                <span>一人プレイ AI対戦（登録不要）</span>
               </Link>
               <Link
                 href="/ja/rules"

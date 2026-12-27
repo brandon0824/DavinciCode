@@ -6,7 +6,8 @@ import { validateUsername } from './utils';
 export interface User {
   id: number | string;
   username: string;
-  role: 'player' | 'admin';
+  role: 'player' | 'admin' | 'guest';
+  isGuest?: boolean;
   mustChangePassword?: boolean;
   totalGames: number;
   totalWins: number;
@@ -178,10 +179,12 @@ export async function getUserByUsername(username: string): Promise<User | null> 
   if (res.rows.length === 0) return null;
 
   const row = res.rows[0];
+  const role = (row.role || 'player') as User['role'];
   return {
     id: row.id,
     username: row.username,
-    role: row.role || 'player',
+    role,
+    isGuest: role === 'guest',
     mustChangePassword: Boolean(row.must_change_password),
     totalGames: row.total_games || 0,
     totalWins: row.total_wins || 0,
@@ -189,6 +192,196 @@ export async function getUserByUsername(username: string): Promise<User | null> 
     createdAt: new Date(row.created_at),
     lastLoginAt: row.last_login_at ? new Date(row.last_login_at) : undefined
   };
+}
+
+// 创建临时游客账号（复用 users.role = 'guest'，零表结构迁移）
+export async function createGuestUser(preferredNickname?: string): Promise<User> {
+  let finalUsername = '';
+  const trimmed = preferredNickname?.trim() || '';
+
+  if (trimmed) {
+    if (!validateUsername(trimmed)) {
+      throw new Error('用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）');
+    }
+    if (trimmed.toLowerCase() === 'admin') {
+      throw new Error('该用户名已被注册，请直接登录或换一个用户名');
+    }
+    const check = await pgPool.query('SELECT 1 FROM users WHERE username = $1', [trimmed]);
+    if (check.rows.length > 0) {
+      throw new Error('该用户名已被注册，请直接登录或换一个用户名');
+    }
+    finalUsername = trimmed;
+  } else {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const candidate =
+        attempt < 8
+          ? `Guest_${Math.floor(1000 + Math.random() * 9000)}`
+          : `Guest_${crypto.randomBytes(3).toString('hex')}`;
+      const check = await pgPool.query('SELECT 1 FROM users WHERE username = $1', [candidate]);
+      if (check.rows.length === 0) {
+        finalUsername = candidate;
+        break;
+      }
+    }
+    if (!finalUsername) {
+      throw new Error('创建游客账号失败，请稍后重试');
+    }
+  }
+
+  const randomSecret = crypto.randomBytes(24).toString('hex');
+  const passwordHash = await bcrypt.hash(randomSecret, 10);
+
+  const insertRes = await pgPool.query(
+    `INSERT INTO users (username, password_hash, last_login_at, role)
+     VALUES ($1, $2, CURRENT_TIMESTAMP, 'guest')
+     RETURNING id, username, role, must_change_password, total_games, total_wins, total_losses, created_at, last_login_at`,
+    [finalUsername, passwordHash]
+  );
+
+  const row = insertRes.rows[0];
+  console.log(`🧭 新游客快速入场: ${finalUsername}`);
+
+  return {
+    id: row.id,
+    username: row.username,
+    role: 'guest',
+    isGuest: true,
+    mustChangePassword: false,
+    totalGames: row.total_games || 0,
+    totalWins: row.total_wins || 0,
+    totalLosses: row.total_losses || 0,
+    createdAt: new Date(row.created_at),
+    lastLoginAt: row.last_login_at ? new Date(row.last_login_at) : undefined,
+  };
+}
+
+// 游客原地升级为永久正式账号（补设密码，可选自定义用户名，保留历史战绩）
+export async function upgradeGuestUser(
+  currentUsername: string,
+  newPassword: string,
+  desiredUsername?: string
+): Promise<{ user: User; usernameChanged: boolean }> {
+  const trimmedPassword = newPassword?.trim() || '';
+  if (trimmedPassword.length < 7) {
+    throw new Error('新密码至少需要 7 个字符');
+  }
+
+  const targetUsername = desiredUsername?.trim() || currentUsername;
+  const usernameChanged = targetUsername !== currentUsername;
+
+  if (usernameChanged) {
+    if (!validateUsername(targetUsername)) {
+      throw new Error('用户名格式不正确（1-20个字符，支持中文、英文、数字、下划线）');
+    }
+    if (targetUsername.toLowerCase() === 'admin') {
+      throw new Error('新用户名已被占用，请换一个用户名');
+    }
+  }
+
+  const passwordHash = await bcrypt.hash(trimmedPassword, 12);
+  const client = await pgPool.connect();
+  try {
+    await client.query('BEGIN');
+    const existing = await client.query(
+      'SELECT * FROM users WHERE username = $1 FOR UPDATE',
+      [currentUsername]
+    );
+    if (existing.rows.length === 0) {
+      throw new Error('未找到该用户');
+    }
+    const row = existing.rows[0];
+    if ((row.role || 'player') !== 'guest') {
+      throw new Error('仅限游客账号升级为正式账号');
+    }
+
+    if (usernameChanged) {
+      const conflict = await client.query('SELECT 1 FROM users WHERE username = $1', [
+        targetUsername,
+      ]);
+      if (conflict.rows.length > 0) {
+        throw new Error('新用户名已被占用，请换一个用户名');
+      }
+      // Clear sessions referencing old username first (FK constraint on user_sessions.username)
+      await client.query('DELETE FROM user_sessions WHERE username = $1', [currentUsername]);
+      await client.query(
+        `UPDATE users
+         SET username = $1, password_hash = $2, role = 'player', must_change_password = FALSE, last_login_at = CURRENT_TIMESTAMP
+         WHERE id = $3`,
+        [targetUsername, passwordHash, row.id]
+      );
+      await client.query('UPDATE room_players SET username = $1 WHERE username = $2', [
+        targetUsername,
+        currentUsername,
+      ]);
+      await client.query('UPDATE match_history SET username = $1 WHERE username = $2', [
+        targetUsername,
+        currentUsername,
+      ]);
+      await client.query('UPDATE room_messages SET username = $1 WHERE username = $2', [
+        targetUsername,
+        currentUsername,
+      ]).catch(() => {});
+      await client.query('DELETE FROM user_presence WHERE username = $1', [currentUsername]).catch(
+        () => {}
+      );
+    } else {
+      await client.query(
+        `UPDATE users
+         SET password_hash = $1, role = 'player', must_change_password = FALSE, last_login_at = CURRENT_TIMESTAMP
+         WHERE id = $2`,
+        [passwordHash, row.id]
+      );
+    }
+
+    const updated = await client.query(
+      'SELECT id, username, role, must_change_password, total_games, total_wins, total_losses, created_at, last_login_at FROM users WHERE id = $1',
+      [row.id]
+    );
+    await client.query('COMMIT');
+
+    const u = updated.rows[0];
+    console.log(`✨ 游客升级为正式账号: ${currentUsername} -> ${u.username}`);
+    return {
+      usernameChanged,
+      user: {
+        id: u.id,
+        username: u.username,
+        role: 'player',
+        isGuest: false,
+        mustChangePassword: false,
+        totalGames: u.total_games || 0,
+        totalWins: u.total_wins || 0,
+        totalLosses: u.total_losses || 0,
+        createdAt: new Date(u.created_at),
+        lastLoginAt: u.last_login_at ? new Date(u.last_login_at) : undefined,
+      },
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// 定时清理超过 N 天无活跃且不在任何房间的僵尸游客账号（默认 7 天，与会话 Cookie 周期对齐）
+export async function cleanupInactiveGuests(inactiveDays = 7): Promise<number> {
+  try {
+    const res = await pgPool.query(
+      `DELETE FROM users u
+       WHERE u.role = 'guest'
+         AND COALESCE(u.last_login_at, u.created_at) < NOW() - ($1::int * INTERVAL '1 day')
+         AND NOT EXISTS (SELECT 1 FROM room_players rp WHERE rp.username = u.username)`,
+      [inactiveDays]
+    );
+    if (res.rowCount && res.rowCount > 0) {
+      console.log(`🧹 自动清理了 ${res.rowCount} 个超过 ${inactiveDays} 天未活跃的临时游客账号`);
+    }
+    return res.rowCount || 0;
+  } catch (err) {
+    console.error('清理过期游客账号失败:', err);
+    return 0;
+  }
 }
 
 // 对局结束自动累加战绩数据 (胜场/负场/总场次)
@@ -275,13 +468,13 @@ export async function getUserMatchHistory(username: string): Promise<MatchHistor
   });
 }
 
-// 获取全服胜率排行榜 (下表：胜率从高到低，胜率相同时按胜场排序，剔除 admin 管理员)
+// 获取全服胜率排行榜 (下表：胜率从高到低，胜率相同时按胜场排序，剔除 admin 管理员与临时 guest 游客)
 export async function getLeaderboard(): Promise<LeaderboardItem[]> {
   const res = await pgPool.query(
     `SELECT id, username, total_games, total_wins, total_losses,
             CASE WHEN total_games = 0 THEN 0 ELSE ROUND((total_wins::numeric / total_games::numeric) * 100, 1) END as win_rate
      FROM users
-     WHERE COALESCE(role, 'player') <> 'admin' AND username <> 'admin'
+     WHERE COALESCE(role, 'player') = 'player' AND username <> 'admin'
      ORDER BY (CASE WHEN total_games = 0 THEN 0 ELSE (total_wins::numeric / total_games::numeric) END) DESC,
               total_wins DESC,
               total_games DESC,
