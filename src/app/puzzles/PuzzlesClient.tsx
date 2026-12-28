@@ -525,6 +525,20 @@ export default function PuzzlesClient({ forcedLocale }: PuzzlesClientProps) {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
+              href={getLocalizedGuidePath('/daily', activeLocale)}
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-brass/50 bg-brass-soft/40 hover:bg-brass-soft/75 text-foreground font-semibold text-sm transition-colors"
+            >
+              <Puzzle className="w-4 h-4 text-brass" />
+              <span>
+                {pickLocale(activeLocale, {
+                  en: 'Try Today’s Daily Puzzle',
+                  zh: '挑战今日每日一题',
+                  ko: '오늘의 데일리 퍼즐 도전',
+                  ja: '今日のデイリーパズルへ',
+                })}
+              </span>
+            </Link>
+            <Link
               href={strategyHref}
               className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-foreground font-semibold text-sm transition-colors"
             >

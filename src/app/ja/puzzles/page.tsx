@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: 'アルゴ（ダ・ヴィンチ・コード）実戦推理パズル5問（解答・証明付き）',
   ogImage: {
-    url: '/puzzles/opengraph-image',
+    url: '/og/puzzles-ja.png',
     alt: 'アルゴ（ダ・ヴィンチ・コード）実戦推理パズル5問と解答証明',
   },
   articleSection: '推理パズル',

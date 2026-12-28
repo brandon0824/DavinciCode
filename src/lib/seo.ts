@@ -6,8 +6,8 @@ export const SITE_SHORT_NAME = 'Da Vinci Code';
 export const SITE_CONTACT_EMAIL = 'brandonng0824@gmail.com';
 export const SITE_OPERATOR_NAME = 'Brandon Ng';
 export const SITE_PUBLISHED_DATE = '2026-12-24T00:00:00.000Z';
-export const SITE_LAST_MODIFIED = '2026-12-27T08:55:00.000Z';
-export const SITE_UPDATED_ISO_DATE = '2026-12-27';
+export const SITE_LAST_MODIFIED = '2026-12-28T09:00:00.000Z';
+export const SITE_UPDATED_ISO_DATE = '2026-12-28';
 
 export const SITE_DEFAULT_DESCRIPTION =
   'Play the Da Vinci Code game online free (Coda / Algo) — a 2–4 player black & white number deduction board game with 26 tiles, wildcards (-), and no download.';
@@ -948,7 +948,7 @@ export function buildZhHomeJsonLd() {
       alternateName: ['达芬奇密码桌游', 'Coda 桌游', 'Algo 桌游', 'Da Vinci Code'],
       url: zhUrl,
       image: buildImageObject(
-        `${siteUrl}/opengraph-image`,
+        `${siteUrl}/og/home-zh.png`,
         '《达芬奇密码》免费在线多人黑白数字推理桌游（Da Vinci Code Online）'
       ),
       description: SITE_ZH_DESCRIPTION,
@@ -1043,7 +1043,7 @@ export function buildKoHomeJsonLd() {
       ],
       url: koUrl,
       image: buildImageObject(
-        `${siteUrl}/opengraph-image`,
+        `${siteUrl}/og/home-ko.png`,
         '다빈치 코드 온라인 2~4인 무료 멀티플레이 흑백 숫자 추리 보드게임'
       ),
       description: SITE_KO_DESCRIPTION,
@@ -1130,7 +1130,7 @@ export function buildJaHomeJsonLd() {
       alternateName: ['アルゴ ボードゲーム', 'Algo', 'Coda', 'ダ・ヴィンチ・コード'],
       url: jaUrl,
       image: buildImageObject(
-        `${siteUrl}/opengraph-image`,
+        `${siteUrl}/og/home-ja.png`,
         'アルゴ（ダ・ヴィンチ・コード）無料オンライン対戦 2〜4人白黒数字推理ゲーム'
       ),
       description: SITE_JA_DESCRIPTION,
@@ -1315,7 +1315,7 @@ export function buildZhRulesJsonLd() {
       totalTime: 'PT10M',
       inLanguage: 'zh-CN',
       image: buildImageObject(
-        `${siteUrl}/rules/opengraph-image`,
+        `${siteUrl}/og/rules-zh.png`,
         '《达芬奇密码》完整 26 张牌排序规则与百搭牌图解'
       ),
       datePublished: SITE_PUBLISHED_DATE,
@@ -1416,7 +1416,7 @@ export function buildKoRulesJsonLd() {
       totalTime: 'PT10M',
       inLanguage: 'ko',
       image: buildImageObject(
-        `${siteUrl}/rules/opengraph-image`,
+        `${siteUrl}/og/rules-ko.png`,
         '다빈치 코드 공식 26타일 정렬 규칙과 조커 배치 가이드'
       ),
       datePublished: SITE_PUBLISHED_DATE,
@@ -1508,7 +1508,7 @@ export function buildJaRulesJsonLd() {
       totalTime: 'PT10M',
       inLanguage: 'ja',
       image: buildImageObject(
-        `${siteUrl}/rules/opengraph-image`,
+        `${siteUrl}/og/rules-ja.png`,
         'アルゴ（ダ・ヴィンチ・コード）26枚公式ルール・昇順とジョーカー図解'
       ),
       datePublished: SITE_PUBLISHED_DATE,
@@ -1836,7 +1836,7 @@ export function buildZhStrategyJsonLd() {
         '掌握《达芬奇密码》（Coda / Algo）精确超几何起手概率（28.9% / 22.2% / 72.0%）、黑白摸牌策略、连猜与收手期望决策以及百搭牌（-）伪装与识破技巧。',
       url: strategyUrl,
       image: buildImageObject(
-        `${siteUrl}/strategy/opengraph-image`,
+        `${siteUrl}/og/strategy-zh.png`,
         '《达芬奇密码》精确超几何概率表与百搭心理战攻略'
       ),
       inLanguage: 'zh-CN',
@@ -1904,7 +1904,7 @@ export function buildKoStrategyJsonLd() {
         '다빈치 코드(Coda / Algo) 정확한 초기 조커 확률(28.9% / 22.2% / 72.0%), 흑·백 드로우 기준, 연속 추리 vs 패스 기대값, 조커(-) 함정 공략을 마스터하세요.',
       url: strategyUrl,
       image: buildImageObject(
-        `${siteUrl}/strategy/opengraph-image`,
+        `${siteUrl}/og/strategy-ko.png`,
         '다빈치 코드 필승 전략과 정확한 초기 확률표·조커 심리전'
       ),
       inLanguage: 'ko',
@@ -1969,7 +1969,7 @@ export function buildJaStrategyJsonLd() {
         'アルゴ（Algo / Coda / ダ・ヴィンチ・コード）の超幾何初期確率（28.9% / 22.2% / 72.0%）、黒白ドロー選択、連続アタックvsステイ期待値、ジョーカー(-)戦術を徹底解説。',
       url: strategyUrl,
       image: buildImageObject(
-        `${siteUrl}/strategy/opengraph-image`,
+        `${siteUrl}/og/strategy-ja.png`,
         'アルゴ（ダ・ヴィンチ・コード）必勝戦略と厳密確率表・ジョーカー戦術'
       ),
       inLanguage: 'ja',
@@ -2102,7 +2102,10 @@ export function buildComparisonJsonLd(locale: SeoLocale = 'en') {
       headline: m.headline,
       description: m.description,
       url: m.url,
-      image: buildImageObject(`${siteUrl}/coda-vs-algo/opengraph-image`, m.imageCaption),
+      image: buildImageObject(
+        locale === 'en' ? `${siteUrl}/coda-vs-algo/opengraph-image` : `${siteUrl}/og/coda-vs-algo-${locale}.png`,
+        m.imageCaption
+      ),
       inLanguage: m.inLanguage,
       datePublished: SITE_PUBLISHED_DATE,
       dateModified: SITE_LAST_MODIFIED,
@@ -2352,7 +2355,10 @@ export function buildPuzzlesJsonLd(locale: SeoLocale = 'en') {
       name: p.quizName,
       description: p.quizDescription,
       url: p.url,
-      image: buildImageObject(`${siteUrl}/puzzles/opengraph-image`, p.imageCaption),
+      image: buildImageObject(
+        locale === 'en' ? `${siteUrl}/puzzles/opengraph-image` : `${siteUrl}/og/puzzles-${locale}.png`,
+        p.imageCaption
+      ),
       inLanguage: p.inLanguage,
       educationalLevel: 'Beginner to Advanced',
       about: {
@@ -2545,7 +2551,7 @@ export function buildSoloJsonLd(locale: SeoLocale = 'en') {
       playMode: 'SinglePlayer',
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any (iOS, Android, macOS, Windows Web Browser)',
-      image: buildImageObject(`${siteUrl}/opengraph-image`, m.name),
+      image: buildImageObject(`${siteUrl}/og/solo-${locale}.png`, m.name),
       publisher: org,
       offers: {
         '@type': 'Offer',
@@ -2565,6 +2571,99 @@ export function buildSoloJsonLd(locale: SeoLocale = 'en') {
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },
       })),
+    },
+  ];
+}
+
+export function buildDailyJsonLd(locale: SeoLocale = 'en') {
+  const siteUrl = getSiteUrl();
+  const org = buildOrganizationEntity(siteUrl);
+
+  const metaByLocale: Record<
+    SeoLocale,
+    {
+      url: string;
+      homeUrl: string;
+      homeLabel: string;
+      pageLabel: string;
+      name: string;
+      description: string;
+      inLanguage: string;
+    }
+  > = {
+    en: {
+      url: `${siteUrl}/daily`,
+      homeUrl: `${siteUrl}/`,
+      homeLabel: 'Lobby',
+      pageLabel: 'Daily Puzzle',
+      name: 'Daily Da Vinci Code Deduction Puzzle',
+      description:
+        'A solver-verified 26-tile Da Vinci Code (Coda / Algo) logic puzzle refreshed daily at 00:00 UTC with one guaranteed unique solution, 3 tries, and streak tracking.',
+      inLanguage: 'en',
+    },
+    zh: {
+      url: `${siteUrl}/zh/daily`,
+      homeUrl: `${siteUrl}/zh`,
+      homeLabel: '中文首页',
+      pageLabel: '每日一题',
+      name: '《达芬奇密码》每日一题（唯一解推理挑战）',
+      description:
+        '每日 UTC 00:00 更新一道经 26 张双百搭穷举校验的唯一解推理题，3 次机会破译并分享连胜战绩。',
+      inLanguage: 'zh-CN',
+    },
+    ko: {
+      url: `${siteUrl}/ko/daily`,
+      homeUrl: `${siteUrl}/ko`,
+      homeLabel: '한국어 홈',
+      pageLabel: '데일리 퍼즐',
+      name: '다빈치코드 데일리 퍼즐 — 오늘의 유일해 추리',
+      description:
+        '매일 UTC 00:00 업데이트되는 26타일 쌍조커(-) 유일해 검증 추리 퍼즐. 3번의 기회와 연속 성공 기록 공유.',
+      inLanguage: 'ko',
+    },
+    ja: {
+      url: `${siteUrl}/ja/daily`,
+      homeUrl: `${siteUrl}/ja`,
+      homeLabel: '日本語トップ',
+      pageLabel: 'デイリーパズル',
+      name: 'アルゴ デイリーパズル — 今日の論理推理・一意解',
+      description:
+        '毎日UTC 00:00更新の全26枚ジョーカー(-)対応・一意解検証済み推理パズル。チャンス3回・連続達成記録シェア。',
+      inLanguage: 'ja',
+    },
+  };
+
+  const m = metaByLocale[locale];
+
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: m.homeLabel, item: m.homeUrl },
+        { '@type': 'ListItem', position: 2, name: m.pageLabel, item: m.url },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': ['WebApplication', 'Game'],
+      name: m.name,
+      url: m.url,
+      description: m.description,
+      inLanguage: m.inLanguage,
+      isAccessibleForFree: true,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any (iOS, Android, macOS, Windows Web Browser)',
+      image: buildImageObject(`${siteUrl}/og/daily-${locale}.png`, m.name),
+      publisher: org,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+      datePublished: SITE_PUBLISHED_DATE,
+      dateModified: SITE_LAST_MODIFIED,
     },
   ];
 }
@@ -2607,7 +2706,7 @@ export const PUBLIC_INDEXABLE_ROUTE_PAIRS: Array<{
   zhPath: string;
   koPath: string;
   jaPath: string;
-  changeFrequency: 'weekly' | 'monthly';
+  changeFrequency: 'daily' | 'weekly' | 'monthly';
   enPriority: number;
   zhPriority: number;
   koPriority: number;
@@ -2634,6 +2733,17 @@ export const PUBLIC_INDEXABLE_ROUTE_PAIRS: Array<{
     zhPriority: 0.9,
     koPriority: 0.9,
     jaPriority: 0.9,
+  },
+  {
+    enPath: '/daily',
+    zhPath: '/zh/daily',
+    koPath: '/ko/daily',
+    jaPath: '/ja/daily',
+    changeFrequency: 'daily',
+    enPriority: 0.9,
+    zhPriority: 0.85,
+    koPriority: 0.85,
+    jaPriority: 0.85,
   },
   {
     enPath: '/rules',

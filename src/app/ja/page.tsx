@@ -22,7 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: 'アルゴ（ダ・ヴィンチ・コード）無料オンライン対戦ゲーム',
   ogDescription: SITE_JA_DESCRIPTION,
   ogImage: {
-    url: '/opengraph-image',
+    url: '/og/home-ja.png',
     alt: 'アルゴ（ダ・ヴィンチ・コード）無料オンライン対戦 2〜4人白黒数字推理ゲーム',
   },
   keywords: [

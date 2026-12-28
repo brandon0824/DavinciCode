@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: 'アルゴ（ダ・ヴィンチ・コード）必勝戦略と厳密確率表',
   ogImage: {
-    url: '/strategy/opengraph-image',
+    url: '/og/strategy-ja.png',
     alt: 'アルゴ（ダ・ヴィンチ・コード）必勝戦略と厳密確率表・ジョーカー戦術',
   },
   articleSection: 'ボードゲーム戦略',

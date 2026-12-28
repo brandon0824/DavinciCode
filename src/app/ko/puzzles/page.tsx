@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '다빈치코드 실전 추리 연습 문제 5선 (정답·논리 증명)',
   ogImage: {
-    url: '/puzzles/opengraph-image',
+    url: '/og/puzzles-ko.png',
     alt: '다빈치코드 실전 추리 퍼즐 5선 및 논리 해설',
   },
   articleSection: '추리 연습 문제',

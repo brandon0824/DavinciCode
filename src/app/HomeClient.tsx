@@ -82,6 +82,7 @@ export default function HomePage() {
   const { lang } = useLanguage();
   const t = <T,>(en: T, zh: T, ko: T, ja: T): T => pickLocale(lang, { en, zh, ko, ja });
   const soloHref = getLocalizedGuidePath('/solo', lang);
+  const dailyHref = getLocalizedGuidePath('/daily', lang);
   const rulesHref = getLocalizedGuidePath('/rules', lang);
   const strategyHref = getLocalizedGuidePath('/strategy', lang);
   const puzzlesHref = getLocalizedGuidePath('/puzzles', lang);
@@ -1033,6 +1034,12 @@ export default function HomePage() {
                 <span>{t('vs AI', 'AI 陪练', 'AI 대전', 'AI対戦')}</span>
               </Link>
               <Link
+                href={dailyHref}
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+              >
+                {t('Daily', '每日一题', '데일리', 'デイリー')}
+              </Link>
+              <Link
                 href={rulesHref}
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >
@@ -1247,6 +1254,12 @@ export default function HomePage() {
                   )}
                 </span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
+              <Link
+                href={dailyHref}
+                className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border border-brass/50 bg-brass-soft/35 hover:bg-brass-soft/65 text-foreground font-semibold text-[13px] sm:text-sm transition-colors"
+              >
+                <span>{t('Daily Puzzle', '每日一题', '데일리 퍼즐', 'デイリーパズル')}</span>
               </Link>
               <Link
                 href={rulesHref}

@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '다빈치코드 vs Coda vs Algo 에디션 완벽 비교',
   ogImage: {
-    url: '/coda-vs-algo/opengraph-image',
+    url: '/og/coda-vs-algo-ko.png',
     alt: '다빈치코드, Coda, Algo 에디션 및 26타일 조커 규칙 비교',
   },
   articleSection: '보드게임 에디션 비교',

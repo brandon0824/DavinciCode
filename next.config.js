@@ -132,6 +132,10 @@ const nextConfig = {
         headers: staticAssetCacheHeaders,
       },
       {
+        source: '/og/:path*',
+        headers: staticAssetCacheHeaders,
+      },
+      {
         source: '/stats',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },

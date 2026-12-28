@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '다빈치코드 공략 · 필승 전략과 정확한 초기 확률표',
   ogImage: {
-    url: '/strategy/opengraph-image',
+    url: '/og/strategy-ko.png',
     alt: '다빈치코드 필승 전략과 정확한 초기 확률표·조커 심리전',
   },
   articleSection: '보드게임 전략',

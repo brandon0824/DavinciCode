@@ -19,6 +19,10 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: '《达芬奇密码》单机人机对战（免登录免费玩）',
   ogDescription:
     '1v1 至 1v3 公平不作弊 AI 推理陪练，完整 26 张含黑白双百搭（-）规则，网页免登录即开即玩。',
+  ogImage: {
+    url: '/og/solo-zh.png',
+    alt: '《达芬奇密码》单机人机对战 — 1v1 至 1v3 公平 AI 推理陪练',
+  },
   keywords: [
     '达芬奇密码单机',
     '达芬奇密码人机对战',

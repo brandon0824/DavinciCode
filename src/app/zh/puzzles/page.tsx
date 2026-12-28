@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '《达芬奇密码》5 道实战推理练习题与严谨证明',
   ogImage: {
-    url: '/puzzles/opengraph-image',
+    url: '/og/puzzles-zh.png',
     alt: '《达芬奇密码》5 道实战逻辑推理谜题与证明',
   },
   articleSection: '推理练习题',

@@ -83,6 +83,12 @@ export default function JaHomeClient() {
                 AI対戦
               </Link>
               <Link
+                href="/ja/daily"
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+              >
+                デイリー
+              </Link>
+              <Link
                 href="/ja/rules"
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >

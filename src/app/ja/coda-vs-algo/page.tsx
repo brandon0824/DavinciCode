@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: 'アルゴ（Algo）vs Coda vs ダ・ヴィンチ・コード徹底比較',
   ogImage: {
-    url: '/coda-vs-algo/opengraph-image',
+    url: '/og/coda-vs-algo-ja.png',
     alt: 'アルゴ（Algo）・Coda・ダ・ヴィンチ・コード 24枚/26枚版比較',
   },
   articleSection: 'ボードゲーム比較',

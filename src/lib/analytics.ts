@@ -9,6 +9,35 @@ export interface AnalyticsEventMap {
   invite_link_join: { asGuest: boolean; isPrivate: boolean };
   solo_match_start: { botCount: number; difficulty: 'easy' | 'normal' | 'hard' };
   solo_match_finish: { isWinner: boolean; botCount: number; difficulty: 'easy' | 'normal' | 'hard' };
+  solo_share_result: {
+    locale: 'en' | 'zh' | 'ko' | 'ja';
+    difficulty: 'easy' | 'normal' | 'hard';
+    botCount: number;
+    outcome: 'win' | 'loss';
+    method: 'copy' | 'native_share';
+  };
+  multi_share_result: {
+    locale: 'en' | 'zh' | 'ko' | 'ja';
+    outcome: 'win' | 'loss';
+    method: 'copy' | 'native_share';
+  };
+  daily_puzzle_attempt: {
+    dayNumber: number;
+    attempt: number;
+    correct: boolean;
+  };
+  daily_puzzle_complete: {
+    dayNumber: number;
+    won: boolean;
+    attempts: number;
+    streak: number;
+  };
+  daily_share_result: {
+    locale: 'en' | 'zh' | 'ko' | 'ja';
+    dayNumber: number;
+    won: boolean;
+    method: 'copy' | 'native_share';
+  };
   showcase_tile_flip: undefined;
   game_start: { playerCount: number };
   game_setup_confirm: { hadJoker: boolean };

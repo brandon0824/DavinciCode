@@ -17,6 +17,10 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: 'Play Da Vinci Code Single Player vs AI (Free, No Sign-In)',
   ogDescription:
     'Practice Da Vinci Code (Coda / Algo) solo against 1–3 fair, zero-peek deduction AI bots. Full 26-tile wildcard ruleset, instant browser play.',
+  ogImage: {
+    url: '/og/solo-en.png',
+    alt: 'Play Da Vinci Code Single Player vs AI — 26-Tile Deduction Practice',
+  },
   keywords: [
     'Da Vinci Code single player',
     'Da Vinci Code vs AI',

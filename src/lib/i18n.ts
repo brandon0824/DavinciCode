@@ -46,7 +46,7 @@ export const LOCALE_LABELS: Record<Locale, { native: string; short: string }> = 
   ja: { native: '日本語', short: '日本語' },
 };
 
-export type GuideRoutePath = '' | '/rules' | '/strategy' | '/coda-vs-algo' | '/puzzles' | '/solo';
+export type GuideRoutePath = '' | '/rules' | '/strategy' | '/coda-vs-algo' | '/puzzles' | '/solo' | '/daily';
 
 export function getLocalizedGuidePath(route: GuideRoutePath, locale: Locale): string {
   const prefix = LOCALE_PREFIX[locale];

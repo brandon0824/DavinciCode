@@ -55,6 +55,12 @@ import {
 } from '@/lib/i18n';
 import { trackEvent } from '@/lib/analytics';
 import {
+  countTurnsFromTrail,
+  extractPlayerTrailFromLogs,
+  formatMultiplayerShareCard,
+  shareTextSafely,
+} from '@/lib/shareCard';
+import {
   isSoundMuted,
   toggleSoundMuted,
   playTileTap,
@@ -217,6 +223,7 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   const [feedFilter, setFeedFilter] = useState<'all' | 'logs' | 'chat'>('all');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [copiedRoomId, setCopiedRoomId] = useState(false);
+  const [copiedResultShare, setCopiedResultShare] = useState(false);
   const [hasAcknowledgedGameOver, setHasAcknowledgedGameOver] = useState(false);
   const [guessNotification, setGuessNotification] = useState<{
     text: string;
@@ -3575,15 +3582,78 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
                   </div>
                 </div>
 
-                <Button
-                  onClick={() => {
-                    setHasAcknowledgedGameOver(true);
-                    fetchRoomAndPlayers();
-                  }}
-                  className="relative z-10 w-full h-12 bg-brass hover:bg-brass/90 text-brass-foreground font-bold text-sm sm:text-base rounded-xl shadow-sm"
-                >
-                  {t('Return to Waiting Room', '返回房间准备下一局', '대기실로 돌아가기', '待機室に戻る')}
-                </Button>
+                <div className="relative z-10 flex flex-col gap-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={async () => {
+                      if (!gameState || !playerName) return;
+                      const isWinner = gameState.winner === playerName;
+                      const stat = gameState.killStats?.[playerName] || { correct: 0, wrong: 0 };
+                      const trail = extractPlayerTrailFromLogs(gameState.logs || [], playerName);
+                      const turns = countTurnsFromTrail(trail, stat.correct + stat.wrong);
+                      const text = formatMultiplayerShareCard({
+                        locale: lang,
+                        playerCount: Object.keys(gameState.hands || {}).length || players.length || 2,
+                        isWinner,
+                        turns,
+                        correct: stat.correct,
+                        wrong: stat.wrong,
+                        trail,
+                      });
+                      const method = await shareTextSafely(text);
+                      if (method === 'copy' || method === 'native_share') {
+                        trackEvent('multi_share_result', {
+                          locale: lang,
+                          outcome: isWinner ? 'win' : 'loss',
+                          method,
+                        });
+                        playTileTap();
+                        if (method === 'copy') {
+                          setCopiedResultShare(true);
+                          setTimeout(() => setCopiedResultShare(false), 2200);
+                        }
+                      }
+                    }}
+                    className="w-full h-11 rounded-xl border-brass/50 bg-brass-soft/40 hover:bg-brass-soft/75 text-foreground font-display font-bold text-sm gap-2"
+                  >
+                    {copiedResultShare ? (
+                      <>
+                        <Check className="w-4 h-4 text-jade" />
+                        <span>
+                          {t(
+                            'Result Copied!',
+                            '已复制战绩文案！',
+                            '결과 복사됨!',
+                            '結果をコピーしました！'
+                          )}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-4 h-4 text-brass" />
+                        <span>
+                          {t(
+                            'Share Match Result',
+                            '分享本局战绩',
+                            '대전 결과 공유',
+                            '対局結果をシェア'
+                          )}
+                        </span>
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    onClick={() => {
+                      setHasAcknowledgedGameOver(true);
+                      fetchRoomAndPlayers();
+                    }}
+                    className="w-full h-12 bg-brass hover:bg-brass/90 text-brass-foreground font-bold text-sm sm:text-base rounded-xl shadow-sm"
+                  >
+                    {t('Return to Waiting Room', '返回房间准备下一局', '대기실로 돌아가기', '待機室に戻る')}
+                  </Button>
+                </div>
               </motion.div>
             </div>
           )}

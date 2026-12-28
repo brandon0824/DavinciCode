@@ -356,16 +356,20 @@ describe('SEO / GEO / AEO helpers', () => {
     });
   });
 
-  it('emits 24-URL 4-language sitemap without auth-gated /stats and welcomes Naver/JP crawlers in robots.txt', () => {
+  it('emits 28-URL 4-language sitemap without auth-gated /stats and welcomes Naver/JP crawlers in robots.txt', () => {
     const entries = buildSitemapEntries('https://davinci.brandonng.cc');
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toHaveLength(24);
+    expect(urls).toHaveLength(28);
     expect(urls).toContain('https://davinci.brandonng.cc/');
     expect(urls).toContain('https://davinci.brandonng.cc/solo');
     expect(urls).toContain('https://davinci.brandonng.cc/zh/solo');
     expect(urls).toContain('https://davinci.brandonng.cc/ko/solo');
     expect(urls).toContain('https://davinci.brandonng.cc/ja/solo');
+    expect(urls).toContain('https://davinci.brandonng.cc/daily');
+    expect(urls).toContain('https://davinci.brandonng.cc/zh/daily');
+    expect(urls).toContain('https://davinci.brandonng.cc/ko/daily');
+    expect(urls).toContain('https://davinci.brandonng.cc/ja/daily');
     expect(urls).toContain('https://davinci.brandonng.cc/zh');
     expect(urls).toContain('https://davinci.brandonng.cc/ko');
     expect(urls).toContain('https://davinci.brandonng.cc/ja');
@@ -419,7 +423,7 @@ describe('SEO / GEO / AEO helpers', () => {
     expect((pTable34P * 100).toFixed(1)).toBe('72.0');
   });
 
-  it('keeps IndexNow verification key file and all 24 fallback URLs aligned with sitemap', () => {
+  it('keeps IndexNow verification key file and all 28 fallback URLs aligned with sitemap', () => {
     const key = 'd70994021eee99d218cdb3c1f96de035';
     const rootDir = path.resolve(__dirname, '../..');
     const keyFile = path.join(rootDir, 'public', `${key}.txt`);

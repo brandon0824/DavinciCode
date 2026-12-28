@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '《达芬奇密码》高胜率策略攻略与精确概率表',
   ogImage: {
-    url: '/strategy/opengraph-image',
+    url: '/og/strategy-zh.png',
     alt: '《达芬奇密码》精确超几何概率表与百搭心理战攻略',
   },
   articleSection: '桌游策略',

@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: 'アルゴ（ダ・ヴィンチ・コード）公式ルール＆FAQ（全26枚版）',
   ogImage: {
-    url: '/rules/opengraph-image',
+    url: '/og/rules-ja.png',
     alt: 'アルゴ（ダ・ヴィンチ・コード）26枚公式ルール・昇順とジョーカー図解',
   },
   articleSection: 'ボードゲームルール',

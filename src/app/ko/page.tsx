@@ -22,7 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: '다빈치코드 온라인 — 무료 2~4인 실시간 흑백 숫자 추리 보드게임',
   ogDescription: SITE_KO_DESCRIPTION,
   ogImage: {
-    url: '/opengraph-image',
+    url: '/og/home-ko.png',
     alt: '다빈치코드 온라인 2~4인 무료 멀티플레이 흑백 숫자 추리 보드게임',
   },
   keywords: [

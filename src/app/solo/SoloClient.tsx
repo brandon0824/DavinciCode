@@ -8,6 +8,7 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
+  Check,
   CheckCircle2,
   ChevronDown,
   Cpu,
@@ -21,6 +22,7 @@ import {
   RotateCcw,
   ScrollText,
   Settings2,
+  Share2,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -72,6 +74,12 @@ import {
 } from '@/lib/i18n';
 import { SOLO_FAQ_ITEMS } from '@/lib/seo';
 import { trackEvent } from '@/lib/analytics';
+import {
+  countTurnsFromTrail,
+  extractPlayerTrailFromLogs,
+  formatSoloShareCard,
+  shareTextSafely,
+} from '@/lib/shareCard';
 import { useTheme } from '@/lib/useTheme';
 import {
   isSoundMuted,
@@ -169,6 +177,8 @@ export default function SoloClient({ forcedLocale }: SoloClientProps) {
   const [mobileLogOpen, setMobileLogOpen] = React.useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = React.useState(false);
   const [settlementDismissed, setSettlementDismissed] = React.useState(false);
+  const [shareCopied, setShareCopied] = React.useState(false);
+  const shareResetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Transient feedback & streak
   const [guessNotification, setGuessNotification] = React.useState<{
@@ -434,6 +444,52 @@ export default function SoloClient({ forcedLocale }: SoloClientProps) {
       playVictoryFanfare();
     }
   }, [match]);
+
+  React.useEffect(() => {
+    return () => {
+      if (shareResetTimerRef.current) {
+        clearTimeout(shareResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShareResult = React.useCallback(async () => {
+    if (!match) return;
+    const { game, humanUsername } = match;
+    const isWinner = game.winner === humanUsername;
+    const stat = game.killStats?.[humanUsername] || { correct: 0, wrong: 0 };
+    const trail = extractPlayerTrailFromLogs(game.logs, humanUsername);
+    const turns = countTurnsFromTrail(trail, stat.correct + stat.wrong);
+    const activeBotCount = match.players.filter((p) => p.isBot).length;
+
+    const text = formatSoloShareCard({
+      locale: activeLocale,
+      difficulty: match.difficulty,
+      botCount: activeBotCount,
+      isWinner,
+      turns,
+      correct: stat.correct,
+      wrong: stat.wrong,
+      trail,
+    });
+
+    const result = await shareTextSafely(text);
+    if (result === 'copy' || result === 'native_share') {
+      trackEvent('solo_share_result', {
+        locale: activeLocale,
+        difficulty: match.difficulty,
+        botCount: activeBotCount,
+        outcome: isWinner ? 'win' : 'loss',
+        method: result,
+      });
+      playTileTap();
+      if (result === 'copy') {
+        setShareCopied(true);
+        if (shareResetTimerRef.current) clearTimeout(shareResetTimerRef.current);
+        shareResetTimerRef.current = setTimeout(() => setShareCopied(false), 2200);
+      }
+    }
+  }, [activeLocale, match]);
 
   // Sequential, fair AI bot turn runner with generation guard & cleanup
   React.useEffect(() => {
@@ -2910,7 +2966,7 @@ export default function SoloClient({ forcedLocale }: SoloClientProps) {
                 </div>
               </div>
 
-              {/* 3 Post-Match Action Buttons */}
+              {/* Post-Match Action Buttons */}
               <div className="relative z-10 flex flex-col gap-2.5 pt-1">
                 <Button
                   type="button"
@@ -2919,6 +2975,34 @@ export default function SoloClient({ forcedLocale }: SoloClientProps) {
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('Play Again', '再来一局', '다시 하기', 'もう一戦する')}</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleShareResult}
+                  className="w-full h-10 rounded-xl border-brass/50 bg-brass-soft/40 hover:bg-brass-soft/75 text-foreground font-display font-bold text-sm gap-2"
+                >
+                  {shareCopied ? (
+                    <>
+                      <Check className="w-4 h-4 text-jade" />
+                      <span>
+                        {t(
+                          'Result Copied! Paste to Challenge Friends',
+                          '已复制战绩！粘贴发给好友挑战',
+                          '결과 복사됨! 친구에게 공유해 보세요',
+                          '結果をコピーしました！友達に挑戦しよう'
+                        )}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-4 h-4 text-brass" />
+                      <span>
+                        {t('Share Result Challenge', '分享战绩挑战好友', '전적 공유하고 도전장 보내기', '戦績をシェアして挑戦状を送る')}
+                      </span>
+                    </>
+                  )}
                 </Button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

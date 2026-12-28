@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '다빈치코드 공식 규칙 & FAQ (26타일 조커 버전)',
   ogImage: {
-    url: '/rules/opengraph-image',
+    url: '/og/rules-ko.png',
     alt: '다빈치코드 공식 26타일 정렬 규칙과 조커 배치 가이드',
   },
   articleSection: '보드게임 규칙',

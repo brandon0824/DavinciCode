@@ -129,6 +129,7 @@ export default function Footer({
       navAria: 'Guide & language navigation',
       legalAria: 'Support and legal navigation',
       solo: 'Solo vs AI',
+      daily: 'Daily Puzzle',
       rules: 'Rules & FAQ',
       strategy: 'Strategy Guide',
       puzzles: 'Puzzles',
@@ -145,6 +146,7 @@ export default function Footer({
       navAria: '指南与语言导航',
       legalAria: '支持与条款导航',
       solo: 'AI 陪练',
+      daily: '每日一题',
       rules: '规则与 FAQ',
       strategy: '策略攻略',
       puzzles: '推理题库',
@@ -161,6 +163,7 @@ export default function Footer({
       navAria: '가이드 및 언어 탐색',
       legalAria: '지원 및 법적 고지',
       solo: 'AI 대전',
+      daily: '데일리 퍼즐',
       rules: '규칙 & FAQ',
       strategy: '전략 & 확률',
       puzzles: '추리 퍼즐',
@@ -177,6 +180,7 @@ export default function Footer({
       navAria: 'ガイド・言語ナビゲーション',
       legalAria: 'サポート・規約ナビゲーション',
       solo: 'AI対戦',
+      daily: 'デイリー',
       rules: 'ルール & FAQ',
       strategy: '攻略 & 確率',
       puzzles: '推理パズル',
@@ -278,6 +282,12 @@ export default function Footer({
             className="text-jade hover:underline underline-offset-4 transition-colors font-semibold"
           >
             {labels.solo}
+          </Link>
+          <Link
+            href={getLocalizedGuidePath('/daily', activeLocale)}
+            className="text-brass hover:underline underline-offset-4 transition-colors font-semibold"
+          >
+            {labels.daily}
           </Link>
           <Link
             href={getLocalizedGuidePath('/rules', activeLocale)}

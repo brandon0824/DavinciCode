@@ -79,6 +79,12 @@ export default function ZhHomeClient() {
                 AI 陪练
               </Link>
               <Link
+                href="/zh/daily"
+                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+              >
+                每日一题
+              </Link>
+              <Link
                 href="/zh/rules"
                 className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
               >

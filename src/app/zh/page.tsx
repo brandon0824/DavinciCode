@@ -22,7 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: '《达芬奇密码》在线多人推理桌游（Coda / Algo）',
   ogDescription: SITE_ZH_DESCRIPTION,
   ogImage: {
-    url: '/opengraph-image',
+    url: '/og/home-zh.png',
     alt: '《达芬奇密码》免费在线多人黑白数字推理桌游（Da Vinci Code Online）',
   },
   keywords: [

@@ -19,6 +19,10 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: '다빈치코드 혼자하기 — 무료 AI 봇 대전 (로그인 불필요)',
   ogDescription:
     '로그인 없이 바로 시작하는 1v1~1v3 공정 추리 AI 봇 연습 대국. 26타일 조커(-) 규칙과 중립 키패드 지원.',
+  ogImage: {
+    url: '/og/solo-ko.png',
+    alt: '다빈치코드 혼자하기 — 무료 AI 봇 대전 (1v1~1v3)',
+  },
   keywords: [
     '다빈치코드 혼자하기',
     '다빈치코드 AI',

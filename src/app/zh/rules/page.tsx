@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '《达芬奇密码》完整规则与 FAQ（26 张牌双百搭版）',
   ogImage: {
-    url: '/rules/opengraph-image',
+    url: '/og/rules-zh.png',
     alt: '《达芬奇密码》完整 26 张牌排序规则与百搭牌图解',
   },
   articleSection: '桌游规则',

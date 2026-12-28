@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogType: 'article',
   ogTitle: '《达芬奇密码》vs Coda vs Algo 全版本对比',
   ogImage: {
-    url: '/coda-vs-algo/opengraph-image',
+    url: '/og/coda-vs-algo-zh.png',
     alt: '《达芬奇密码》、Coda 与 Algo 版本与 26 张百搭规则对比',
   },
   articleSection: '桌游版本对比',
