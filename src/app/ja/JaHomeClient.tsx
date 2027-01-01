@@ -64,51 +64,51 @@ export default function JaHomeClient() {
       className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200"
     >
       <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            <Link href="/ja" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-              <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
-                アルゴ{' '}
-                <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
+            <Link href="/ja" className="flex items-center gap-2 sm:gap-2.5 min-w-0 lg:shrink-0">
+              <BrandMark className="w-8 h-8 xl:w-9 xl:h-9 shrink-0" />
+              <span className="font-display text-base sm:text-lg xl:text-xl font-bold tracking-tight text-foreground truncate lg:overflow-visible whitespace-nowrap">
+                アルゴ
+                <span className="hidden xl:inline ml-1.5 font-medium text-muted-foreground text-base">
                   Da Vinci Code
                 </span>
               </span>
             </Link>
-            <nav aria-label="日本語メインナビゲーション" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="日本語メインナビゲーション" className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
               <Link
                 href="/ja/solo"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors whitespace-nowrap shrink-0"
               >
                 AI対戦
               </Link>
               <Link
                 href="/ja/daily"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors whitespace-nowrap shrink-0"
               >
                 デイリー
               </Link>
               <Link
                 href="/ja/rules"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 公式ルール
               </Link>
               <Link
                 href="/ja/strategy"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 必勝戦略
               </Link>
               <Link
                 href="/ja/puzzles"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 推理パズル
               </Link>
               <Link
                 href="/ja/coda-vs-algo"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 版本比較
               </Link>
@@ -119,10 +119,10 @@ export default function JaHomeClient() {
             <Link
               href="/"
               onClick={() => setLang('ja')}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground text-[13px] font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground text-[13px] font-bold transition-colors whitespace-nowrap shrink-0"
             >
               <span>対戦ロビーへ</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
             <LanguageToggleButton compact forcedLocale="ja" routeMap={HOME_ROUTE_MAP} />
             <ThemeToggleButton />

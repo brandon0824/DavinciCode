@@ -987,35 +987,41 @@ export default function HomePage() {
     <div className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200">
       {/* Compact Single-Row Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-              <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 2xl:gap-5 min-w-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 lg:shrink-0">
+              <BrandMark className="w-8 h-8 xl:w-9 xl:h-9 shrink-0" />
+              <span className="font-display text-base sm:text-lg 2xl:text-xl font-bold tracking-tight text-foreground truncate lg:overflow-visible whitespace-nowrap">
                 {pickLocale(lang, {
                   en: <>Da Vinci Code</>,
                   zh: (
                     <>
-                      达芬奇密码{' '}
-                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
-                        Da Vinci Code
-                      </span>
+                      达芬奇密码
+                      {!currentUser && (
+                        <span className="hidden xl:inline ml-1.5 font-medium text-muted-foreground text-base">
+                          Da Vinci Code
+                        </span>
+                      )}
                     </>
                   ),
                   ko: (
                     <>
-                      다빈치 코드{' '}
-                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
-                        Da Vinci Code
-                      </span>
+                      다빈치 코드
+                      {!currentUser && (
+                        <span className="hidden xl:inline ml-1.5 font-medium text-muted-foreground text-base">
+                          Da Vinci Code
+                        </span>
+                      )}
                     </>
                   ),
                   ja: (
                     <>
-                      アルゴ{' '}
-                      <span className="hidden sm:inline font-medium text-muted-foreground text-base">
-                        ダ・ヴィンチ・コード
-                      </span>
+                      アルゴ
+                      {!currentUser && (
+                        <span className="hidden xl:inline ml-1.5 font-medium text-muted-foreground text-base">
+                          ダ・ヴィンチ・コード
+                        </span>
+                      )}
                     </>
                   ),
                 })}
@@ -1024,66 +1030,74 @@ export default function HomePage() {
 
             <nav
               aria-label={t('Primary navigation', '主导航', '주 메뉴', 'メインナビゲーション')}
-              className="hidden lg:flex items-center gap-1"
+              className="hidden lg:flex items-center gap-0.5 2xl:gap-1 shrink-0"
             >
               <Link
                 href={soloHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors inline-flex items-center gap-1"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
-                <Bot className="w-3.5 h-3.5" />
+                <Bot className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('vs AI', 'AI 陪练', 'AI 대전', 'AI対戦')}</span>
               </Link>
               <Link
                 href={dailyHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors whitespace-nowrap shrink-0"
               >
                 {t('Daily', '每日一题', '데일리', 'デイリー')}
               </Link>
               <Link
                 href={rulesHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 {t('Rules', '规则', '규칙', 'ルール')}
               </Link>
               <Link
                 href={strategyHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 {t('Strategy', '攻略', '공략', '戦略')}
               </Link>
               <Link
                 href={puzzlesHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 {t('Puzzles', '题库', '문제집', '問題集')}
               </Link>
               <Link
                 href={comparisonHref}
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 {t('Coda vs Algo', '版本对比', '버전 비교', 'バージョン比較')}
               </Link>
             </nav>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {currentUser && (
               <>
                 {/* Desktop inline player stats */}
-                <div className="hidden md:flex items-center gap-2.5 bg-surface-subtle/85 border border-border px-3 py-1.5 rounded-xl mr-1">
+                <div
+                  className="hidden md:flex items-center gap-1.5 xl:gap-2 bg-surface-subtle/85 border border-border px-2.5 py-1.5 rounded-xl shrink-0"
+                  title={t(
+                    `${currentUser.username} · ${currentUser.totalGames}G · WR ${winRate}%`,
+                    `${currentUser.username} · ${currentUser.totalGames}场 · 胜率 ${winRate}%`,
+                    `${currentUser.username} · ${currentUser.totalGames}판 · 승률 ${winRate}%`,
+                    `${currentUser.username} · ${currentUser.totalGames}戦 · 勝率 ${winRate}%`
+                  )}
+                >
                   <span className="w-6 h-6 rounded-md bg-jade-soft text-jade flex items-center justify-center shrink-0">
                     <User className="w-3.5 h-3.5" strokeWidth={2.3} />
                   </span>
-                  <span className="text-[13px] font-bold text-foreground max-w-[120px] truncate">
+                  <span className="text-[13px] font-bold text-foreground max-w-[68px] xl:max-w-[84px] 2xl:max-w-[112px] truncate">
                     {currentUser.username}
                   </span>
                   {(currentUser.isGuest || currentUser.role === 'guest') && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-brass-soft text-brass text-[10px] font-bold uppercase tracking-wide shrink-0">
+                    <span className="hidden md:inline lg:hidden xl:inline px-1.5 py-0.5 rounded-md bg-brass-soft text-brass text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0">
                       {t('Guest', '游客', '게스트', 'ゲスト')}
                     </span>
                   )}
-                  <span className="text-border">|</span>
-                  <span className="text-[13px] text-muted-foreground tabular-nums">
+                  <span className="hidden md:inline lg:hidden xl:inline text-border">|</span>
+                  <span className="hidden md:inline lg:hidden xl:inline text-[13px] text-muted-foreground tabular-nums whitespace-nowrap">
                     {pickLocale(lang, {
                       en: (
                         <>
@@ -1121,10 +1135,14 @@ export default function HomePage() {
                       setUpgradeGuestOpen(true);
                     }}
                     size="sm"
-                    className="hidden md:inline-flex h-9 px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl"
+                    className="hidden md:inline-flex h-9 w-9 xl:w-auto px-0 xl:px-2.5 2xl:px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl whitespace-nowrap shrink-0"
+                    title={t('Save Account', '转为正式账号', '정식 계정 전환', '正式登録へ')}
+                    aria-label={t('Save Account', '转为正式账号', '정식 계정 전환', '正式登録へ')}
                   >
-                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                    <span>{t('Save Account', '转为正式账号', '정식 계정 전환', '正式登録へ')}</span>
+                    <Sparkles className="w-3.5 h-3.5 xl:mr-1.5 shrink-0" />
+                    <span className="hidden xl:inline">
+                      {t('Save Account', '转为正式账号', '정식 계정 전환', '正式登録へ')}
+                    </span>
                   </Button>
                 )}
 
@@ -1132,11 +1150,11 @@ export default function HomePage() {
                   <Button
                     onClick={() => router.push('/admin')}
                     size="sm"
-                    className="h-9 px-2.5 sm:px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl"
+                    className="h-9 px-2.5 sm:px-3 bg-brass hover:bg-brass/90 text-brass-foreground text-[13px] font-bold rounded-xl whitespace-nowrap shrink-0"
                     title={t('Open Admin Dashboard', '进入管理员全服控制台', '관리자 콘솔 열기', '管理コンソールを開く')}
                     aria-label={t('Open Admin Dashboard', '进入管理员全服控制台', '관리자 콘솔 열기', '管理コンソールを開く')}
                   >
-                    <Crown className="w-4 h-4 sm:mr-1.5 fill-current" />
+                    <Crown className="w-4 h-4 sm:mr-1.5 fill-current shrink-0" />
                     <span className="hidden sm:inline">{t('Admin', '管理后台', '관리자', '管理')}</span>
                   </Button>
                 )}
@@ -1144,11 +1162,12 @@ export default function HomePage() {
                 {!(currentUser.isGuest || currentUser.role === 'guest') && (
                   <Link
                     href="/stats"
-                    className="hidden md:inline-flex items-center justify-center h-9 px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
+                    className="hidden md:inline-flex items-center justify-center h-9 w-9 xl:w-auto px-0 xl:px-2.5 2xl:px-3 text-[13px] font-semibold rounded-xl border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap shrink-0"
                     title={t('View Stats & Global Leaderboard', '查看战绩明细与胜率排行榜', '전적 및 전체 승률 랭킹 보기', '戦績と全体勝率ランキングを見る')}
+                    aria-label={t('View Stats & Global Leaderboard', '查看战绩明细与胜率排行榜', '전적 및 전체 승률 랭킹 보기', '戦績と全体勝率ランキングを見る')}
                   >
-                    <Trophy className="w-4 h-4 mr-1.5 text-brass" />
-                    <span>{t('Leaderboard', '战绩榜', '전적', '戦績')}</span>
+                    <Trophy className="w-4 h-4 xl:mr-1.5 text-brass shrink-0" />
+                    <span className="hidden xl:inline">{t('Leaderboard', '战绩榜', '전적', '戦績')}</span>
                   </Link>
                 )}
 
@@ -1156,7 +1175,7 @@ export default function HomePage() {
                   onClick={handleLogout}
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-xl"
+                  className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-xl shrink-0"
                   title={t('Sign Out', '退出登录', '로그아웃', 'ログアウト')}
                   aria-label={t('Sign Out', '退出登录', '로그아웃', 'ログアウト')}
                 >

@@ -102,7 +102,7 @@ export function LegalPageShell({
             </Link>
             <nav
               aria-label={nav.navAria}
-              className="hidden md:flex items-center gap-1 text-[13px] font-semibold"
+              className="hidden md:flex items-center gap-1 text-[13px] font-semibold shrink-0"
             >
               {items.map((item) => {
                 const isActive = item.key === activePage;
@@ -111,7 +111,7 @@ export function LegalPageShell({
                     key={item.key}
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`px-2.5 py-1.5 rounded-lg transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'bg-jade-soft text-jade'
                         : 'text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80'

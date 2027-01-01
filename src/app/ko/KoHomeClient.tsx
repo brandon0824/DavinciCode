@@ -64,51 +64,51 @@ export default function KoHomeClient() {
       className="min-h-screen salon-canvas text-foreground flex flex-col transition-colors duration-200"
     >
       <header className="sticky top-0 z-40 border-b border-border/75 bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            <Link href="/ko" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <BrandMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-              <span className="font-display text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
-                다빈치 코드{' '}
-                <span className="hidden sm:inline font-medium text-muted-foreground text-base">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
+            <Link href="/ko" className="flex items-center gap-2 sm:gap-2.5 min-w-0 lg:shrink-0">
+              <BrandMark className="w-8 h-8 xl:w-9 xl:h-9 shrink-0" />
+              <span className="font-display text-base sm:text-lg xl:text-xl font-bold tracking-tight text-foreground truncate lg:overflow-visible whitespace-nowrap">
+                다빈치 코드
+                <span className="hidden xl:inline ml-1.5 font-medium text-muted-foreground text-base">
                   Da Vinci Code
                 </span>
               </span>
             </Link>
-            <nav aria-label="한국어 주요 탐색" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="한국어 주요 탐색" className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
               <Link
                 href="/ko/solo"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-jade hover:bg-jade-soft/75 transition-colors whitespace-nowrap shrink-0"
               >
                 AI 대전
               </Link>
               <Link
                 href="/ko/daily"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-bold text-brass hover:bg-brass-soft/65 transition-colors whitespace-nowrap shrink-0"
               >
                 데일리 퍼즐
               </Link>
               <Link
                 href="/ko/rules"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 공식 규칙
               </Link>
               <Link
                 href="/ko/strategy"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 필승 공략
               </Link>
               <Link
                 href="/ko/puzzles"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 추리 문제
               </Link>
               <Link
                 href="/ko/coda-vs-algo"
-                className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors"
+                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-subtle/80 transition-colors whitespace-nowrap shrink-0"
               >
                 버전 비교
               </Link>
@@ -119,10 +119,10 @@ export default function KoHomeClient() {
             <Link
               href="/"
               onClick={() => setLang('ko')}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground text-[13px] font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-jade hover:bg-jade/90 text-jade-foreground text-[13px] font-bold transition-colors whitespace-nowrap shrink-0"
             >
               <span>로비 입장</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
             <LanguageToggleButton compact forcedLocale="ko" routeMap={HOME_ROUTE_MAP} />
             <ThemeToggleButton />
